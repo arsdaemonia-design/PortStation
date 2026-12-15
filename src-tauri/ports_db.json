@@ -1,5 +1,5 @@
 {
-  "catalog_version": "2.21.0",
+  "catalog_version": "2.22.0",
   "games": [
     {
       "artwork": {
@@ -3490,7 +3490,8 @@
           "windows"
         ],
         "supported_platforms_complete": false
-      }
+      },
+      "merge_group_id": "shadow-of-the-colossus"
     },
     {
       "id": "ico-ps2",
@@ -4647,7 +4648,8 @@
           "android"
         ],
         "supported_platforms_complete": false
-      }
+      },
+      "merge_group_id": "need-for-speed-most-wanted-2005"
     },
     {
       "id": "metroid-prime-hunters",
@@ -15344,6 +15346,1701 @@
       "sub_games": null,
       "synopsis": "Carreras futuristas de alta velocidad con naves antigravedad, circuitos técnicos y música electrónica.",
       "title": "WipEout XL / WipEout 2097"
+    },
+    {
+      "id": "fifa-10-recomp",
+      "title": "FIFA 10",
+      "original_platforms": [
+        "Xbox 360"
+      ],
+      "release_year": 2009,
+      "developer": "EA Canada",
+      "synopsis": "Entrega clásica de fútbol de EA Sports con motor físico mejorado, control en 360 grados y modos Manager y Virtual Pro.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_Portable/master/Named_Boxarts/FIFA%2010%20%28Asia%29%20%28En%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_Portable/master/Named_Boxarts/FIFA%2010%20%28Asia%29%20%28En%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_Portable/master/Named_Boxarts/FIFA%2010%20%28Asia%29%20%28En%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "fifa10recomp",
+        "name": "FIFA10Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/Chrs2324/FIFA10Recomp",
+          "owner": "Chrs2324",
+          "name": "FIFA10Recomp"
+        },
+        "repository_url": "https://github.com/Chrs2324/FIFA10Recomp",
+        "requires_original_assets": true,
+        "author": "Chrs2324 y colaboradores",
+        "author_avatar_url": "https://github.com/Chrs2324.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_Portable/master/Named_Boxarts/FIFA%2010%20%28Asia%29%20%28En%29.png",
+        "features": [
+          "Recompilación estática de Xbox 360 a Windows x64",
+          "Renderizado nativo DirectX 12 (ReGPU) hasta 4K",
+          "FPS desbloqueados e instalador dedicado (FIFA10-PC-Setup.exe)"
+        ],
+        "technical_notes": "Requiere una copia propia de FIFA 10 de Xbox 360. Basado en ReXGlue con ReGPU.",
+        "detection": {
+          "executables": [
+            "FIFA10.exe"
+          ],
+          "folder_patterns": [
+            "FIFA10Recomp",
+            "FIFA 10 Recomp"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "fifa-world-cup-2010-pc-port",
+      "title": "2010 FIFA World Cup South Africa",
+      "original_platforms": [
+        "Xbox 360"
+      ],
+      "release_year": 2010,
+      "developer": "EA Canada",
+      "synopsis": "Juego oficial de la Copa Mundial de la FIFA Sudáfrica 2010 con 199 selecciones nacionales, clasificación online y ambiente mundialista completo.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/master/Named_Boxarts/2010%20FIFA%20World%20Cup%20South%20Africa%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/master/Named_Boxarts/2010%20FIFA%20World%20Cup%20South%20Africa%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/master/Named_Boxarts/2010%20FIFA%20World%20Cup%20South%20Africa%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "fifa-wc-2010-pc-port",
+        "name": "Fifa World Cup 2010 PC Port",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/RamiChaaben8/Fifa_World_Cup_2010_PC_Port",
+          "owner": "RamiChaaben8",
+          "name": "Fifa_World_Cup_2010_PC_Port"
+        },
+        "repository_url": "https://github.com/RamiChaaben8/Fifa_World_Cup_2010_PC_Port",
+        "requires_original_assets": true,
+        "author": "RamiChaaben8 y colaboradores",
+        "author_avatar_url": "https://github.com/RamiChaaben8.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/master/Named_Boxarts/2010%20FIFA%20World%20Cup%20South%20Africa%20%28USA%29.png",
+        "features": [
+          "Recompilación estática de Xbox 360 con ReXGlue",
+          "Instaladores offline/online y soporte DLC",
+          "Compatible con resoluciones altas en Windows x64"
+        ],
+        "technical_notes": "Requiere los archivos propios del juego de Xbox 360. Proyecto alternativo activo con instalador propio.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "Fifa_World_Cup_2010_PC_Port",
+            "FIFA World Cup 2010"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "fifa-world-cup-2010"
+    },
+    {
+      "id": "fifa-world-cup-2010-recompiled",
+      "title": "2010 FIFA World Cup South Africa",
+      "original_platforms": [
+        "Xbox 360"
+      ],
+      "release_year": 2010,
+      "developer": "EA Canada",
+      "synopsis": "Edición oficial del Mundial 2010 en Sudáfrica con todos los estadios del torneo y modos de campeonato completos.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/master/Named_Boxarts/2010%20FIFA%20World%20Cup%20South%20Africa%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/master/Named_Boxarts/2010%20FIFA%20World%20Cup%20South%20Africa%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/master/Named_Boxarts/2010%20FIFA%20World%20Cup%20South%20Africa%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "fifa-world-cup-2010-recompiled",
+        "name": "fifa-world-cup-2010-recompiled",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/CalinGraphics/fifa-world-cup-2010-recompiled",
+          "owner": "CalinGraphics",
+          "name": "fifa-world-cup-2010-recompiled"
+        },
+        "repository_url": "https://github.com/CalinGraphics/fifa-world-cup-2010-recompiled",
+        "requires_original_assets": true,
+        "author": "CalinGraphics y colaboradores",
+        "author_avatar_url": "https://github.com/CalinGraphics.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/master/Named_Boxarts/2010%20FIFA%20World%20Cup%20South%20Africa%20%28USA%29.png",
+        "features": [
+          "Recompilación estática con ReXGlue y Direct3D 12",
+          "Partidos a 60 FPS hasta 4K",
+          "Launcher integrado directo desde tu .iso"
+        ],
+        "technical_notes": "Basado en ReXGlue; requiere tu propia imagen .iso de Xbox 360.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "fifa-world-cup-2010-recompiled"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "fifa-world-cup-2010"
+    },
+    {
+      "id": "fifa-street-2012-restreet",
+      "title": "FIFA Street (2012)",
+      "original_platforms": [
+        "Xbox 360"
+      ],
+      "release_year": 2012,
+      "developer": "EA Canada",
+      "synopsis": "Reinicio realista del fútbol callejero con el motor de FIFA 12, regates avanzados, fútbol sala y gira mundial.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/1/15/Fifa_street_2012.jpg",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/1/15/Fifa_street_2012.jpg",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/1/15/Fifa_street_2012.jpg"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "restreet-fifa-street-pc",
+        "name": "ReStreet",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/samuelit0davila/fifa-street-pc-port",
+          "owner": "samuelit0davila",
+          "name": "fifa-street-pc-port"
+        },
+        "repository_url": "https://github.com/samuelit0davila/fifa-street-pc-port",
+        "requires_original_assets": true,
+        "author": "samuelit0davila y colaboradores",
+        "author_avatar_url": "https://github.com/samuelit0davila.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/1/15/Fifa_street_2012.jpg",
+        "features": [
+          "Recompilación estática mediante ReXGlue para Windows y Linux",
+          "Soporte de juego online y salas personalizadas",
+          "Instalador y launcher dedicados (ReStreet)"
+        ],
+        "technical_notes": "Requiere archivos originales de FIFA Street (2012) de Xbox 360.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "ReStreet",
+            "fifa-street-pc-port"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "nfs-most-wanted-speedbreaker",
+      "title": "Need for Speed: Most Wanted",
+      "original_platforms": [
+        "Xbox 360"
+      ],
+      "release_year": 2005,
+      "developer": "EA Black Box",
+      "synopsis": "Conduce por Rockport City escapando de la policía y escalando en la Blacklist para recuperar tu BMW M3 GTR.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/8/8e/Need_for_Speed_Most_Wanted_Box_Art.jpg",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/8/8e/Need_for_Speed_Most_Wanted_Box_Art.jpg",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/8/8e/Need_for_Speed_Most_Wanted_Box_Art.jpg"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "speedbreaker-nfsmw",
+        "name": "SpeedBreaker",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/SpeedBreakerProject/speedbreaker",
+          "owner": "SpeedBreakerProject",
+          "name": "speedbreaker"
+        },
+        "repository_url": "https://github.com/SpeedBreakerProject/speedbreaker",
+        "requires_original_assets": true,
+        "author": "SpeedBreakerProject y colaboradores",
+        "author_avatar_url": "https://github.com/SpeedBreakerProject.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/8/8e/Need_for_Speed_Most_Wanted_Box_Art.jpg",
+        "features": [
+          "Recompilación estática de la versión Xbox 360 a 4K 60 FPS",
+          "Multiplataforma: Windows, Linux, macOS e iOS",
+          "Soporte ultrawide y mejoras visuales"
+        ],
+        "technical_notes": "Requiere tu propia copia de Xbox 360. Proyecto oficial SpeedBreaker.",
+        "detection": {
+          "executables": [
+            "SpeedBreaker.exe"
+          ],
+          "folder_patterns": [
+            "speedbreaker",
+            "SpeedBreaker"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows",
+          "linux",
+          "macos",
+          "ios"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "need-for-speed-most-wanted-2005"
+    },
+    {
+      "id": "nfs-most-wanted-pc-recompiled",
+      "title": "Need for Speed: Most Wanted",
+      "original_platforms": [
+        "PC"
+      ],
+      "release_year": 2005,
+      "developer": "EA Black Box",
+      "synopsis": "Port nativo recompilado desde el ejecutable original de PC con persecuciones policiales, tuning y soporte de mods.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/8/8e/Need_for_Speed_Most_Wanted_Box_Art.jpg",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/8/8e/Need_for_Speed_Most_Wanted_Box_Art.jpg",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/8/8e/Need_for_Speed_Most_Wanted_Box_Art.jpg"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "nfsmwpc-recompiled",
+        "name": "nfsmwpc-recompiled",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/codepdbh/nfsmwpc-recompiled",
+          "owner": "codepdbh",
+          "name": "nfsmwpc-recompiled"
+        },
+        "repository_url": "https://github.com/codepdbh/nfsmwpc-recompiled",
+        "requires_original_assets": true,
+        "author": "codepdbh y colaboradores",
+        "author_avatar_url": "https://github.com/codepdbh.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/8/8e/Need_for_Speed_Most_Wanted_Box_Art.jpg",
+        "features": [
+          "Recompilación estática del ejecutable original x86 de PC",
+          "Builds nativas para Windows y Android (ARM64/ARMv7)",
+          "Compatible con mods de datos y multijugador LAN"
+        ],
+        "technical_notes": "Parte de NFS Android Evolved; requiere los archivos de datos originales de NFS Most Wanted (2005) PC.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "nfsmwpc-recompiled",
+            "NFSMWPC-AndroidEvolved"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "android"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "need-for-speed-most-wanted-2005"
+    },
+    {
+      "id": "nfs-carbon-360-recomp-android",
+      "title": "Need for Speed: Carbon",
+      "original_platforms": [
+        "Xbox 360"
+      ],
+      "release_year": 2006,
+      "developer": "EA Black Box",
+      "synopsis": "Compite por el control de Palmont City en carreras nocturnas de cañón con tu equipo y autos tuner, muscle o exóticos.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "nfs-carbon-360-android-recomp",
+        "name": "NFS Carbon 360 Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/codepdbh/NFS-CARBON-360-ANDROID-RECOMP",
+          "owner": "codepdbh",
+          "name": "NFS-CARBON-360-ANDROID-RECOMP"
+        },
+        "repository_url": "https://github.com/codepdbh/NFS-CARBON-360-ANDROID-RECOMP",
+        "requires_original_assets": true,
+        "author": "codepdbh y colaboradores",
+        "author_avatar_url": "https://github.com/codepdbh.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
+        "features": [
+          "Recompilación estática de Xbox 360 usando ReXGlue",
+          "Renderizado Vulkan con soporte para Windows x64 y Android ARM64",
+          "Requiere archivos originales de Xbox 360"
+        ],
+        "technical_notes": "Variante optimizada con backend Vulkan para Android y escritorio.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "NFS-CARBON-360-ANDROID-RECOMP"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "android"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "need-for-speed-carbon"
+    },
+    {
+      "id": "nfs-carbon-recomp",
+      "title": "Need for Speed: Carbon",
+      "original_platforms": [
+        "Xbox 360"
+      ],
+      "release_year": 2006,
+      "developer": "EA Black Box",
+      "synopsis": "Port nativo recompilado a C++ desde la edición de Xbox 360 con duelos en los cañones y personalización Autosculpt.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "nfs-carbon-recomp-sampreeth",
+        "name": "nfs-carbon-recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/Sampreeth004/nfs-carbon-recomp",
+          "owner": "Sampreeth004",
+          "name": "nfs-carbon-recomp"
+        },
+        "repository_url": "https://github.com/Sampreeth004/nfs-carbon-recomp",
+        "requires_original_assets": true,
+        "author": "Sampreeth004 y colaboradores",
+        "author_avatar_url": "https://github.com/Sampreeth004.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
+        "features": [
+          "Recompilación estática Xbox 360 a C++ mediante ReXGlue SDK",
+          "Soporte de compilación para Windows y Android",
+          "Resolución mejorada y controles modernos"
+        ],
+        "technical_notes": "Requiere los datos de una copia propia de Need for Speed: Carbon (Xbox 360).",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "nfs-carbon-recomp"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "android"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "need-for-speed-carbon"
+    },
+    {
+      "id": "nfs-carbon-recarbon-macos",
+      "title": "Need for Speed: Carbon",
+      "original_platforms": [
+        "Xbox 360"
+      ],
+      "release_year": 2006,
+      "developer": "EA Black Box",
+      "synopsis": "Port nativo recompilado específicamente para Apple Silicon (macOS) con ReCarbon.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "recarbon-macos",
+        "name": "ReCarbon (macOS)",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/retronative/recarbon",
+          "owner": "retronative",
+          "name": "recarbon"
+        },
+        "repository_url": "https://github.com/retronative/recarbon",
+        "requires_original_assets": true,
+        "author": "retronative y colaboradores",
+        "author_avatar_url": "https://github.com/retronative.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
+        "features": [
+          "Recompilación nativa para macOS Apple Silicon (Metal/ARM64)",
+          "Distribuido en .dmg listo para extraer assets propios",
+          "Basado en XenonRecomp / ReCarbon"
+        ],
+        "technical_notes": "Requiere tu propia copia de Need for Speed: Carbon de Xbox 360.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "ReCarbon",
+            "recarbon"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "macos"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "need-for-speed-carbon"
+    },
+    {
+      "id": "nfs-carbon-pc-android",
+      "title": "Need for Speed: Carbon",
+      "original_platforms": [
+        "PC"
+      ],
+      "release_year": 2006,
+      "developer": "EA Black Box",
+      "synopsis": "Recompilación estática del ejecutable original de PC (v1.4) para Android con multijugador NFSCO.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "nfscarbonpc-androidevolved",
+        "name": "NFSCarbonPC AndroidEvolved",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/codepdbh/nfscarbonpc-androidevolved",
+          "owner": "codepdbh",
+          "name": "nfscarbonpc-androidevolved"
+        },
+        "repository_url": "https://github.com/codepdbh/nfscarbonpc-androidevolved",
+        "requires_original_assets": true,
+        "author": "codepdbh y colaboradores",
+        "author_avatar_url": "https://github.com/codepdbh.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
+        "features": [
+          "Recompilación del ejecutable x86 de PC a Android ARM64",
+          "Integración con el mod online NFSCO",
+          "Soporte táctil y gamepad nativo"
+        ],
+        "technical_notes": "Requiere los archivos de datos de Need for Speed: Carbon v1.4 de PC.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "nfscarbonpc-androidevolved"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "android"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "need-for-speed-carbon"
+    },
+    {
+      "id": "nfs-hot-pursuit-2-win",
+      "title": "Need for Speed: Hot Pursuit 2",
+      "original_platforms": [
+        "PlayStation 2"
+      ],
+      "release_year": 2002,
+      "developer": "EA Black Box",
+      "synopsis": "La aclamada edición de PS2 desarrollada por Black Box con persecuciones de helicópteros, superdeportivos y circuitos exóticos.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Hot%20Pursuit%202%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Hot%20Pursuit%202%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Hot%20Pursuit%202%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "nfshp2-port-win",
+        "name": "nfshp2-port-win",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/ZloiKILLER/nfshp2-port-win",
+          "owner": "ZloiKILLER",
+          "name": "nfshp2-port-win"
+        },
+        "repository_url": "https://github.com/ZloiKILLER/nfshp2-port-win",
+        "requires_original_assets": true,
+        "author": "ZloiKILLER y colaboradores",
+        "author_avatar_url": "https://github.com/ZloiKILLER.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Hot%20Pursuit%202%20%28USA%29.png",
+        "features": [
+          "Recompilación estática de la versión PS2 Black Box para Windows",
+          "Renderizado nativo Vulkan y controles adaptados",
+          "Compatible con resoluciones panorámicas"
+        ],
+        "technical_notes": "Requiere tu propia ISO de Need for Speed: Hot Pursuit 2 de PS2.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "nfshp2-port-win",
+            "nfshp2"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "need-for-speed-hot-pursuit-2"
+    },
+    {
+      "id": "nfs-hot-pursuit-2-native-ps2",
+      "title": "Need for Speed: Hot Pursuit 2",
+      "original_platforms": [
+        "PlayStation 2"
+      ],
+      "release_year": 2002,
+      "developer": "EA Black Box",
+      "synopsis": "Reimplementación nativa en Windows x64 del motor original de PlayStation 2 con Vulkan y XAudio2.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Hot%20Pursuit%202%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Hot%20Pursuit%202%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Hot%20Pursuit%202%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "nfshp2-native-ps2-port",
+        "name": "NFSHP2 Native PS2 Port",
+        "method": "PORT",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/Romalu86/NFSHP2_NativePS2Port",
+          "owner": "Romalu86",
+          "name": "NFSHP2_NativePS2Port"
+        },
+        "repository_url": "https://github.com/Romalu86/NFSHP2_NativePS2Port",
+        "requires_original_assets": true,
+        "author": "Romalu86 y colaboradores",
+        "author_avatar_url": "https://github.com/Romalu86.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Hot%20Pursuit%202%20%28USA%29.png",
+        "features": [
+          "Port nativo escrito para Windows x64 (no es recompilación ciega)",
+          "Gráficos en Vulkan y audio por XAudio2",
+          "Soporte para mods y alta tasa de cuadros"
+        ],
+        "technical_notes": "Requiere los archivos de una copia propia de PS2.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "NFSHP2_NativePS2Port"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "need-for-speed-hot-pursuit-2"
+    },
+    {
+      "id": "nfs-hot-pursuit-2-macos",
+      "title": "Need for Speed: Hot Pursuit 2",
+      "original_platforms": [
+        "PlayStation 2"
+      ],
+      "release_year": 2002,
+      "developer": "EA Black Box",
+      "synopsis": "Adaptación para macOS de la recompilación estática de la edición de PlayStation 2.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Hot%20Pursuit%202%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Hot%20Pursuit%202%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Hot%20Pursuit%202%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "nfshp2-macos",
+        "name": "nfshp2-macos",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/Solid7s/nfshp2-macos",
+          "owner": "Solid7s",
+          "name": "nfshp2-macos"
+        },
+        "repository_url": "https://github.com/Solid7s/nfshp2-macos",
+        "requires_original_assets": true,
+        "author": "Solid7s y colaboradores",
+        "author_avatar_url": "https://github.com/Solid7s.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Hot%20Pursuit%202%20%28USA%29.png",
+        "features": [
+          "Build nativa de la recompilación PS2 para macOS",
+          "Renderizado moderno sin emulador completo",
+          "Requiere imagen original de PS2"
+        ],
+        "technical_notes": "Verificar arquitectura (Intel/Rosetta) en las notas del release.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "nfshp2-macos"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "macos"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "need-for-speed-hot-pursuit-2"
+    },
+    {
+      "id": "midnight-club-la-recomp",
+      "title": "Midnight Club: Los Angeles",
+      "original_platforms": [
+        "Xbox 360"
+      ],
+      "release_year": 2008,
+      "developer": "Rockstar San Diego",
+      "synopsis": "Conducción arcade en mundo abierto por las calles de Los Ángeles con ciclo día-noche, tráfico denso y tuning extremo.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_Portable/master/Named_Boxarts/Midnight%20Club%20-%20L.A.%20Remix%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_Portable/master/Named_Boxarts/Midnight%20Club%20-%20L.A.%20Remix%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_Portable/master/Named_Boxarts/Midnight%20Club%20-%20L.A.%20Remix%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "mcla-recomp",
+        "name": "mcla-recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/holdmysocks/mcla-recomp",
+          "owner": "holdmysocks",
+          "name": "mcla-recomp"
+        },
+        "repository_url": "https://github.com/holdmysocks/mcla-recomp",
+        "requires_original_assets": true,
+        "author": "holdmysocks y colaboradores",
+        "author_avatar_url": "https://github.com/holdmysocks.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_Portable/master/Named_Boxarts/Midnight%20Club%20-%20L.A.%20Remix%20%28USA%29.png",
+        "features": [
+          "Recompilación estática de Xbox 360 para Windows y Linux",
+          "Soporte hasta 4K y 60+ FPS",
+          "Compatibilidad opcional con vibración háptica y DualSense en forks"
+        ],
+        "technical_notes": "Requiere los archivos extraídos de una copia propia de Xbox 360 (Complete Edition recomendada).",
+        "detection": {
+          "executables": [
+            "mcla-recomp.exe"
+          ],
+          "folder_patterns": [
+            "mcla-recomp"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "midnight-club-3-mc3port",
+      "title": "Midnight Club 3: DUB Edition Remix",
+      "original_platforms": [
+        "Xbox",
+        "PlayStation 2"
+      ],
+      "release_year": 2006,
+      "developer": "Rockstar San Diego",
+      "synopsis": "Edición Remix con cuatro ciudades (San Diego, Atlanta, Detroit y Tokio) y un catálogo inmenso de coches, motos y personalización DUB.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Midnight%20Club%203%20-%20DUB%20Edition%20Remix%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Midnight%20Club%203%20-%20DUB%20Edition%20Remix%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Midnight%20Club%203%20-%20DUB%20Edition%20Remix%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "mc3port",
+        "name": "mc3port",
+        "method": "PORT",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/SickSartori/mc3port",
+          "owner": "SickSartori",
+          "name": "mc3port"
+        },
+        "repository_url": "https://github.com/SickSartori/mc3port",
+        "requires_original_assets": true,
+        "author": "SickSartori y colaboradores",
+        "author_avatar_url": "https://github.com/SickSartori.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Midnight%20Club%203%20-%20DUB%20Edition%20Remix%20%28USA%29.png",
+        "features": [
+          "Port nativo de PC para Windows y Linux (Wine)",
+          "60 FPS, formato panorámico 16:9 real y resoluciones hasta 5K",
+          "Incluye instalador y versión portable"
+        ],
+        "technical_notes": "Basado en la versión original de Xbox; requiere tus propios archivos del juego.",
+        "detection": {
+          "executables": [
+            "mc3port.exe"
+          ],
+          "folder_patterns": [
+            "mc3port"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "gran-turismo-4-staticrecomp",
+      "title": "Gran Turismo 4",
+      "original_platforms": [
+        "PlayStation 2"
+      ],
+      "release_year": 2004,
+      "developer": "Polyphony Digital",
+      "synopsis": "El simulador de conducción emblemático de PS2 con más de 700 vehículos, modo B-Spec, Photo Mode y compatibilidad con Spec II.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Gran%20Turismo%204%20%28Europe%2C%20Australia%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Gran%20Turismo%204%20%28Europe%2C%20Australia%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Gran%20Turismo%204%20%28Europe%2C%20Australia%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "gt4-staticrecomp",
+        "name": "GT4Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/moesuito/gt4-staticrecomp",
+          "owner": "moesuito",
+          "name": "gt4-staticrecomp"
+        },
+        "repository_url": "https://github.com/moesuito/gt4-staticrecomp",
+        "requires_original_assets": true,
+        "author": "moesuito y colaboradores",
+        "author_avatar_url": "https://github.com/moesuito.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Gran%20Turismo%204%20%28Europe%2C%20Australia%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.png",
+        "features": [
+          "Recompilación estática MIPS->C++ de Gran Turismo 4 (NTSC-U v2.00)",
+          "60 FPS nativos a altas resoluciones con renderizado Vulkan",
+          "Instalador e integración con parches tipo Spec II"
+        ],
+        "technical_notes": "Requiere tu propia ISO de Gran Turismo 4 (NTSC-U v2.00).",
+        "detection": {
+          "executables": [
+            "GT4Recomp.exe"
+          ],
+          "folder_patterns": [
+            "GT4Recomp",
+            "gt4-staticrecomp"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "forza-motorsport-4-shiftglue",
+      "title": "Forza Motorsport 4",
+      "original_platforms": [
+        "Xbox 360"
+      ],
+      "release_year": 2011,
+      "developer": "Turn 10 Studios",
+      "synopsis": "Simulador de circuito de Xbox 360 con cientos de autos, Autovista, físicas avanzadas y circuitos icónicos mundiales.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/f/f1/Forza_Motorsport_4_cover.jpg",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/f/f1/Forza_Motorsport_4_cover.jpg",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/f/f1/Forza_Motorsport_4_cover.jpg"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "fm4-static-recomp",
+        "name": "FM4 Static Recomp (ShiftGlue)",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/i2kiselev/fm4-static-recomp",
+          "owner": "i2kiselev",
+          "name": "fm4-static-recomp"
+        },
+        "repository_url": "https://github.com/i2kiselev/fm4-static-recomp",
+        "requires_original_assets": true,
+        "author": "i2kiselev y colaboradores",
+        "author_avatar_url": "https://github.com/i2kiselev.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/f/f1/Forza_Motorsport_4_cover.jpg",
+        "features": [
+          "Recompilación estática con ShiftGlue para Windows, Linux (Flatpak) y macOS ARM64",
+          "Soporte de Disco 1 y Disco 2",
+          "Launcher dedicado y soporte para altas tasas de cuadros"
+        ],
+        "technical_notes": "Requiere tus propios discos/archivos de Forza Motorsport 4 (Xbox 360).",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "FM4StaticRecomp",
+            "fm4-static-recomp"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "linux",
+          "macos"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "forza-motorsport-4"
+    },
+    {
+      "id": "forza-motorsport-4-recomp",
+      "title": "Forza Motorsport 4",
+      "original_platforms": [
+        "Xbox 360"
+      ],
+      "release_year": 2011,
+      "developer": "Turn 10 Studios",
+      "synopsis": "Proyecto experimental con ReXGlue que lleva Forza Motorsport 4 de Xbox 360 de forma nativa a Windows.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/f/f1/Forza_Motorsport_4_cover.jpg",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/f/f1/Forza_Motorsport_4_cover.jpg",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/f/f1/Forza_Motorsport_4_cover.jpg"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "fm4-recomp-alexbeav",
+        "name": "fm4-recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/Alexbeav/fm4-recomp",
+          "owner": "Alexbeav",
+          "name": "fm4-recomp"
+        },
+        "repository_url": "https://github.com/Alexbeav/fm4-recomp",
+        "requires_original_assets": true,
+        "author": "Alexbeav y colaboradores",
+        "author_avatar_url": "https://github.com/Alexbeav.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/f/f1/Forza_Motorsport_4_cover.jpg",
+        "features": [
+          "Recompilación estática experimental usando ReXGlue",
+          "Builds para Windows x64 en desarrollo activo",
+          "Requiere imagen original del juego"
+        ],
+        "technical_notes": "Proyecto en fase alpha; consultar el README antes de usar.",
+        "detection": {
+          "executables": [
+            "fm4-recomp.exe"
+          ],
+          "folder_patterns": [
+            "fm4-recomp"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "forza-motorsport-4"
+    },
+    {
+      "id": "deadly-premonition-dprecomp",
+      "title": "Deadly Premonition",
+      "original_platforms": [
+        "Xbox 360"
+      ],
+      "release_year": 2010,
+      "developer": "Access Games",
+      "synopsis": "Thriller de culto en el pueblo rural de Greenvale donde el agente Francis York Morgan investiga un misterioso asesinato.",
+      "box_art_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/247660/library_600x900_2x.jpg",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/247660/library_600x900_2x.jpg",
+          "disc": null,
+          "port": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/247660/library_600x900_2x.jpg"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "dprecomp",
+        "name": "DPRecomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/LittleBitUA/DPRecomp",
+          "owner": "LittleBitUA",
+          "name": "DPRecomp"
+        },
+        "repository_url": "https://github.com/LittleBitUA/DPRecomp",
+        "requires_original_assets": true,
+        "author": "LittleBitUA y colaboradores",
+        "author_avatar_url": "https://github.com/LittleBitUA.png",
+        "port_art_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/247660/library_600x900_2x.jpg",
+        "features": [
+          "Recompilación estática de la versión Xbox 360 (superior al port antiguo de PC)",
+          "Renderizador nativo DirectX 12 sin límite de 30 FPS",
+          "Soporte de ratón, panorámico y altas resoluciones"
+        ],
+        "technical_notes": "Requiere los archivos propios de Deadly Premonition de Xbox 360.",
+        "detection": {
+          "executables": [
+            "DPRecomp.exe"
+          ],
+          "folder_patterns": [
+            "DPRecomp"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "asuras-wrath-recomp",
+      "title": "Asura's Wrath",
+      "original_platforms": [
+        "Xbox 360"
+      ],
+      "release_year": 2012,
+      "developer": "CyberConnect2",
+      "synopsis": "Epopeya cinematográfica de acción y mitología donde Asura desata su furia contra las siete deidades.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/d/d8/Asura%27s_Wrath_Cover_Art.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/d/d8/Asura%27s_Wrath_Cover_Art.png",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/d/d8/Asura%27s_Wrath_Cover_Art.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "asuras-wrath-recomp",
+        "name": "asuras-wrath-recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/PauloUbirajara/asuras-wrath-recomp",
+          "owner": "PauloUbirajara",
+          "name": "asuras-wrath-recomp"
+        },
+        "repository_url": "https://github.com/PauloUbirajara/asuras-wrath-recomp",
+        "requires_original_assets": true,
+        "author": "PauloUbirajara y colaboradores",
+        "author_avatar_url": "https://github.com/PauloUbirajara.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/d/d8/Asura%27s_Wrath_Cover_Art.png",
+        "features": [
+          "Recompilación estática con ReXGlue para Windows, Linux y Android",
+          "Incluye soporte para DLCs y altas resoluciones",
+          "Rendimiento nativo muy superior a la emulación"
+        ],
+        "technical_notes": "Requiere copia propia de Asura's Wrath (Xbox 360).",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "asuras-wrath-recomp"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "linux",
+          "android"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "asuras-wrath"
+    },
+    {
+      "id": "asuras-wrath-vajra-ps3",
+      "title": "Asura's Wrath",
+      "original_platforms": [
+        "PlayStation 3"
+      ],
+      "release_year": 2012,
+      "developer": "CyberConnect2",
+      "synopsis": "Port recompilado de la versión de PlayStation 3 (Vajra) con gráficos modernos y controles de PC.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/d/d8/Asura%27s_Wrath_Cover_Art.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/d/d8/Asura%27s_Wrath_Cover_Art.png",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/d/d8/Asura%27s_Wrath_Cover_Art.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "asuras-wrath-vajra",
+        "name": "Vajra (PS3 Recomp)",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/Redgrave961/Vajra",
+          "owner": "Redgrave961",
+          "name": "Vajra"
+        },
+        "repository_url": "https://github.com/Redgrave961/Vajra",
+        "requires_original_assets": true,
+        "author": "Redgrave961 y colaboradores",
+        "author_avatar_url": "https://github.com/Redgrave961.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/d/d8/Asura%27s_Wrath_Cover_Art.png",
+        "features": [
+          "Recompilación estática de la edición de PlayStation 3 (BLES01227/BLUS30721)",
+          "Builds nativas para Windows x64 y Linux x86_64 AppImage",
+          "Mayor tasa de cuadros y mapeo teclado/ratón"
+        ],
+        "technical_notes": "Requiere tus propios archivos volcados de PlayStation 3.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "Vajra"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "asuras-wrath"
+    },
+    {
+      "id": "crackdown-xbox360-recompiled",
+      "title": "Crackdown",
+      "original_platforms": [
+        "Xbox 360"
+      ],
+      "release_year": 2007,
+      "developer": "Realtime Worlds",
+      "synopsis": "Acción sandbox superhumana en Pacific City mejorando tus habilidades de salto, fuerza y combate contra tres bandas criminales.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/3/35/Crackdownfinalbox.jpg",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/3/35/Crackdownfinalbox.jpg",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/3/35/Crackdownfinalbox.jpg"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "crackdown-recompiled",
+        "name": "Crackdown Recompiled",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/saulob/crackdown-xbox360-recompiled",
+          "owner": "saulob",
+          "name": "crackdown-xbox360-recompiled"
+        },
+        "repository_url": "https://github.com/saulob/crackdown-xbox360-recompiled",
+        "requires_original_assets": true,
+        "author": "saulob y colaboradores",
+        "author_avatar_url": "https://github.com/saulob.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/3/35/Crackdownfinalbox.jpg",
+        "features": [
+          "Recompilación estática Xbox 360 vía ReXGlue para Windows y Linux",
+          "Renderizado 4K, ultrawide y altos FPS",
+          "Cooperativo offline restaurado"
+        ],
+        "technical_notes": "Requiere tu propia copia de Crackdown (Xbox 360).",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "crackdown-xbox360-recompiled",
+            "CrackdownRecompiled"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "shadow-of-the-colossus-ps2-pc",
+      "title": "Shadow of the Colossus",
+      "original_platforms": [
+        "PlayStation 2"
+      ],
+      "release_year": 2005,
+      "developer": "Team Ico",
+      "synopsis": "La obra maestra clásica de PS2 donde Wander debe localizar y derrotar a dieciséis colosos gigantes para devolverle la vida a Mono.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Shadow%20of%20the%20Colossus%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Shadow%20of%20the%20Colossus%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Shadow%20of%20the%20Colossus%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "shadow-of-the-colossus-ps2-pc",
+        "name": "ShadowOfTheColossusPC",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/GenissonEmilio/ShadowOfTheColossusPC",
+          "owner": "GenissonEmilio",
+          "name": "ShadowOfTheColossusPC"
+        },
+        "repository_url": "https://github.com/GenissonEmilio/ShadowOfTheColossusPC",
+        "requires_original_assets": true,
+        "author": "GenissonEmilio y colaboradores",
+        "author_avatar_url": "https://github.com/GenissonEmilio.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Shadow%20of%20the%20Colossus%20%28USA%29.png",
+        "features": [
+          "Recompilación nativa del clásico de PS2 (USA) para Windows, Linux y Android",
+          "Basado en Celosia / PS2Recomp",
+          "Alternativa ligera frente al port experimental de PS4"
+        ],
+        "technical_notes": "Requiere tu propia ISO de Shadow of the Colossus (PlayStation 2 USA).",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "ShadowOfTheColossusPC"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "linux",
+          "android"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "shadow-of-the-colossus"
+    },
+    {
+      "id": "lollipop-chainsaw-re-cherry",
+      "title": "Lollipop Chainsaw",
+      "original_platforms": [
+        "Xbox 360"
+      ],
+      "release_year": 2012,
+      "developer": "Grasshopper Manufacture",
+      "synopsis": "Juliet Starling combate un apocalipsis zombi en su instituto armada con una motosierra en este hack and slash de Suda51 y James Gunn.",
+      "box_art_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2658450/library_600x900_2x.jpg",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2658450/library_600x900_2x.jpg",
+          "disc": null,
+          "port": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2658450/library_600x900_2x.jpg"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "re-cherry-lollipop",
+        "name": "Re-Cherry",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/MaxDeadBear/Re-Cherry",
+          "owner": "MaxDeadBear",
+          "name": "Re-Cherry"
+        },
+        "repository_url": "https://github.com/MaxDeadBear/Re-Cherry",
+        "requires_original_assets": true,
+        "author": "MaxDeadBear y colaboradores",
+        "author_avatar_url": "https://github.com/MaxDeadBear.png",
+        "port_art_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2658450/library_600x900_2x.jpg",
+        "features": [
+          "Recompilación estática de la versión original de Xbox 360",
+          "Conserva la banda sonora original licenciada",
+          "Compatible con Windows y Linux"
+        ],
+        "technical_notes": "Requiere los datos originales de Lollipop Chainsaw (Xbox 360).",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "Re-Cherry",
+            "re-cherry"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "lollipop-chainsaw"
+    },
+    {
+      "id": "lollipop-chainsaw-recomp",
+      "title": "Lollipop Chainsaw",
+      "original_platforms": [
+        "Xbox 360"
+      ],
+      "release_year": 2012,
+      "developer": "Grasshopper Manufacture",
+      "synopsis": "Port recompilado de la versión original de Xbox 360 a 60 FPS por defecto con launcher propio para Windows.",
+      "box_art_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2658450/library_600x900_2x.jpg",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2658450/library_600x900_2x.jpg",
+          "disc": null,
+          "port": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2658450/library_600x900_2x.jpg"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "lollipop-chainsaw-recomp",
+        "name": "lollipop-chainsaw-recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/kxrxh/lollipop-chainsaw-recomp",
+          "owner": "kxrxh",
+          "name": "lollipop-chainsaw-recomp"
+        },
+        "repository_url": "https://github.com/kxrxh/lollipop-chainsaw-recomp",
+        "requires_original_assets": true,
+        "author": "kxrxh y colaboradores",
+        "author_avatar_url": "https://github.com/kxrxh.png",
+        "port_art_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2658450/library_600x900_2x.jpg",
+        "features": [
+          "Recompilación estática con 60 FPS activados de serie",
+          "Launcher nativo incluido para Windows x64",
+          "Mantiene voces y soundtrack clásicos de 2012"
+        ],
+        "technical_notes": "Requiere tu propia copia de Lollipop Chainsaw de Xbox 360.",
+        "detection": {
+          "executables": [
+            "Lollipop-Chainsaw-Launcher.exe"
+          ],
+          "folder_patterns": [
+            "Lollipop-Chainsaw-Recomp",
+            "lollipop-chainsaw-recomp"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "lollipop-chainsaw"
+    },
+    {
+      "id": "guitar-hero-ii-ghclassic",
+      "title": "Guitar Hero II",
+      "original_platforms": [
+        "PlayStation 2"
+      ],
+      "release_year": 2006,
+      "developer": "Harmonix",
+      "synopsis": "Clásico juego rítmico musical con más de 60 temas de rock y metal, modo cooperativo y soporte para instrumentos guitarra.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Guitar%20Hero%20II%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Guitar%20Hero%20II%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Guitar%20Hero%20II%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "ghclassic-ps2",
+        "name": "GHClassic",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/noahbaxter/GHClassic",
+          "owner": "noahbaxter",
+          "name": "GHClassic"
+        },
+        "repository_url": "https://github.com/noahbaxter/GHClassic",
+        "requires_original_assets": true,
+        "author": "noahbaxter y colaboradores",
+        "author_avatar_url": "https://github.com/noahbaxter.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Guitar%20Hero%20II%20%28USA%29.png",
+        "features": [
+          "Recompilación estática de PS2 para Windows, macOS (.dmg) y Linux",
+          "Compatible con librerías de canciones de GH1, GH2 y GH80s",
+          "Baja latencia de audio y 60+ FPS nativos"
+        ],
+        "technical_notes": "Requiere los archivos de imagen propios de Guitar Hero II de PS2.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "GHClassic"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "macos",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "guitar-hero-wor-rewor",
+      "title": "Guitar Hero: Warriors of Rock",
+      "original_platforms": [
+        "Xbox 360"
+      ],
+      "release_year": 2010,
+      "developer": "Neversoft",
+      "synopsis": "Entrega centrada en el rock clásico y progresivo con modo Quest narrado y repertorio de más de 90 canciones.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/master/Named_Boxarts/Guitar%20Hero%20-%20Warriors%20of%20Rock%20%28USA%29%20%28En%2CFr%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/master/Named_Boxarts/Guitar%20Hero%20-%20Warriors%20of%20Rock%20%28USA%29%20%28En%2CFr%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/master/Named_Boxarts/Guitar%20Hero%20-%20Warriors%20of%20Rock%20%28USA%29%20%28En%2CFr%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "re-wor-xbox360",
+        "name": "re-wor",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/ronniecloud/re-wor",
+          "owner": "ronniecloud",
+          "name": "re-wor"
+        },
+        "repository_url": "https://github.com/ronniecloud/re-wor",
+        "requires_original_assets": true,
+        "author": "ronniecloud y colaboradores",
+        "author_avatar_url": "https://github.com/ronniecloud.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/master/Named_Boxarts/Guitar%20Hero%20-%20Warriors%20of%20Rock%20%28USA%29%20%28En%2CFr%29.png",
+        "features": [
+          "Recompilación estática de Xbox 360 para Windows",
+          "Motor Neversoft nativo con baja latencia y Vulkan",
+          "Soporte de mandos e instrumentos USB"
+        ],
+        "technical_notes": "Requiere los archivos originales de Guitar Hero: Warriors of Rock (Xbox 360).",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "re-wor"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "shining-soul-ii-ss2recomp",
+      "title": "Shining Soul II",
+      "original_platforms": [
+        "Game Boy Advance"
+      ],
+      "release_year": 2003,
+      "developer": "Nextech / Grasshopper",
+      "synopsis": "ARPG clásico de exploración de mazmorras con 8 clases jugables, botín y multijugador cooperativo.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Boxarts/Shining%20Soul%20II%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Boxarts/Shining%20Soul%20II%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Boxarts/Shining%20Soul%20II%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "ss2recomp",
+        "name": "SS2Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/MatyMeatBoy/SS2Recomp",
+          "owner": "MatyMeatBoy",
+          "name": "SS2Recomp"
+        },
+        "repository_url": "https://github.com/MatyMeatBoy/SS2Recomp",
+        "requires_original_assets": true,
+        "author": "MatyMeatBoy y colaboradores",
+        "author_avatar_url": "https://github.com/MatyMeatBoy.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Boxarts/Shining%20Soul%20II%20%28USA%29.png",
+        "features": [
+          "Recompilación estática de GBA con modo panorámico adaptativo 16:9",
+          "Multijugador Link Cable de 2 a 4 jugadores en PC",
+          "Builds para Windows y Linux"
+        ],
+        "technical_notes": "Requiere tu propia ROM de Shining Soul II (GBA).",
+        "detection": {
+          "executables": [
+            "ShiningSoul2Recomp.exe"
+          ],
+          "folder_patterns": [
+            "ShiningSoul2Recomp",
+            "SS2Recomp"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      }
     }
   ],
   "schema_version": 2,
@@ -15408,5 +17105,5 @@
       }
     ]
   },
-  "updated_at": "2026-12-07T00:00:00Z"
+  "updated_at": "2026-12-14"
 }
