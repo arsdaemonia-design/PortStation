@@ -1,4 +1,4 @@
-use crate::core::models::{DetectionRule, Game, PortMethod, Project, SubGame};
+use crate::core::models::{DetectionRule, Game, PortMethod, Project, SubGame, SupportedGame};
 use serde::Deserialize;
 use std::collections::HashMap;
 
@@ -53,6 +53,8 @@ struct DbProjectEntry {
     pub port_art_url: Option<String>,
     #[serde(default)]
     pub features: Vec<String>,
+    #[serde(default)]
+    pub supported_games: Vec<SupportedGame>,
     pub technical_notes: Option<String>,
     #[serde(default)]
     pub supported_platforms: Vec<String>,
@@ -123,6 +125,7 @@ impl EmbeddedSeedRegistry {
                         author_avatar_url: entry.project.author_avatar_url,
                         port_art_url: entry.project.port_art_url,
                         features: entry.project.features,
+                        supported_games: entry.project.supported_games,
                         technical_notes: entry.project.technical_notes,
                         supported_platforms: entry.project.supported_platforms,
                         supported_platforms_complete: entry.project.supported_platforms_complete,

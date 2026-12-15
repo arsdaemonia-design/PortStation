@@ -71,6 +71,7 @@ pub struct CatalogPortDTO {
     pub author: Option<String>,
     pub repository_url: Option<String>,
     pub features: Vec<String>,
+    pub supported_games: Vec<crate::core::models::SupportedGame>,
     pub technical_notes: Option<String>,
     pub supported_platforms: Vec<String>,
     pub supported_platforms_complete: bool,
@@ -319,8 +320,10 @@ fn catalog_repo_details(repository_url: &str) -> Result<(String, String), String
         ("github.com", path)
     } else if let Some(path) = url.strip_prefix("https://git.magicbean.dev/") {
         ("git.magicbean.dev", path)
+    } else if let Some(path) = url.strip_prefix("https://git.eden-emu.dev/") {
+        ("git.eden-emu.dev", path)
     } else {
-        return Err("El repositorio debe estar en GitHub o git.magicbean.dev".to_string());
+        return Err("El repositorio debe estar en GitHub, git.magicbean.dev o git.eden-emu.dev".to_string());
     };
     let mut parts = path.split('/');
     let owner = parts.next().unwrap_or_default();
@@ -531,6 +534,7 @@ fn list_catalog_ports(state: State<AppState>) -> Result<Vec<CatalogPortDTO>, Str
                 author: project.author,
                 repository_url,
                 features: project.features,
+                supported_games: project.supported_games,
                 technical_notes: project.technical_notes,
                 supported_platforms: project.supported_platforms,
                 supported_platforms_complete: project.supported_platforms_complete,

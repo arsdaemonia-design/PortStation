@@ -108,6 +108,17 @@ interface CatalogSupportedGame {
   boxArtUrl?: string | null;
 }
 
+interface CatalogCompatibleGame {
+  id: string;
+  title: string;
+  originalPlatform: string;
+  releaseYear?: number | null;
+  boxArtUrl?: string | null;
+  status?: string | null;
+  version?: string | null;
+  notes?: string | null;
+}
+
 interface CatalogPort extends CatalogProjectOption {
   title: string;
   originalPlatform: string;
@@ -119,6 +130,7 @@ interface CatalogPort extends CatalogProjectOption {
   mergeGroupId?: string | null;
   projectOptions?: CatalogProjectOption[];
   subGames?: CatalogSupportedGame[];
+  supportedGames?: CatalogCompatibleGame[];
 }
 
 const groupCatalogPortEntries = (ports: CatalogPort[]): CatalogPort[] => {
@@ -4413,6 +4425,27 @@ export const App: React.FC = () => {
                         <li key={game.id}>
                           <span>{game.title}</span>
                           <small>{game.originalPlatform}{game.releaseYear ? ` · ${game.releaseYear}` : ''}</small>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+
+                {selectedCatalogPort.supportedGames && selectedCatalogPort.supportedGames.length > 0 && (
+                  <details className="catalog-supported-games" open>
+                    <summary>
+                      <span>Juegos compatibles ({selectedCatalogPort.supportedGames.length})</span>
+                      <ChevronDown size={15} />
+                    </summary>
+                    <p>Compatibilidad declarada por el proyecto. Revisa las notas para conocer las copias y actualizaciones necesarias; PortStation no distribuye archivos de juego.</p>
+                    <ul>
+                      {selectedCatalogPort.supportedGames.map((game) => (
+                        <li key={game.id}>
+                          <span>{game.title}</span>
+                          <small>
+                            {[game.originalPlatform, game.releaseYear, game.version, game.status].filter(Boolean).join(' · ')}
+                            {game.notes ? ` · ${game.notes}` : ''}
+                          </small>
                         </li>
                       ))}
                     </ul>

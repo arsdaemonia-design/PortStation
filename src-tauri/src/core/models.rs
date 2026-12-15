@@ -78,6 +78,8 @@ pub struct Project {
     pub author_avatar_url: Option<String>,
     pub port_art_url: Option<String>,
     pub features: Vec<String>,
+    #[serde(default)]
+    pub supported_games: Vec<SupportedGame>,
     pub technical_notes: Option<String>,
     #[serde(default)]
     pub supported_platforms: Vec<String>,
@@ -85,6 +87,25 @@ pub struct Project {
     pub supported_platforms_complete: bool,
     #[serde(default)]
     pub detection: DetectionRule,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SupportedGame {
+    pub id: String,
+    pub title: String,
+    #[serde(alias = "original_platform")]
+    pub original_platform: String,
+    #[serde(alias = "release_year")]
+    pub release_year: Option<u32>,
+    #[serde(alias = "box_art_url")]
+    pub box_art_url: Option<String>,
+    #[serde(default)]
+    pub status: Option<String>,
+    #[serde(default)]
+    pub version: Option<String>,
+    #[serde(default)]
+    pub notes: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
