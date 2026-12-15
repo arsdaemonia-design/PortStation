@@ -1,5 +1,5 @@
 {
-  "catalog_version": "2.22.0",
+  "catalog_version": "2.22.1",
   "games": [
     {
       "artwork": {
@@ -14577,9 +14577,19 @@
             "status": "Experimental",
             "version": "Update 327680 (1.1.2.0)",
             "notes": "Multijugador local funciona; alrededor de 20 fps en el dispositivo probado"
+          },
+          {
+            "id": "s2-0400453019aa8001",
+            "title": "Xenoblade Chronicles X: Definitive Edition (Switch 2 Edition)",
+            "original_platform": "Nintendo Switch 2",
+            "release_year": null,
+            "box_art_url": null,
+            "status": "Experimental",
+            "version": "2.0.0",
+            "notes": "Inicio probado a 60 fps en modo portátil; se recomienda Turnip"
           }
         ],
-        "technical_notes": "Requiere Android 13+, Snapdragon/Adreno y al menos 12 GB de RAM; Mario Kart World recomienda 16 GB. El usuario debe aportar un volcado propio sin cifrar en formato compatible; XCI y NSP retail cifrados no funcionan. La tabla enumera solo los 12 títulos que el proyecto clasifica actualmente como compatibles o experimentales; los estados experimentales no implican que se puedan jugar de principio a fin. La rama de Switch 1 mantiene perfiles no probados. Descarga la APK únicamente desde la página oficial de releases. A fecha de consulta la última estable publicada es v0.3.54; el proyecto anunció cambio de responsable y firma, por lo que la primera APK del nuevo responsable se instala una sola vez como app nueva. Conviene respaldar partidas antes de migrar.",
+        "technical_notes": "Requiere Android 13+, Snapdragon/Adreno y al menos 12 GB de RAM; Mario Kart World recomienda 16 GB. El usuario debe aportar un volcado propio sin cifrar en formato compatible; XCI y NSP retail cifrados no funcionan. La tabla enumera solo los 13 títulos que el proyecto clasifica actualmente como compatibles o experimentales; los estados experimentales no implican que se puedan jugar de principio a fin. La rama de Switch 1 mantiene perfiles no probados. Descarga la APK únicamente desde la página oficial de releases. A fecha de consulta la última estable publicada es v0.3.54; el proyecto anunció cambio de responsable y firma, por lo que la primera APK del nuevo responsable se instala una sola vez como app nueva. Conviene respaldar partidas antes de migrar.",
         "detection": {
           "executables": [],
           "folder_patterns": [],

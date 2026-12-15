@@ -1,6 +1,6 @@
 [package]
 name = "portstation-core"
-version = "0.1.6"
+version = "0.1.7"
 description = "PortStation local-first port launcher and fingerprint engine"
 authors = ["PortStation Contributors"]
 edition = "2021"
