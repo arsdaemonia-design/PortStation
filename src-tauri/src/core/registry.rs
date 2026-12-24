@@ -167,6 +167,11 @@ fn merge_missing_seed_entries(user_json: &str, seed_json: &str) -> String {
         return user_json.to_string();
     };
 
+    user_games.retain(|game| {
+        let id = game.get("id").and_then(serde_json::Value::as_str);
+        !id.is_some_and(|game_id| KNOWN_REMOVED_SEED_IDS.contains(&game_id))
+    });
+
     for seed_game in seed_games {
         let Some(seed_id) = seed_game.get("id").and_then(serde_json::Value::as_str) else {
             continue;
@@ -178,6 +183,7 @@ fn merge_missing_seed_entries(user_json: &str, seed_json: &str) -> String {
             merge_platform_support(existing, seed_game);
             merge_merge_group_id(existing, seed_game);
             merge_project_art(existing, seed_game);
+            repair_moved_repository(existing, seed_game);
         }
         let exists = user_games
             .iter()
@@ -264,9 +270,165 @@ fn merge_missing_seed_entries(user_json: &str, seed_json: &str) -> String {
                 }
             }
         }
+
+        if exists {
+            if let Some(existing) = user_games
+                .iter_mut()
+                .find(|game| game.get("id").and_then(serde_json::Value::as_str) == Some(seed_id))
+            {
+                repair_known_bad_cover(existing, seed_game);
+            }
+        }
     }
 
     serde_json::to_string(&user_catalog).unwrap_or_else(|_| user_json.to_string())
+}
+
+pub(crate) const KNOWN_REMOVED_SEED_IDS: &[&str] = &[
+    "zelda-oot-switch2-hookshot",
+    "lollipop-chainsaw-re-cherry",
+];
+
+const KNOWN_BAD_COVER_SUBSTRINGS: &[&str] = &[
+    "thumbnails.libretro.com/",
+    "oaleextraducoes.com/",
+    "bdjogos.com.br/",
+    "mario.wiki.gallery/",
+    "flyers.arcade-museum.com/",
+    "storage.googleapis.com/hipcomic/",
+    "nu.vgmtreasurechest.com/",
+    "images.nintendolife.com/",
+    "jogorama.com.br/",
+    "i0.wp.com/1.bp.blogspot.com/",
+    "www.mobygames.com/images/covers/",
+    "cdn.mobygames.com/covers/1990425",
+    "cdn.mobygames.com/covers/7123985",
+    "cdn.mobygames.com/covers/5207487",
+    "co1r3k.jpg",
+    "co20se.jpg",
+    "co224t.jpg",
+    "co1r7n.jpg",
+    "m.media-amazon.com/images/M/MV5BMDU2YWRlZTUt",
+    "Monster%20Hunter%20Portable%203rd%20%28Japan%29%20%28v1.02%29.png",
+    "Gran%20Turismo%203%20-%20A-Spec%20%28USA%29%20%28v1.10%29.png",
+    "Gran%20Turismo%203%20-%20A-Spec%20(USA).png",
+    "Pokemon%20XD%20-%20Gale%20of%20Darkness%20%28Nintendo%29%20%28USA%29.png",
+    "WipEout%20%28Europe%29.png",
+    "wootbeer/dinotale/refs/heads/main/icons/app.png",
+    "Red-tv141/DC2-PS2RECOMP/refs/heads/main/dc2_Launcher/dc2_launcher_icon.ico",
+    "cdn2.steamgriddb.com/icon_thumb/0432a37cefd696a70d9db9ec0c17d31a.png",
+    "cdn2.steamgriddb.com/icon_thumb/23b023b22d0bf47626029d5961328028.png",
+    "https://github.com/exoteric33.png",
+    "Mario_Kart_Arcade_GP_2005_logo.png",
+    "God_of_War_Sons_of_Sparta_gameplay.jpg",
+    "raw.githubusercontent.com/Shagg88/Athelas/",
+    "/games/zelda-mm/cover.png",
+    "/games/castlevania-sotn/cover.png",
+];
+
+fn is_known_bad_cover_url(url: &str) -> bool {
+    let trimmed = url.trim();
+    if trimmed.is_empty() {
+        return true;
+    }
+    KNOWN_BAD_COVER_SUBSTRINGS
+        .iter()
+        .any(|bad| trimmed.contains(bad))
+}
+
+pub(crate) fn repair_known_bad_cover(existing: &mut serde_json::Value, seed: &serde_json::Value) {
+    let old_box = existing
+        .get("box_art_url")
+        .and_then(serde_json::Value::as_str)
+        .map(str::to_string);
+    let box_needs_repair = old_box
+        .as_deref()
+        .map_or(true, is_known_bad_cover_url);
+
+    let seed_box = seed
+        .get("box_art_url")
+        .and_then(serde_json::Value::as_str)
+        .filter(|s| !s.trim().is_empty())
+        .map(str::to_string);
+
+    let mut replaced_box = false;
+    if box_needs_repair {
+        if let (Some(existing_obj), Some(new_box)) = (existing.as_object_mut(), seed_box.as_ref()) {
+            existing_obj.insert(
+                "box_art_url".to_string(),
+                serde_json::Value::String(new_box.clone()),
+            );
+            replaced_box = true;
+        }
+    }
+
+    let seed_port_art = seed
+        .pointer("/project/port_art_url")
+        .and_then(serde_json::Value::as_str)
+        .filter(|s| !s.trim().is_empty())
+        .map(str::to_string);
+    let replacement_port_art = seed_port_art.or(seed_box);
+
+    if let Some(existing_proj) = existing
+        .get_mut("project")
+        .and_then(serde_json::Value::as_object_mut)
+    {
+        if let Some(curr_port) = existing_proj
+            .get("port_art_url")
+            .and_then(serde_json::Value::as_str)
+        {
+            let matches_replaced_old_box =
+                replaced_box && old_box.as_deref() == Some(curr_port);
+            if is_known_bad_cover_url(curr_port) || matches_replaced_old_box {
+                if let Some(new_port_art) = replacement_port_art {
+                    existing_proj.insert(
+                        "port_art_url".to_string(),
+                        serde_json::Value::String(new_port_art),
+                    );
+                }
+            }
+        }
+    }
+}
+
+const KNOWN_MOVED_REPO_URLS: &[&str] = &[
+    "https://github.com/Shagg88/COGBox",
+    "https://github.com/Shagg88/Athelas",
+    "https://github.com/sal063/Ace-Combat-X-Recompilation",
+    "https://github.com/Fable2Recomp/Fable2Recomp",
+    "https://github.com/kastieloficial/RE-Code-Veronica-Recomp",
+    "https://github.com/OAleex/ShaolinMonksRecomp",
+    "https://github.com/JonathanDC64/DemonsSoulsRecomp",
+    "https://github.com/SlickAmogus/silent-hill-decomp",
+];
+
+pub(crate) fn repair_moved_repository(existing: &mut serde_json::Value, seed: &serde_json::Value) {
+    let current_url = existing
+        .pointer("/project/repository/url")
+        .or_else(|| existing.pointer("/project/repository_url"))
+        .and_then(serde_json::Value::as_str)
+        .map(|s| s.trim().trim_end_matches('/').to_ascii_lowercase());
+    let Some(curr) = current_url else {
+        return;
+    };
+    let is_known_old = KNOWN_MOVED_REPO_URLS
+        .iter()
+        .any(|old| old.trim_end_matches('/').to_ascii_lowercase() == curr);
+    if !is_known_old {
+        return;
+    }
+    let (Some(existing_proj), Some(seed_proj)) = (
+        existing.get_mut("project").and_then(serde_json::Value::as_object_mut),
+        seed.get("project").and_then(serde_json::Value::as_object),
+    ) else {
+        return;
+    };
+    if let Some(seed_repo) = seed_proj.get("repository") {
+        existing_proj.insert("repository".to_string(), seed_repo.clone());
+    }
+    if let Some(seed_repo_url) = seed_proj.get("repository_url") {
+        existing_proj.insert("repository_url".to_string(), seed_repo_url.clone());
+    }
 }
 
 fn merge_merge_group_id(existing: &mut serde_json::Value, seed: &serde_json::Value) {
@@ -280,11 +442,18 @@ fn merge_merge_group_id(existing: &mut serde_json::Value, seed: &serde_json::Val
         return;
     }
 
-    let has_group = existing
+    let existing_group = existing
         .get("merge_group_id")
         .and_then(serde_json::Value::as_str)
-        .is_some_and(|value| !value.trim().is_empty());
-    if !has_group {
+        .map(str::trim)
+        .unwrap_or("");
+    let should_sync = existing_group.is_empty()
+        || existing_group == "zelda-oot-switch2"
+        || (seed.get("merge_group_id").and_then(serde_json::Value::as_str) == Some("metroid-prime")
+            && existing_group.is_empty())
+        || (seed.get("merge_group_id").and_then(serde_json::Value::as_str) == Some("ratchet-and-clank")
+            && existing_group.is_empty());
+    if should_sync {
         if let Some(group_id) = seed.get("merge_group_id").filter(|value| !value.is_null()) {
             if let Some(object) = existing.as_object_mut() {
                 object.insert("merge_group_id".to_string(), group_id.clone());
@@ -715,5 +884,85 @@ mod tests {
             "https://upload.wikimedia.org/wikipedia/en/0/09/Lost_Odyssey_cover.jpg"
         );
         assert_eq!(merged["games"][1]["box_art_url"], "custom.png");
+    }
+
+    #[test]
+    fn repairs_known_moved_gitlab_and_renamed_repositories() {
+        let user = r#"{"games":[
+            {"id":"cogbox-gears-collection","title":"Mi COGBox","box_art_url":"custom.png","project":{"id":"cogbox","repository":{"provider":"github","url":"https://github.com/Shagg88/COGBox"},"repository_url":"https://github.com/Shagg88/COGBox"}}
+        ]}"#;
+        let seed = r#"{"games":[
+            {"id":"cogbox-gears-collection","title":"COGBox","box_art_url":"seed.png","project":{"id":"cogbox","repository":{"provider":"gitlab","url":"https://gitlab.com/shagg88/cogbox","owner":"shagg88","name":"cogbox"},"repository_url":"https://gitlab.com/shagg88/cogbox"}}
+        ]}"#;
+        let merged: serde_json::Value =
+            serde_json::from_str(&merge_missing_seed_entries(user, seed)).unwrap();
+        assert_eq!(merged["games"][0]["title"], "Mi COGBox");
+        assert_eq!(merged["games"][0]["box_art_url"], "custom.png");
+        assert_eq!(
+            merged["games"][0]["project"]["repository"]["url"],
+            "https://gitlab.com/shagg88/cogbox"
+        );
+        assert_eq!(
+            merged["games"][0]["project"]["repository_url"],
+            "https://gitlab.com/shagg88/cogbox"
+        );
+    }
+
+    #[test]
+    fn prunes_removed_superseded_seed_ids() {
+        let user = r#"{"games":[
+            {"id":"zelda-oot-switch2-hookshot","title":"Hookshot"},
+            {"id":"lollipop-chainsaw-re-cherry","title":"ReCherry"},
+            {"id":"kept","title":"Kept"}
+        ]}"#;
+        let seed = r#"{"games":[{"id":"kept","title":"Kept"}]}"#;
+        let merged: serde_json::Value =
+            serde_json::from_str(&merge_missing_seed_entries(user, seed)).unwrap();
+        let games = merged["games"].as_array().unwrap();
+        assert_eq!(games.len(), 1);
+        assert_eq!(games[0]["id"], "kept");
+    }
+
+    #[test]
+    fn repairs_known_bad_cached_covers_and_preserves_custom_user_covers() {
+        let user = r#"{"games":[
+            {"id":"libretro-old","box_art_url":"https://thumbnails.libretro.com/Sony%20-%20PlayStation%202/Named_Boxarts/Killzone%20(USA).png","project":{"port_art_url":"https://thumbnails.libretro.com/Sony%20-%20PlayStation%202/Named_Boxarts/Killzone%20(USA).png"}},
+            {"id":"oaleex-old","box_art_url":"https://oaleextraducoes.com/img/sm.webp","project":{"port_art_url":"https://oaleextraducoes.com/img/sm.webp"}},
+            {"id":"bdjogos-old","box_art_url":"https://bdjogos.com.br/capas/198.jpg","project":{"port_art_url":"/games/cps1-cps2-recomp/cover.png"}},
+            {"id":"avatar-old","box_art_url":"https://github.com/exoteric33.png","project":{"port_art_url":"https://github.com/exoteric33.png"}},
+            {"id":"logo-old","box_art_url":"https://upload.wikimedia.org/wikipedia/en/0/00/Mario_Kart_Arcade_GP_2005_logo.png","project":{"port_art_url":"https://upload.wikimedia.org/wikipedia/en/0/00/Mario_Kart_Arcade_GP_2005_logo.png"}},
+            {"id":"empty-old","box_art_url":"","project":{"port_art_url":""}},
+            {"id":"symlink-old","box_art_url":"https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Gran%20Turismo%203%20-%20A-Spec%20%28USA%29%20%28v1.10%29.png"},
+            {"id":"custom-user","box_art_url":"https://example.com/custom-user-art.png","project":{"port_art_url":"https://example.com/custom-user-port.png"}}
+        ]}"#;
+        let seed = r#"{"games":[
+            {"id":"libretro-old","box_art_url":"https://example.com/fixed-killzone.png","project":{"port_art_url":"https://example.com/fixed-killzone.png"}},
+            {"id":"oaleex-old","box_art_url":"https://example.com/fixed-sm.png","project":{"port_art_url":"https://example.com/fixed-sm.png"}},
+            {"id":"bdjogos-old","box_art_url":"https://example.com/fixed-sf2.png","project":{"port_art_url":"/games/cps1-cps2-recomp/cover.png"}},
+            {"id":"avatar-old","box_art_url":"https://example.com/fixed-ps2.png","project":{"port_art_url":"https://example.com/fixed-ps2.png"}},
+            {"id":"logo-old","box_art_url":"https://example.com/fixed-mkagp.png","project":{"port_art_url":"https://example.com/fixed-mkagp.png"}},
+            {"id":"empty-old","box_art_url":"https://example.com/fixed-empty.png","project":{"port_art_url":"https://example.com/fixed-empty.png"}},
+            {"id":"symlink-old","box_art_url":"https://example.com/fixed-gt3.png"},
+            {"id":"custom-user","box_art_url":"https://example.com/seed-art.png","project":{"port_art_url":"https://example.com/seed-port.png"}}
+        ]}"#;
+        let merged: serde_json::Value =
+            serde_json::from_str(&merge_missing_seed_entries(user, seed)).unwrap();
+        let games = merged["games"].as_array().unwrap();
+
+        assert_eq!(games[0]["box_art_url"], "https://example.com/fixed-killzone.png");
+        assert_eq!(games[0]["project"]["port_art_url"], "https://example.com/fixed-killzone.png");
+        assert_eq!(games[1]["box_art_url"], "https://example.com/fixed-sm.png");
+        assert_eq!(games[1]["project"]["port_art_url"], "https://example.com/fixed-sm.png");
+        assert_eq!(games[2]["box_art_url"], "https://example.com/fixed-sf2.png");
+        assert_eq!(games[2]["project"]["port_art_url"], "/games/cps1-cps2-recomp/cover.png");
+        assert_eq!(games[3]["box_art_url"], "https://example.com/fixed-ps2.png");
+        assert_eq!(games[3]["project"]["port_art_url"], "https://example.com/fixed-ps2.png");
+        assert_eq!(games[4]["box_art_url"], "https://example.com/fixed-mkagp.png");
+        assert_eq!(games[4]["project"]["port_art_url"], "https://example.com/fixed-mkagp.png");
+        assert_eq!(games[5]["box_art_url"], "https://example.com/fixed-empty.png");
+        assert_eq!(games[5]["project"]["port_art_url"], "https://example.com/fixed-empty.png");
+        assert_eq!(games[6]["box_art_url"], "https://example.com/fixed-gt3.png");
+        assert_eq!(games[7]["box_art_url"], "https://example.com/custom-user-art.png");
+        assert_eq!(games[7]["project"]["port_art_url"], "https://example.com/custom-user-port.png");
     }
 }

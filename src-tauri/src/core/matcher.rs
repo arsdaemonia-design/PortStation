@@ -59,6 +59,101 @@ fn strip_executable_suffix(lower_name: &str) -> Option<&str> {
     None
 }
 
+fn strip_release_suffixes(raw: &str) -> String {
+    let mut s = raw.trim().to_lowercase();
+    for suffix in [
+        "-windows-x86_64",
+        "-windows-x64",
+        "-win-x86_64",
+        "-win-x64",
+        "-win64",
+        "-linux-x86_64",
+        "-linux-x64",
+        "-linux-aarch64",
+        "-macos-arm64",
+        "-macos-x64",
+        "-android-arm64",
+        "-portable",
+        "-setup",
+        "-release",
+    ] {
+        if let Some(stripped) = s.strip_suffix(suffix) {
+            s = stripped.to_string();
+        }
+    }
+    // Strip trailing version tags like -v1.4.0, _v0.2, -1.4.0
+    if let Some(idx) = s.rfind(|c| c == '-' || c == '_') {
+        let tail = s[idx + 1..].trim_start_matches('v');
+        if !tail.is_empty()
+            && tail.contains('.')
+            && tail.chars().all(|c| c.is_ascii_digit() || c == '.')
+        {
+            s.truncate(idx);
+        }
+    }
+    s
+}
+
+fn normalize_slug(raw: &str) -> String {
+    let cleaned = strip_release_suffixes(raw.trim_matches('*'));
+    cleaned
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric())
+        .collect()
+}
+
+fn is_generic_slug(slug: &str) -> bool {
+    slug.len() < 6
+        || matches!(
+            slug,
+            "launcher"
+                | "client"
+                | "server"
+                | "recomp"
+                | "decomp"
+                | "game"
+                | "setup"
+                | "install"
+                | "release"
+                | "portable"
+                | "windows"
+                | "android"
+                | "linux"
+                | "macos"
+                | "ports"
+                | "games"
+                | "downloads"
+                | "descargas"
+                | "pokemon"
+                | "zelda"
+                | "mario"
+                | "sonic"
+                | "metroid"
+                | "megaman"
+        )
+}
+
+fn is_helper_executable_stem(lower_stem: &str) -> bool {
+    ["updater", "probe", "unins", "crash", "redist", "vcredist", "dxsetup"]
+        .iter()
+        .any(|tok| lower_stem.contains(tok))
+}
+
+fn is_generic_executable_stem(stem: &str) -> bool {
+    matches!(
+        stem,
+        "game" | "launcher" | "start" | "play" | "run" | "client" | "app" | "main"
+    )
+}
+
+fn parent_folder_segments(path: &str) -> Vec<&str> {
+    let mut parts: Vec<&str> = path.split(['/', '\\']).filter(|p| !p.is_empty()).collect();
+    if !parts.is_empty() {
+        parts.pop(); // remove filename
+    }
+    parts
+}
+
 impl HeuristicMatcher {
     pub fn new(projects: Vec<Project>) -> Self {
         Self { projects }
@@ -164,6 +259,88 @@ impl Matcher for HeuristicMatcher {
                 best_evidence = current_evidence;
                 matched_project_id = Some(proj.id.clone());
                 matched_game_id = Some(proj.game_id.clone());
+            }
+        }
+
+        // Tier 2: Safe fallback by repository slug / folder pattern when Tier 1 did not reach 60
+        if best_score < 60 {
+            let candidate_stem_opt = if candidate.is_executable {
+                strip_executable_suffix(&lower_filename)
+            } else {
+                None
+            };
+            let is_helper_exe = candidate_stem_opt.is_some_and(is_helper_executable_stem);
+            if !is_helper_exe {
+            let norm_exe_stem = candidate_stem_opt
+                .map(normalize_slug)
+                .filter(|s| !is_generic_slug(s));
+            let is_generic_exe = candidate_stem_opt
+                .is_some_and(is_generic_executable_stem);
+            let folder_slugs: Vec<String> = parent_folder_segments(&candidate.path)
+                .into_iter()
+                .map(normalize_slug)
+                .filter(|s| !is_generic_slug(s))
+                .collect();
+
+            for proj in &self.projects {
+                if proj.detection.verified && !proj.detection.executables.is_empty() {
+                    continue;
+                }
+                let mut rule_slugs: Vec<String> = Vec::new();
+                for pat in &proj.detection.folder_patterns {
+                    let s = normalize_slug(pat);
+                    if !is_generic_slug(&s) && !rule_slugs.contains(&s) {
+                        rule_slugs.push(s);
+                    }
+                }
+                if let Some(repo_name) = proj.repository.as_ref().and_then(|r| r.name.as_deref()) {
+                    let s = normalize_slug(repo_name);
+                    if !is_generic_slug(&s) && !rule_slugs.contains(&s) {
+                        rule_slugs.push(s);
+                    }
+                }
+                if rule_slugs.is_empty() {
+                    continue;
+                }
+
+                let mut tier2_score = 0u32;
+                let mut tier2_evidence = Vec::new();
+
+                if let Some(ref exe_slug) = norm_exe_stem {
+                    if let Some(matched) = rule_slugs.iter().find(|r| r.as_str() == exe_slug.as_str()) {
+                        tier2_score = 70;
+                        tier2_evidence.push(format!(
+                            "Tier 2 executable slug match '{}' (+70)",
+                            matched
+                        ));
+                    }
+                }
+
+                // Do not fall back to folder-only matching for projects whose verified executable list already rejected this binary
+                let allow_folder_fallback = !(proj.detection.verified && !proj.detection.executables.is_empty());
+                if tier2_score == 0 && allow_folder_fallback {
+                    for fslug in &folder_slugs {
+                        if let Some(matched) = rule_slugs
+                            .iter()
+                            .find(|r| fslug == *r || (r.len() >= 8 && fslug.starts_with(r.as_str())))
+                        {
+                            tier2_score = if is_generic_exe { 45 } else { 65 };
+                            tier2_evidence.push(format!(
+                                "Tier 2 folder slug match '{}' (+{})",
+                                matched, tier2_score
+                            ));
+                            break;
+                        }
+                    }
+                }
+
+                if tier2_score > best_score {
+                    best_score = tier2_score;
+                    best_evidence = tier2_evidence;
+                    matched_project_id = Some(proj.id.clone());
+                    matched_game_id = Some(proj.game_id.clone());
+                }
+            }
             }
         }
 
@@ -418,5 +595,37 @@ mod tests {
             eval_appimage.matched_project_id.as_deref(),
             Some("ghostship")
         );
+    }
+
+    #[test]
+    fn test_matcher_tier2_matches_by_folder_and_exe_slug_safely() {
+        let matcher = HeuristicMatcher::default();
+
+        let fifa_case = CandidateFile {
+            path: "E:/Games/Ports/FIFA10Recomp/FIFA10.exe".to_string(),
+            filename: "FIFA10.exe".to_string(),
+            size: 10_000_000,
+            is_executable: true,
+        };
+        let fifa_eval = matcher.evaluate_candidate(&fifa_case, None);
+        assert_eq!(fifa_eval.matched_project_id.as_deref(), Some("fifa10recomp"));
+        assert_ne!(fifa_eval.status, MatchStatus::UNKNOWN);
+
+        let ct3_case = CandidateFile {
+            path: "E:/Games/Ports/ClockTower3Recompiled-1.4.0-win-x64/Launcher.exe".to_string(),
+            filename: "Launcher.exe".to_string(),
+            size: 5_000_000,
+            is_executable: true,
+        };
+        let ct3_eval = matcher.evaluate_candidate(&ct3_case, None);
+        // Should evaluate as POSSIBLE_MATCH or RECOGNIZED once ClockTower3Recompiled is in catalog
+        assert_eq!(
+            ct3_eval.matched_project_id.as_deref(),
+            Some("clock-tower-3-recompiled")
+        );
+        assert!(matches!(
+            ct3_eval.status,
+            MatchStatus::POSSIBLE_MATCH | MatchStatus::RECOGNIZED
+        ));
     }
 }

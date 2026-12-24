@@ -1,5 +1,5 @@
 {
-  "catalog_version": "2.22.1",
+  "catalog_version": "2.24.2",
   "games": [
     {
       "artwork": {
@@ -1709,7 +1709,7 @@
         "id": "2ship2harkinian",
         "method": "DECOMP_NATIVE",
         "name": "2 Ship 2 Harkinian",
-        "port_art_url": "/games/zelda-mm/cover.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/master/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20-%20Majora%27s%20Mask%20(USA).png",
         "repository": {
           "name": "2ship2harkinian",
           "owner": "2ship2harkinian",
@@ -2031,7 +2031,7 @@
         "id": "sotn-recomp",
         "method": "STATIC_RECOMP",
         "name": "Symphony of the Night Recompiled",
-        "port_art_url": "/games/castlevania-sotn/cover.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Castlevania%20-%20Symphony%20of%20the%20Night%20(USA).png",
         "repository": {
           "name": "SymphonyRecomp",
           "owner": "BlackLabelHQ",
@@ -2498,10 +2498,10 @@
         "name": "Fable II Recomp",
         "method": "STATIC_RECOMP",
         "repository": {
-          "name": "Fable2Recomp",
-          "owner": "Fable2Recomp",
           "provider": "github",
-          "url": "https://github.com/Fable2Recomp/Fable2Recomp"
+          "url": "https://github.com/Fable2Recomp/Fable-Return-to-Albion",
+          "owner": "Fable2Recomp",
+          "name": "Fable-Return-to-Albion"
         },
         "requires_original_assets": true,
         "author": "Fable 2 Recomp Project",
@@ -2529,7 +2529,8 @@
           "windows",
           "linux"
         ],
-        "supported_platforms_complete": false
+        "supported_platforms_complete": false,
+        "repository_url": "https://github.com/Fable2Recomp/Fable-Return-to-Albion"
       }
     },
     {
@@ -2927,7 +2928,7 @@
       "release_year": 1997,
       "developer": "Naughty Dog",
       "synopsis": "Crash vuelve a enfrentarse a Cortex mientras recorre islas, reúne cristales y trata de impedir un nuevo desastre.",
-      "box_art_url": "https://cdn2.steamgriddb.com/icon_thumb/0432a37cefd696a70d9db9ec0c17d31a.png",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Crash%20Bandicoot%202%20-%20Cortex%20Strikes%20Back%20%28USA%29.png",
       "disc_art_url": null,
       "sub_games": null,
       "project": {
@@ -2943,7 +2944,7 @@
         "requires_original_assets": true,
         "author": "Zumbo06 y colaboradores",
         "author_avatar_url": null,
-        "port_art_url": "https://cdn2.steamgriddb.com/icon_thumb/0432a37cefd696a70d9db9ec0c17d31a.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Crash%20Bandicoot%202%20-%20Cortex%20Strikes%20Back%20%28USA%29.png",
         "features": [
           "Recompilación estática para Windows",
           "Admite imagen propia .cue/.bin o .chd de la versión norteamericana",
@@ -3019,7 +3020,7 @@
       "release_year": 2001,
       "developer": "Rare",
       "synopsis": "Conker intenta volver a casa tras una noche de fiesta y queda atrapado en una aventura irreverente por un mundo lleno de personajes extraños.",
-      "box_art_url": "https://cdn2.steamgriddb.com/icon_thumb/23b023b22d0bf47626029d5961328028.png",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/master/Named_Boxarts/Conker%27s%20Bad%20Fur%20Day%20%28USA%29.png",
       "disc_art_url": null,
       "sub_games": null,
       "project": {
@@ -3035,7 +3036,7 @@
         "requires_original_assets": true,
         "author": "sciaschi y colaboradores",
         "author_avatar_url": null,
-        "port_art_url": "https://cdn2.steamgriddb.com/icon_thumb/23b023b22d0bf47626029d5961328028.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/master/Named_Boxarts/Conker%27s%20Bad%20Fur%20Day%20%28USA%29.png",
         "features": [
           "Builds nativas para Windows, Linux y macOS",
           "Resolución panorámica y alta tasa de cuadros mediante RT64",
@@ -3109,7 +3110,7 @@
       "release_year": 1997,
       "developer": "Nintendo EAD",
       "synopsis": "Yoshi y sus amigos atraviesan páginas de un cuento para recuperar el Árbol Superfeliz y rescatar su isla.",
-      "box_art_url": "https://raw.githubusercontent.com/wootbeer/dinotale/refs/heads/main/icons/app.png",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/master/Named_Boxarts/Yoshi%27s%20Story%20%28USA%29%20%28En%2CJa%29.png",
       "disc_art_url": null,
       "sub_games": null,
       "project": {
@@ -3125,7 +3126,7 @@
         "requires_original_assets": true,
         "author": "wootbeer y colaboradores",
         "author_avatar_url": null,
-        "port_art_url": "https://raw.githubusercontent.com/wootbeer/dinotale/refs/heads/main/icons/app.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/master/Named_Boxarts/Yoshi%27s%20Story%20%28USA%29%20%28En%2CJa%29.png",
         "features": [
           "Proyecto para Windows y Linux",
           "Recompilación nativa de Nintendo 64",
@@ -3154,7 +3155,7 @@
       "release_year": 2002,
       "developer": "Level-5",
       "synopsis": "Max y Monica viajan entre presente y futuro para detener al Emperador Griffon y reconstruir pueblos alterados por la guerra.",
-      "box_art_url": "https://raw.githubusercontent.com/Red-tv141/DC2-PS2RECOMP/refs/heads/main/dc2_Launcher/dc2_launcher_icon.ico",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Dark%20Cloud%202%20%28USA%29%20%28v1.00%29.png",
       "disc_art_url": null,
       "sub_games": null,
       "project": {
@@ -3170,7 +3171,7 @@
         "requires_original_assets": true,
         "author": "Red-tv141 y colaboradores",
         "author_avatar_url": "https://github.com/Red-tv141.png",
-        "port_art_url": "https://raw.githubusercontent.com/Red-tv141/DC2-PS2RECOMP/refs/heads/main/dc2_Launcher/dc2_launcher_icon.ico",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Dark%20Cloud%202%20%28USA%29%20%28v1.00%29.png",
         "features": [
           "Proyecto de recompilación para Windows",
           "Versión 0.9.5 reportada por PortsDR",
@@ -3288,7 +3289,8 @@
           "macos"
         ],
         "supported_platforms_complete": false
-      }
+      },
+      "merge_group_id": "def-jam-fight-for-ny"
     },
     {
       "id": "the-wind-waker-hd",
@@ -4172,10 +4174,10 @@
         "name": "RE-Code-Veronica-Recomp",
         "method": "STATIC_RECOMP",
         "repository": {
-          "name": "RE-Code-Veronica-Recomp",
-          "owner": "kastieloficial",
           "provider": "github",
-          "url": "https://github.com/kastieloficial/RE-Code-Veronica-Recomp"
+          "url": "https://github.com/kastieloficial/RE-Code-Veronica-PS3-HD-Recomp-PC",
+          "owner": "kastieloficial",
+          "name": "RE-Code-Veronica-PS3-HD-Recomp-PC"
         },
         "requires_original_assets": true,
         "author": "kastieloficial",
@@ -4202,7 +4204,8 @@
         "supported_platforms": [
           "windows"
         ],
-        "supported_platforms_complete": true
+        "supported_platforms_complete": true,
+        "repository_url": "https://github.com/kastieloficial/RE-Code-Veronica-PS3-HD-Recomp-PC"
       }
     },
     {
@@ -4253,7 +4256,8 @@
           "windows"
         ],
         "supported_platforms_complete": false
-      }
+      },
+      "merge_group_id": "gravity-rush-remastered"
     },
     {
       "id": "super-smash-bros-brawl",
@@ -4321,15 +4325,15 @@
         "name": "Athelas",
         "method": "STATIC_RECOMP",
         "repository": {
-          "name": "Athelas",
-          "owner": "Shagg88",
-          "provider": "github",
-          "url": "https://github.com/Shagg88/Athelas"
+          "provider": "gitlab",
+          "url": "https://gitlab.com/shagg88/athelas",
+          "owner": "shagg88",
+          "name": "athelas"
         },
         "requires_original_assets": true,
         "author": "Shagg88",
         "author_avatar_url": null,
-        "port_art_url": "https://raw.githubusercontent.com/Shagg88/Athelas/refs/heads/main/launcher/art/icon_1024.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/4/40/Rotkboxart2.jpg",
         "features": [
           "Recompilación estática de Xbox para Windows x64 (y arm64)",
           "El paquete también incluye herramientas para The Two Towers y The Fellowship of the Ring",
@@ -4351,7 +4355,8 @@
         "supported_platforms": [
           "windows"
         ],
-        "supported_platforms_complete": false
+        "supported_platforms_complete": false,
+        "repository_url": "https://gitlab.com/shagg88/athelas"
       }
     },
     {
@@ -4451,8 +4456,7 @@
           "linux"
         ],
         "supported_platforms_complete": true
-      },
-      "merge_group_id": "super-street-fighter-ii-turbo"
+      }
     },
     {
       "id": "burnout-3-takedown",
@@ -4502,7 +4506,8 @@
           "windows"
         ],
         "supported_platforms_complete": false
-      }
+      },
+      "merge_group_id": "burnout-3-takedown"
     },
     {
       "id": "star-fox-adventures",
@@ -5359,7 +5364,7 @@
           "Controles modernos, cámara dual-stick, giroscopio y controles táctiles móviles",
           "Release v0.34.0 (26 de octubre de 2026); requiere dump propio de GameCube o Metroid Prime Trilogy"
         ],
-        "technical_notes": "No es emulación convencional: parte de la decompilación de GameCube y renderiza a través de Aurora. Release v0.34.0. La cobertura de plataformas Apple varía por build; deben considerarse experimentales y no se afirma que la campaña completa esté validada. El repositorio no distribuye datos del juego.",
+        "technical_notes": "No es emulación convencional: parte de la decompilación de GameCube y renderiza a través de Aurora. Release v0.34.0. La cobertura de plataformas Apple varía por build; deben considerarse experimentales y no se afirma que la campaña completa esté validada. El repositorio no distribuye datos del juego. ⚠️ Aviso: El repositorio original en GitHub fue retirado (HTTP 404). Se conserva la ficha para instalaciones locales existentes.",
         "detection": {
           "executables": [
             "metroid_prime_port.exe"
@@ -5382,7 +5387,8 @@
       "release_year": 2002,
       "sub_games": null,
       "synopsis": "Samus Aran explora Tallon IV y descubre las consecuencias de la sustancia mutágena Phazon en una aventura de exploración en primera persona.",
-      "title": "Metroid Prime"
+      "title": "Metroid Prime",
+      "merge_group_id": "metroid-prime"
     },
     {
       "artwork": {
@@ -5466,7 +5472,7 @@
           "Targets declarados: Windows, Linux, macOS y Android; iOS experimental",
           "Incluye opciones de calidad de vida y controles modernos según la build"
         ],
-        "technical_notes": "Proyecto pre-release anunciado a finales de octubre de 2026. No marcar como completo ni asumir que todas las plataformas tienen una build estable probada; requiere una imagen propia compatible de GameCube o Metroid Prime Trilogy. No distribuye el juego.",
+        "technical_notes": "Proyecto pre-release anunciado a finales de octubre de 2026. No marcar como completo ni asumir que todas las plataformas tienen una build estable probada; requiere una imagen propia compatible de GameCube o Metroid Prime Trilogy. No distribuye el juego. ⚠️ Aviso: El repositorio original en GitHub fue retirado (HTTP 404). Se conserva la ficha para instalaciones locales existentes.",
         "detection": {
           "executables": [
             "metroid_prime2_port.exe"
@@ -5592,7 +5598,8 @@
       "release_year": 2023,
       "sub_games": null,
       "synopsis": "Remaster visual del primer Metroid Prime, con modelos y texturas rehechos y controles modernizados.",
-      "title": "Metroid Prime Remastered"
+      "title": "Metroid Prime Remastered",
+      "merge_group_id": "metroid-prime"
     },
     {
       "artwork": {
@@ -6684,7 +6691,7 @@
         "requires_original_assets": true,
         "author": "ZDoom",
         "author_avatar_url": "https://github.com/ZDoom.png",
-        "port_art_url": "https://jogorama.com.br/arquivos/capas/25.jpg",
+        "port_art_url": "https://i.ebayimg.com/images/g/2qIAAeSwgyNookQS/s-l1200.jpg",
         "features": [
           "Port del motor Build que reúne Duke Nukem 3D, Blood, Shadow Warrior, Redneck Rampage y Exhumed.",
           "Reconoce ediciones, expansiones y shareware.",
@@ -6870,10 +6877,10 @@
         "name": "Shaolin Monks Recomp",
         "method": "STATIC_RECOMP",
         "repository": {
-          "name": "ShaolinMonksRecomp",
-          "owner": "OAleex",
           "provider": "github",
-          "url": "https://github.com/OAleex/ShaolinMonksRecomp"
+          "url": "https://github.com/OAleex/OpenShao",
+          "owner": "OAleex",
+          "name": "OpenShao"
         },
         "requires_original_assets": true,
         "author": "OAleex",
@@ -6897,7 +6904,8 @@
           "windows",
           "linux"
         ],
-        "supported_platforms_complete": true
+        "supported_platforms_complete": true,
+        "repository_url": "https://github.com/OAleex/OpenShao"
       }
     },
     {
@@ -6944,7 +6952,8 @@
           "windows"
         ],
         "supported_platforms_complete": true
-      }
+      },
+      "merge_group_id": "ratchet-and-clank"
     },
     {
       "id": "wwe-smackdown-vs-raw-2007-recomp",
@@ -7633,10 +7642,10 @@
         "name": "DemonsSoulsRecomp",
         "method": "STATIC_RECOMP",
         "repository": {
-          "name": "DemonsSoulsRecomp",
-          "owner": "JonathanDC64",
           "provider": "github",
-          "url": "https://github.com/JonathanDC64/DemonsSoulsRecomp"
+          "url": "https://github.com/JonathanDC64/Soulbrandt",
+          "owner": "JonathanDC64",
+          "name": "Soulbrandt"
         },
         "requires_original_assets": true,
         "author": "JonathanDC64",
@@ -7660,7 +7669,8 @@
           "windows",
           "linux"
         ],
-        "supported_platforms_complete": false
+        "supported_platforms_complete": false,
+        "repository_url": "https://github.com/JonathanDC64/Soulbrandt"
       }
     },
     {
@@ -7807,7 +7817,8 @@
           "android"
         ],
         "supported_platforms_complete": false
-      }
+      },
+      "merge_group_id": "ratchet-and-clank"
     },
     {
       "id": "silent-hill-ps1",
@@ -7826,10 +7837,10 @@
         "name": "Silent Hill PC Port (Silent Hill Decomp)",
         "method": "DECOMP_NATIVE",
         "repository": {
-          "name": "silent-hill-decomp",
-          "owner": "SlickAmogus",
           "provider": "github",
-          "url": "https://github.com/SlickAmogus/silent-hill-decomp"
+          "url": "https://github.com/SlickAmogus/sh1pc",
+          "owner": "SlickAmogus",
+          "name": "sh1pc"
         },
         "requires_original_assets": true,
         "author": "SlickAmogus",
@@ -7852,7 +7863,8 @@
           "windows",
           "linux"
         ],
-        "supported_platforms_complete": false
+        "supported_platforms_complete": false,
+        "repository_url": "https://github.com/SlickAmogus/sh1pc"
       }
     },
     {
@@ -7911,7 +7923,7 @@
       "release_year": 2011,
       "developer": "Capcom",
       "synopsis": "Caza bestias en los serenos paisajes de la aldea Yukumo en la versión HD remasterizada para PS3/PSP, con modelados mejorados, compatibilidad de partidas y cooperativo completo.",
-      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_Portable/master/Named_Boxarts/Monster%20Hunter%20Portable%203rd%20%28Japan%29%20%28v1.02%29.png",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_Portable/master/Named_Boxarts/Monster%20Hunter%20Portable%203rd%20%28Japan%2C%20Korea%29.png",
       "disc_art_url": null,
       "sub_games": null,
       "project": {
@@ -7927,7 +7939,7 @@
         "requires_original_assets": true,
         "author": "TeamGDB",
         "author_avatar_url": "https://github.com/TeamGDB.png",
-        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_Portable/master/Named_Boxarts/Monster%20Hunter%20Portable%203rd%20%28Japan%29%20%28v1.02%29.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_Portable/master/Named_Boxarts/Monster%20Hunter%20Portable%203rd%20%28Japan%2C%20Korea%29.png",
         "features": [
           "Recompilación estática de código PSP MIPS a C++ nativo (no emulación tradicional)",
           "Backend gráfico acelerado con Vulkan y subsistema de control de baja latencia mediante SDL3",
@@ -8144,107 +8156,7 @@
       "sub_games": null,
       "synopsis": "Recompilación nativa de la edición para Nintendo Switch 2 (versión 1.1.1). Requiere los archivos propios del juego; el repositorio no distribuye contenido del juego.",
       "title": "The Legend of Zelda: Ocarina of Time (Switch 2)",
-      "merge_group_id": "zelda-oot-switch2"
-    },
-    {
-      "artwork": {
-        "local": {
-          "cover": "https://assets.nintendo.com/image/upload/c_fill%2Cw_1200/q_auto%3Abest/f_auto/dpr_2.0/ncom/My%20Nintendo%20Store/EN-US/Nintendo%20Switch%202/Software/The%20Legend%20of%20Zelda%20Ocarina%20of%20Time/125697-nintendo-the-legend-of-zelda-ocarina-of-time-2000x2000",
-          "disc": null,
-          "port": null
-        },
-        "preferred_order": [
-          "local",
-          "ArcadeArtwork",
-          "GameTDB",
-          "SteamGridDB",
-          "Libretro Thumbnails",
-          "MobyGames",
-          "IGDB",
-          "TheCoverProject"
-        ],
-        "sources": [
-          {
-            "provider": "ArcadeArtwork",
-            "query": "The Legend of Zelda: Ocarina of Time (Switch 2)",
-            "url": "https://www.arcadeartwork.org/"
-          },
-          {
-            "provider": "SteamGridDB",
-            "query": "The Legend of Zelda: Ocarina of Time (Switch 2)",
-            "url": "https://www.steamgriddb.com/"
-          },
-          {
-            "provider": "GameTDB",
-            "query": "The Legend of Zelda: Ocarina of Time (Switch 2)",
-            "url": "https://www.gametdb.com/"
-          },
-          {
-            "provider": "TheCoverProject",
-            "query": "The Legend of Zelda: Ocarina of Time (Switch 2)",
-            "url": "https://www.thecoverproject.net/"
-          },
-          {
-            "provider": "Libretro Thumbnails",
-            "query": "The Legend of Zelda: Ocarina of Time (Switch 2)",
-            "url": "https://thumbnails.libretro.com/"
-          },
-          {
-            "provider": "MobyGames",
-            "query": "The Legend of Zelda: Ocarina of Time (Switch 2)",
-            "url": "https://www.mobygames.com/"
-          },
-          {
-            "provider": "IGDB",
-            "query": "The Legend of Zelda: Ocarina of Time (Switch 2)",
-            "url": "https://www.igdb.com/"
-          }
-        ]
-      },
-      "box_art_url": "https://assets.nintendo.com/image/upload/c_fill%2Cw_1200/q_auto%3Abest/f_auto/dpr_2.0/ncom/My%20Nintendo%20Store/EN-US/Nintendo%20Switch%202/Software/The%20Legend%20of%20Zelda%20Ocarina%20of%20Time/125697-nintendo-the-legend-of-zelda-ocarina-of-time-2000x2000",
-      "developer": "Nintendo EPD",
-      "disc_art_url": null,
-      "id": "zelda-oot-switch2-hookshot",
-      "original_platforms": [
-        "Nintendo Switch 2"
-      ],
-      "project": {
-        "id": "hookshot-switch2",
-        "name": "Hookshot (Switch 2)",
-        "method": "STATIC_RECOMP",
-        "repository": {
-          "name": "Hookshot",
-          "owner": "NotRexed",
-          "provider": "github",
-          "url": "https://github.com/NotRexed/Hookshot"
-        },
-        "requires_original_assets": true,
-        "author": "NotRexed",
-        "author_avatar_url": "https://github.com/NotRexed.png",
-        "port_art_url": null,
-        "features": [
-          "Recompilación estática ARM64 a C con backend Vulkan; requiere build e0f3ccfa",
-          "Windows y Linux; builder con actualización del proyecto",
-          "Controles, menú gráfico, escalado y generación de cuadros"
-        ],
-        "technical_notes": "Proyecto experimental. El README indica que usuarios han llegado a Hyrule Field, Ciudad del Castillo, Kakariko y mazmorras, con errores todavía abiertos. Requiere la edición Switch 2, actualización v131072 y build e0f3ccfa; no admite otras versiones del juego.",
-        "detection": {
-          "executables": [],
-          "folder_patterns": [],
-          "known_hashes": [],
-          "verified": false
-        },
-        "supported_platforms": [
-          "windows",
-          "linux"
-        ],
-        "supported_platforms_complete": true
-      },
-      "release_year": 2026,
-      "sub_games": null,
-      "synopsis": "Recompilación nativa de la edición para Nintendo Switch 2 (versión 1.1.1). Requiere los archivos propios del juego; el repositorio no distribuye contenido del juego.",
-      "title": "The Legend of Zelda: Ocarina of Time (Switch 2)",
-      "merge_group_id": "zelda-oot-switch2"
+      "merge_group_id": "zelda-oot"
     },
     {
       "artwork": {
@@ -8345,7 +8257,7 @@
       "sub_games": null,
       "synopsis": "Recompilación nativa de la edición para Nintendo Switch 2 (versión 1.1.1). Requiere los archivos propios del juego; el repositorio no distribuye contenido del juego.",
       "title": "The Legend of Zelda: Ocarina of Time (Switch 2)",
-      "merge_group_id": "zelda-oot-switch2"
+      "merge_group_id": "zelda-oot"
     },
     {
       "artwork": {
@@ -8424,7 +8336,7 @@
       "sub_games": null,
       "synopsis": "Recompilación nativa de Ocarina of Time para Switch 2 (build e0f3ccfa). Necesita que el usuario aporte su copia del juego y la actualización compatibles; no incluye archivos del juego.",
       "title": "The Legend of Zelda: Ocarina of Time (Switch 2)",
-      "merge_group_id": "zelda-oot-switch2"
+      "merge_group_id": "zelda-oot"
     },
     {
       "artwork": {
@@ -8768,7 +8680,7 @@
           }
         ]
       },
-      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Gran%20Turismo%203%20-%20A-Spec%20%28USA%29%20%28v1.10%29.png",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Gran%20Turismo%203%20-%20A-Spec%20%28USA%29%20%28v1.00%29.png",
       "developer": "Polyphony Digital",
       "disc_art_url": null,
       "id": "gran-turismo-3-revisited",
@@ -9972,7 +9884,7 @@
           }
         ]
       },
-      "box_art_url": "https://bdjogos.com.br/capas/3398-Street-Fighter-Alpha-2-Arcade-flyer-1.jpg",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Street%20Fighter%20Alpha%202%20%28USA%20960306%29.png",
       "developer": "Capcom",
       "disc_art_url": null,
       "id": "cps2-street-fighter-alpha-2",
@@ -11808,7 +11720,7 @@
           }
         ]
       },
-      "box_art_url": "https://bdjogos.com.br/capas/198-street-fighter-ii-arcade-flyer-1.jpg",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Street%20Fighter%20II_%20The%20World%20Warrior%20%28World%20910522%29.png",
       "developer": "Capcom",
       "disc_art_url": null,
       "id": "cps1-street-fighter-ii-the-world-warrior",
@@ -13164,7 +13076,7 @@
       "release_year": 2005,
       "developer": "Genius Sonority",
       "synopsis": "Secuela de Pokémon Colosseum centrada en purificar Pokémon Oscuros en la región de Aura.",
-      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/master/Named_Boxarts/Pokemon%20XD%20-%20Gale%20of%20Darkness%20%28Nintendo%29%20%28USA%29.png",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/master/Named_Boxarts/Pokemon%20XD%20-%20Gale%20of%20Darkness%20%28USA%29.png",
       "disc_art_url": null,
       "sub_games": null,
       "project": {
@@ -13181,7 +13093,7 @@
         "requires_original_assets": true,
         "author": "TeamOrre",
         "author_avatar_url": "https://github.com/TeamOrre.png",
-        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/master/Named_Boxarts/Pokemon%20XD%20-%20Gale%20of%20Darkness%20%28Nintendo%29%20%28USA%29.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/master/Named_Boxarts/Pokemon%20XD%20-%20Gale%20of%20Darkness%20%28USA%29.png",
         "features": [
           "Decompilación en C/C++ de GameCube",
           "Seguimiento de coincidencia con objdiff"
@@ -13393,7 +13305,7 @@
       "release_year": 2026,
       "developer": "Santa Monica Studio",
       "synopsis": "Aventura de la juventud de Kratos llevada a PC mediante capa de compatibilidad nativa AnyPS5.",
-      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/d/d8/God_of_War_Sons_of_Sparta_gameplay.jpg",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/f/fd/God_of_War_Sons_of_Sparta.webp",
       "disc_art_url": null,
       "sub_games": null,
       "project": {
@@ -13410,7 +13322,7 @@
         "requires_original_assets": true,
         "author": "OverkillLabs3",
         "author_avatar_url": "https://github.com/OverkillLabs3.png",
-        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/d/d8/God_of_War_Sons_of_Sparta_gameplay.jpg",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/f/fd/God_of_War_Sons_of_Sparta.webp",
         "features": [
           "Ejecución nativa x86-64 mediante capa AnyPS5",
           "Traducción directa de librerías del sistema y gráficos"
@@ -13996,7 +13908,7 @@
       "release_year": 1995,
       "developer": "Psygnosis",
       "synopsis": "Carreras antigravedad futuristas portadas a PC con fidelidad arcade y 60+ FPS.",
-      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/WipEout%20%28Europe%29.png",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Wipeout%20%28USA%29.png",
       "disc_art_url": null,
       "sub_games": null,
       "project": {
@@ -14013,7 +13925,7 @@
         "requires_original_assets": true,
         "author": "phoboslab / Community",
         "author_avatar_url": "https://github.com/wipeout-phantom-edition.png",
-        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/WipEout%20%28Europe%29.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Wipeout%20%28USA%29.png",
         "features": [
           "Renderizado nativo en alta resolución",
           "Framerate desbloqueado y soporte de mando"
@@ -14227,14 +14139,14 @@
         "method": "STATIC_RECOMP",
         "repository": {
           "provider": "github",
-          "url": "https://github.com/sal063/Ace-Combat-X-Recompilation",
-          "owner": "sal063",
-          "name": "Ace-Combat-X-Recompilation"
+          "url": "https://github.com/uzir1127/AC-X-Windows-Native-Recompilation",
+          "owner": "uzir1127",
+          "name": "AC-X-Windows-Native-Recompilation"
         },
-        "repository_url": "https://github.com/sal063/Ace-Combat-X-Recompilation",
+        "repository_url": "https://github.com/uzir1127/AC-X-Windows-Native-Recompilation",
         "requires_original_assets": true,
-        "author": "sal063",
-        "author_avatar_url": "https://github.com/sal063.png",
+        "author": "uzir1127 y colaboradores",
+        "author_avatar_url": "https://github.com/uzir1127.png",
         "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_Portable/master/Named_Boxarts/Ace%20Combat%20X%20-%20Skies%20of%20Deception%20%28Europe%29%20%28En%2CJa%2CFr%2CDe%2CEs%2CIt%2CKo%29.png",
         "features": [
           "Recompilación estática de PSP",
@@ -14358,12 +14270,12 @@
         "name": "COGBox",
         "method": "STATIC_RECOMP",
         "repository": {
-          "provider": "github",
-          "url": "https://github.com/Shagg88/COGBox",
-          "owner": "Shagg88",
-          "name": "COGBox"
+          "provider": "gitlab",
+          "url": "https://gitlab.com/shagg88/cogbox",
+          "owner": "shagg88",
+          "name": "cogbox"
         },
-        "repository_url": "https://github.com/Shagg88/COGBox",
+        "repository_url": "https://gitlab.com/shagg88/cogbox",
         "requires_original_assets": true,
         "author": "Shagg88",
         "author_avatar_url": "https://github.com/Shagg88.png",
@@ -15067,7 +14979,8 @@
       "release_year": 2024,
       "sub_games": null,
       "synopsis": "Zelda recorre Hyrule y usa el poder de las réplicas para resolver acertijos y combatir en una aventura de acción.",
-      "title": "The Legend of Zelda: Echoes of Wisdom"
+      "title": "The Legend of Zelda: Echoes of Wisdom",
+      "merge_group_id": "zelda-echoes-of-wisdom"
     },
     {
       "artwork": {
@@ -15081,7 +14994,7 @@
         ],
         "sources": []
       },
-      "box_art_url": "https://mario.wiki.gallery/images/3/38/YATMB_cover.jpg",
+      "box_art_url": "https://static.wikia.nocookie.net/mario/images/8/85/Yoshi_and_the_Mysterious_Book_American_box_art.jpg/revision/latest?cb=20260407221022",
       "developer": "Nintendo",
       "disc_art_url": null,
       "id": "yoshi-mysterious-book-yatmb",
@@ -15102,7 +15015,7 @@
         "requires_original_assets": true,
         "author": "STS78721",
         "author_avatar_url": "https://github.com/STS78721.png",
-        "port_art_url": "https://mario.wiki.gallery/images/3/38/YATMB_cover.jpg",
+        "port_art_url": "https://static.wikia.nocookie.net/mario/images/8/85/Yoshi_and_the_Mysterious_Book_American_box_art.jpg/revision/latest?cb=20260407221022",
         "features": [
           "Recompilación estática nativa para Windows.",
           "Early Release v0.1.2; el juego funciona, con posibles fallos visuales, tirones al compilar shaders y caídas de rendimiento."
@@ -16750,67 +16663,6 @@
       "merge_group_id": "shadow-of-the-colossus"
     },
     {
-      "id": "lollipop-chainsaw-re-cherry",
-      "title": "Lollipop Chainsaw",
-      "original_platforms": [
-        "Xbox 360"
-      ],
-      "release_year": 2012,
-      "developer": "Grasshopper Manufacture",
-      "synopsis": "Juliet Starling combate un apocalipsis zombi en su instituto armada con una motosierra en este hack and slash de Suda51 y James Gunn.",
-      "box_art_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2658450/library_600x900_2x.jpg",
-      "disc_art_url": null,
-      "artwork": {
-        "local": {
-          "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2658450/library_600x900_2x.jpg",
-          "disc": null,
-          "port": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2658450/library_600x900_2x.jpg"
-        },
-        "preferred_order": [
-          "local"
-        ],
-        "sources": []
-      },
-      "sub_games": null,
-      "project": {
-        "id": "re-cherry-lollipop",
-        "name": "Re-Cherry",
-        "method": "STATIC_RECOMP",
-        "repository": {
-          "provider": "github",
-          "url": "https://github.com/MaxDeadBear/Re-Cherry",
-          "owner": "MaxDeadBear",
-          "name": "Re-Cherry"
-        },
-        "repository_url": "https://github.com/MaxDeadBear/Re-Cherry",
-        "requires_original_assets": true,
-        "author": "MaxDeadBear y colaboradores",
-        "author_avatar_url": "https://github.com/MaxDeadBear.png",
-        "port_art_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2658450/library_600x900_2x.jpg",
-        "features": [
-          "Recompilación estática de la versión original de Xbox 360",
-          "Conserva la banda sonora original licenciada",
-          "Compatible con Windows y Linux"
-        ],
-        "technical_notes": "Requiere los datos originales de Lollipop Chainsaw (Xbox 360).",
-        "detection": {
-          "executables": [],
-          "folder_patterns": [
-            "Re-Cherry",
-            "re-cherry"
-          ],
-          "known_hashes": [],
-          "verified": false
-        },
-        "supported_platforms": [
-          "windows",
-          "linux"
-        ],
-        "supported_platforms_complete": true
-      },
-      "merge_group_id": "lollipop-chainsaw"
-    },
-    {
       "id": "lollipop-chainsaw-recomp",
       "title": "Lollipop Chainsaw",
       "original_platforms": [
@@ -16869,8 +16721,7 @@
           "windows"
         ],
         "supported_platforms_complete": true
-      },
-      "merge_group_id": "lollipop-chainsaw"
+      }
     },
     {
       "id": "guitar-hero-ii-ghclassic",
@@ -17051,6 +16902,2170 @@
         ],
         "supported_platforms_complete": true
       }
+    },
+    {
+      "id": "resident-evil-outbreak-reo",
+      "title": "Resident Evil Outbreak (File #1 & #2)",
+      "original_platforms": [
+        "PlayStation 2"
+      ],
+      "release_year": 2003,
+      "developer": "Capcom Production Studio 1",
+      "synopsis": "Survival horror cooperativo ambientado durante el brote de Raccoon City con 8 supervivientes distintos.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Resident%20Evil%20-%20Outbreak%20%28USA%29%20%28v1.01%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Resident%20Evil%20-%20Outbreak%20%28USA%29%20%28v1.01%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Resident%20Evil%20-%20Outbreak%20%28USA%29%20%28v1.01%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "reo-outbreak-pc",
+        "name": "RE: Outbreak (reo)",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/Ninjacornix/reo",
+          "owner": "Ninjacornix",
+          "name": "reo"
+        },
+        "repository_url": "https://github.com/Ninjacornix/reo",
+        "requires_original_assets": true,
+        "author": "Ninjacornix y colaboradores",
+        "author_avatar_url": "https://github.com/Ninjacornix.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Resident%20Evil%20-%20Outbreak%20%28USA%29%20%28v1.01%29.png",
+        "features": [
+          "Cooperativo online nativo para 4 jugadores (openSNAP) desde el launcher",
+          "Resolución hasta 4x en 16:9 / 21:9 / 32:9 y Randomizer incluido",
+          "Soporta File #1 (jugable completo) y File #2"
+        ],
+        "technical_notes": "Requiere tu propia ISO legal de Resident Evil Outbreak (PS2). Basado en recompilación estática.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "RE-Outbreak",
+            "reo"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "clock-tower-3-recompiled",
+      "title": "Clock Tower 3",
+      "original_platforms": [
+        "PlayStation 2"
+      ],
+      "release_year": 2002,
+      "developer": "Capcom / Sunsoft",
+      "synopsis": "Alyssa Hamilton huye de perseguidores sobrenaturales a través del tiempo en este clásico del terror psicológico.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Clock%20Tower%203%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Clock%20Tower%203%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Clock%20Tower%203%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "clock-tower-3-recompiled",
+        "name": "Clock Tower 3 Recompiled",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/LegendarySavageGamer/ClockTower3Recompiled",
+          "owner": "LegendarySavageGamer",
+          "name": "ClockTower3Recompiled"
+        },
+        "repository_url": "https://github.com/LegendarySavageGamer/ClockTower3Recompiled",
+        "requires_original_assets": true,
+        "author": "LegendarySavageGamer y colaboradores",
+        "author_avatar_url": "https://github.com/LegendarySavageGamer.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Clock%20Tower%203%20%28USA%29.png",
+        "features": [
+          "Resolución hasta 4x y menú in-game (F1)",
+          "Importador de partidas guardadas de PCSX2",
+          "Soporte en Quiver Launcher (Early Access)"
+        ],
+        "technical_notes": "Requiere tu propia ISO de Clock Tower 3 (PS2). Pueden persistir detalles visuales menores en paredes cercanas.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "ClockTower3Recompiled",
+            "Clock Tower 3 Recompiled"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "haunting-ground-recomp",
+      "title": "Haunting Ground",
+      "original_platforms": [
+        "PlayStation 2"
+      ],
+      "release_year": 2005,
+      "developer": "Capcom Production Studio 1",
+      "synopsis": "Fiona Belli despierta en un castillo misterioso y sobrevive junto a su perro Hewie escapando de sus captores.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Haunting%20Ground%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Haunting%20Ground%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Haunting%20Ground%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "haunting-ground-recomp",
+        "name": "Haunting Ground Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/N900x4/HauntingGround-Recomp-Project",
+          "owner": "N900x4",
+          "name": "HauntingGround-Recomp-Project"
+        },
+        "repository_url": "https://github.com/N900x4/HauntingGround-Recomp-Project",
+        "requires_original_assets": true,
+        "author": "N900x4 y colaboradores",
+        "author_avatar_url": "https://github.com/N900x4.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Haunting%20Ground%20%28USA%29.png",
+        "features": [
+          "Builds nativas para Windows y Linux / Steam Deck",
+          "Texturas HD reescaladas con objetivo de 4K a 60 FPS",
+          "Compila desde tu ISO en ~1.5 minutos"
+        ],
+        "technical_notes": "Proyecto en fase temprana (v0.2). Requiere tu propia ISO de Haunting Ground (PS2).",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "HauntingGround-Recomp",
+            "HauntingGround-Recomp-Project"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "rule-of-rose-recomp",
+      "title": "Rule of Rose",
+      "original_platforms": [
+        "PlayStation 2"
+      ],
+      "release_year": 2006,
+      "developer": "Punchline",
+      "synopsis": "Obra de culto del survival horror donde Jennifer enfrenta los crueles rituales del Club de los Aristócratas del Crayon Rojo.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Rule%20of%20Rose%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Rule%20of%20Rose%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Rule%20of%20Rose%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "rule-of-rose-recomp",
+        "name": "Rule of Rose Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/ptfpinho23/rule-of-rose-recomp",
+          "owner": "ptfpinho23",
+          "name": "rule-of-rose-recomp"
+        },
+        "repository_url": "https://github.com/ptfpinho23/rule-of-rose-recomp",
+        "requires_original_assets": true,
+        "author": "ptfpinho23 y colaboradores",
+        "author_avatar_url": "https://github.com/ptfpinho23.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Rule%20of%20Rose%20%28USA%29.png",
+        "features": [
+          "Port nativo en Windows x64 y Linux x64",
+          "Recompilación estática de uno de los juegos más cotizados de PS2",
+          "Incluye checksums SHA256 en releases"
+        ],
+        "technical_notes": "Requiere tu propia ISO legal de Rule of Rose (PS2).",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "RuleOfRose",
+            "rule-of-rose-recomp"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "silent-hill-origins-ps2recomp",
+      "title": "Silent Hill: Origins",
+      "original_platforms": [
+        "PlayStation 2"
+      ],
+      "release_year": 2008,
+      "developer": "Climax Action",
+      "synopsis": "Precuela protagonizada por el camionero Travis Grady en el oscuro pueblo de Silent Hill con cambio entre mundos mediante espejos.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_Portable/master/Named_Boxarts/Silent%20Hill%20-%20Origins%20%28USA%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_Portable/master/Named_Boxarts/Silent%20Hill%20-%20Origins%20%28USA%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_Portable/master/Named_Boxarts/Silent%20Hill%20-%20Origins%20%28USA%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "sho-gta-vcs-ps2recomp",
+        "name": "SHO / GTA VCS PS2Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/BlackLineInteractive/SHO-GTA-VCS-PS2Recomp",
+          "owner": "BlackLineInteractive",
+          "name": "SHO-GTA-VCS-PS2Recomp"
+        },
+        "repository_url": "https://github.com/BlackLineInteractive/SHO-GTA-VCS-PS2Recomp",
+        "requires_original_assets": true,
+        "author": "BlackLineInteractive y colaboradores",
+        "author_avatar_url": "https://github.com/BlackLineInteractive.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_Portable/master/Named_Boxarts/Silent%20Hill%20-%20Origins%20%28USA%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.png",
+        "features": [
+          "Fork experimental de PS2Recomp enfocado en Silent Hill Origins",
+          "También incluye soporte experimental para GTA Vice City Stories",
+          "Requiere compilación local desde tu ISO"
+        ],
+        "technical_notes": "Proyecto experimental sin binaries precompilados todavía en releases.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "SHO-GTA-VCS-PS2Recomp"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "ps2-native-recomp",
+      "title": "PS2 Native Recomp (Multi-Juego PS2)",
+      "original_platforms": [
+        "PlayStation 2"
+      ],
+      "release_year": 2000,
+      "developer": "Comunidad PS2Recomp",
+      "synopsis": "Herramienta general de recompilación estática que convierte imágenes ISO de PlayStation 2 en ejecutables nativos de PC.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/PlayStation_2.png/500px-PlayStation_2.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://github.com/exoteric33.png",
+          "disc": null,
+          "port": "https://github.com/exoteric33.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "ps2-native-recomp",
+        "name": "ps2-native-recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/exoteric33/ps2-native-recomp",
+          "owner": "exoteric33",
+          "name": "ps2-native-recomp"
+        },
+        "repository_url": "https://github.com/exoteric33/ps2-native-recomp",
+        "requires_original_assets": true,
+        "author": "exoteric33 y colaboradores",
+        "author_avatar_url": "https://github.com/exoteric33.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/PlayStation_2.png/500px-PlayStation_2.png",
+        "features": [
+          "Convierte tu ISO de PS2 en un programa nativo de PC",
+          "Reporta +80 juegos arrancando (incl. Silent Hill 2, RE4, Forbidden Siren)",
+          "Builds activas para Windows y Linux"
+        ],
+        "technical_notes": "Requiere tus propias ISOs legales de PlayStation 2.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "ps2-native-recomp"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "fatal-frame-collection-android",
+      "title": "Fatal Frame I & II Collection",
+      "original_platforms": [
+        "PlayStation 2"
+      ],
+      "release_year": 2001,
+      "developer": "Tecmo",
+      "synopsis": "Dos clásicos del terror japonés donde la Camera Obscura es tu única arma frente a espíritus vengativos.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Fatal%20Frame%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Fatal%20Frame%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Fatal%20Frame%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "fatal-frame-collection-android",
+        "name": "Fatal Frame Collection Android",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/PotatoRecomp/Fatal-Frame-Collection-Android",
+          "owner": "PotatoRecomp",
+          "name": "Fatal-Frame-Collection-Android"
+        },
+        "repository_url": "https://github.com/PotatoRecomp/Fatal-Frame-Collection-Android",
+        "requires_original_assets": true,
+        "author": "PotatoRecomp y colaboradores",
+        "author_avatar_url": "https://github.com/PotatoRecomp.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Fatal%20Frame%20%28USA%29.png",
+        "features": [
+          "Port nativo para Android ARM64 (APK)",
+          "Incluye Fatal Frame I y Fatal Frame II: Crimson Butterfly",
+          "Basado en recompilación estática sin emulador completo"
+        ],
+        "technical_notes": "Requiere tus propias ISOs legales de PlayStation 2.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "Fatal-Frame-Collection-Android",
+            "FatalFrameCollection"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "android"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "re4-wii-android",
+      "title": "Resident Evil 4: Wii Edition",
+      "original_platforms": [
+        "Nintendo Wii"
+      ],
+      "release_year": 2007,
+      "developer": "Capcom",
+      "synopsis": "La aclamada entrega de Leon S. Kennedy en España en su edición de Wii portada de forma nativa a Android.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/master/Named_Boxarts/Resident%20Evil%204_%20Wii%20Edition%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/master/Named_Boxarts/Resident%20Evil%204_%20Wii%20Edition%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/master/Named_Boxarts/Resident%20Evil%204_%20Wii%20Edition%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "re4wii-android",
+        "name": "RE4Wii Android",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/PotatoRecomp/RE4Wii-Android",
+          "owner": "PotatoRecomp",
+          "name": "RE4Wii-Android"
+        },
+        "repository_url": "https://github.com/PotatoRecomp/RE4Wii-Android",
+        "requires_original_assets": true,
+        "author": "PotatoRecomp y colaboradores",
+        "author_avatar_url": "https://github.com/PotatoRecomp.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/master/Named_Boxarts/Resident%20Evil%204_%20Wii%20Edition%20%28USA%29.png",
+        "features": [
+          "Recompilación estática PowerPC a Android ARM64",
+          "Controles adaptados para pantalla táctil y mando",
+          "Alto rendimiento nativo en dispositivos Snapdragon"
+        ],
+        "technical_notes": "Requiere tu propia copia legal de Resident Evil 4 Wii Edition (RB4E08).",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "RE4Wii-Android",
+            "re4wii"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "android"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "eternal-darkness-recomp",
+      "title": "Eternal Darkness: Sanity's Requiem",
+      "original_platforms": [
+        "Nintendo GameCube"
+      ],
+      "release_year": 2002,
+      "developer": "Silicon Knights",
+      "synopsis": "Terror cósmico lovecraftiano a través de siglos y protagonistas con el icónico sistema de cordura.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/master/Named_Boxarts/Eternal%20Darkness%20-%20Sanity%27s%20Requiem%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/master/Named_Boxarts/Eternal%20Darkness%20-%20Sanity%27s%20Requiem%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/master/Named_Boxarts/Eternal%20Darkness%20-%20Sanity%27s%20Requiem%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "eternal-darkness-recomp",
+        "name": "EternalDarknessRecomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/griches/EternalDarknessRecomp",
+          "owner": "griches",
+          "name": "EternalDarknessRecomp"
+        },
+        "repository_url": "https://github.com/griches/EternalDarknessRecomp",
+        "requires_original_assets": true,
+        "author": "griches y colaboradores",
+        "author_avatar_url": "https://github.com/griches.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/master/Named_Boxarts/Eternal%20Darkness%20-%20Sanity%27s%20Requiem%20%28USA%29.png",
+        "features": [
+          "Recompilación estática (DolRecomp + GXRuntime) para Windows, Linux y macOS",
+          "Panorámico real, lightmaps mejorados y controles modernos",
+          "Soporte de guardado libre y altas tasas de cuadros"
+        ],
+        "technical_notes": "Requiere tu propia imagen .iso/.gcm de Eternal Darkness (GameCube).",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "EternalDarknessRecomp",
+            "EternalDarkness"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "linux",
+          "macos"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "pt-silent-hills-pc",
+      "title": "P.T. (Silent Hills)",
+      "original_platforms": [
+        "PlayStation 4"
+      ],
+      "release_year": 2014,
+      "developer": "7780s Studio",
+      "synopsis": "El legendario teaser interactivo de terror en primera persona recreado nativamente para PC a partir de los archivos originales de PS4.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/a/a8/P.T._cover_art.jpg",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/a/a8/P.T._cover_art.jpg",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/a/a8/P.T._cover_art.jpg"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "pt-pc-native",
+        "name": "pt-pc (P.T. Native)",
+        "method": "PORT",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/LoreanXavier/pt-pc",
+          "owner": "LoreanXavier",
+          "name": "pt-pc"
+        },
+        "repository_url": "https://github.com/LoreanXavier/pt-pc",
+        "requires_original_assets": true,
+        "author": "LoreanXavier y colaboradores",
+        "author_avatar_url": "https://github.com/LoreanXavier.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/a/a8/P.T._cover_art.jpg",
+        "features": [
+          "Port nativo en C++ con renderizado Vulkan (no es remake ni emulador)",
+          "60+ FPS, soporte de DLSS/FSR/XeSS y teclado/ratón",
+          "Usa los scripts Lua, animaciones y audio Wwise originales"
+        ],
+        "technical_notes": "Requiere tu propio volcado legal de P.T. (PS4 CUSA01127).",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "pt-pc"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "fifa-street-2-recomp",
+      "title": "FIFA Street 2",
+      "original_platforms": [
+        "Xbox"
+      ],
+      "release_year": 2006,
+      "developer": "EA Canada",
+      "synopsis": "Secuela arcade del fútbol callejero con Trick Stick, Gamebreakers y estadios urbanos de todo el mundo.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/FIFA%20Street%202%20%28USA%29%20%28En%2CEs%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/FIFA%20Street%202%20%28USA%29%20%28En%2CEs%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/FIFA%20Street%202%20%28USA%29%20%28En%2CEs%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "fifastreet2-recomp",
+        "name": "fifastreet2-recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/jv36/fifastreet2-recomp",
+          "owner": "jv36",
+          "name": "fifastreet2-recomp"
+        },
+        "repository_url": "https://github.com/jv36/fifastreet2-recomp",
+        "requires_original_assets": true,
+        "author": "jv36 y colaboradores",
+        "author_avatar_url": "https://github.com/jv36.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/FIFA%20Street%202%20%28USA%29%20%28En%2CEs%29.png",
+        "features": [
+          "Recompilación estática de la versión de Xbox original",
+          "Trabajo en progreso basado en Ghidra y xboxrecomp",
+          "Requiere archivos originales de Xbox"
+        ],
+        "technical_notes": "Proyecto temprano en desarrollo; todavía sin releases binarios públicos.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "fifastreet2-recomp"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "nfs-underground-2-android",
+      "title": "Need for Speed: Underground 2",
+      "original_platforms": [
+        "PC",
+        "PlayStation 2"
+      ],
+      "release_year": 2004,
+      "developer": "EA Black Box",
+      "synopsis": "Explora Bayview de noche, personaliza tu auto con el tuning más completo de la saga y domina el circuito clandestino.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Underground%202%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Underground%202%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Underground%202%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "underground-2-android",
+        "name": "Underground 2 Android",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/PotatoRecomp/Underground-2-Android",
+          "owner": "PotatoRecomp",
+          "name": "Underground-2-Android"
+        },
+        "repository_url": "https://github.com/PotatoRecomp/Underground-2-Android",
+        "requires_original_assets": true,
+        "author": "PotatoRecomp y colaboradores",
+        "author_avatar_url": "https://github.com/PotatoRecomp.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Underground%202%20%28USA%29.png",
+        "features": [
+          "Port nativo ARM64 para Android por recompilación estática",
+          "Controles táctiles y soporte para mandos Bluetooth/USB",
+          "Alto rendimiento sin sobrecarga de emulación"
+        ],
+        "technical_notes": "Requiere tus propios archivos legales de Need for Speed: Underground 2.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "Underground-2-Android",
+            "Underground2"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "android"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "def-jam-fight-for-ny-android",
+      "title": "Def Jam: Fight for NY",
+      "original_platforms": [
+        "Xbox"
+      ],
+      "release_year": 2004,
+      "developer": "AKI Corporation / EA",
+      "synopsis": "El clásico de lucha callejera con estrellas del hip-hop ahora llevado de forma nativa a Android.",
+      "box_art_url": "https://raw.githubusercontent.com/xemu-project/xdb/master/titles/EA/073/cover_front.jpg",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/xemu-project/xdb/master/titles/EA/073/cover_front.jpg",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/xemu-project/xdb/master/titles/EA/073/cover_front.jpg"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "def-jam-ffny-android",
+        "name": "DefJam FFNY Android",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/PotatoRecomp/DefJam-FFNY-Android",
+          "owner": "PotatoRecomp",
+          "name": "DefJam-FFNY-Android"
+        },
+        "repository_url": "https://github.com/PotatoRecomp/DefJam-FFNY-Android",
+        "requires_original_assets": true,
+        "author": "PotatoRecomp y colaboradores",
+        "author_avatar_url": "https://github.com/PotatoRecomp.png",
+        "port_art_url": "https://raw.githubusercontent.com/xemu-project/xdb/master/titles/EA/073/cover_front.jpg",
+        "features": [
+          "Port nativo Android ARM64 de la edición de Xbox original",
+          "Recompilación estática optimizada para móviles",
+          "Requiere copia propia del juego"
+        ],
+        "technical_notes": "Requiere tus propios archivos legales de Def Jam: Fight for NY (Xbox).",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "DefJam-FFNY-Android"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "android"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "def-jam-fight-for-ny"
+    },
+    {
+      "id": "burnout-3-takedown-android",
+      "title": "Burnout 3: Takedown",
+      "original_platforms": [
+        "Xbox"
+      ],
+      "release_year": 2004,
+      "developer": "Criterion Games",
+      "synopsis": "Velocidad extrema, choques espectaculares y Takedowns agresivos en un port nativo para Android.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/9/93/Burnout_3_-_Takedown_Coverart.jpg",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/9/93/Burnout_3_-_Takedown_Coverart.jpg",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/9/93/Burnout_3_-_Takedown_Coverart.jpg"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "burnout-3-takedown-android",
+        "name": "Burnout 3 Takedown Android",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/PotatoRecomp/Burnout-3-Takedown-Android",
+          "owner": "PotatoRecomp",
+          "name": "Burnout-3-Takedown-Android"
+        },
+        "repository_url": "https://github.com/PotatoRecomp/Burnout-3-Takedown-Android",
+        "requires_original_assets": true,
+        "author": "PotatoRecomp y colaboradores",
+        "author_avatar_url": "https://github.com/PotatoRecomp.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/9/93/Burnout_3_-_Takedown_Coverart.jpg",
+        "features": [
+          "Port nativo Android ARM64 desde la edición de Xbox original",
+          "Recompilación estática sin emulador",
+          "Requiere archivos originales del juego"
+        ],
+        "technical_notes": "Requiere tu propia copia legal de Burnout 3: Takedown (Xbox).",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "Burnout-3-Takedown-Android",
+            "Burnout3Takedown"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "android"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "burnout-3-takedown"
+    },
+    {
+      "id": "rumble-racing-android",
+      "title": "Rumble Racing",
+      "original_platforms": [
+        "PlayStation 2"
+      ],
+      "release_year": 2001,
+      "developer": "EA Sports",
+      "synopsis": "Carreras arcade acrobáticas de EA con saltos imposibles, trucos en el aire y power-ups caóticos.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Rumble%20Racing%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Rumble%20Racing%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Rumble%20Racing%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "rumble-racing-android",
+        "name": "Rumble Racing Android",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/PotatoRecomp/Rumble-Racing-Android",
+          "owner": "PotatoRecomp",
+          "name": "Rumble-Racing-Android"
+        },
+        "repository_url": "https://github.com/PotatoRecomp/Rumble-Racing-Android",
+        "requires_original_assets": true,
+        "author": "PotatoRecomp y colaboradores",
+        "author_avatar_url": "https://github.com/PotatoRecomp.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Rumble%20Racing%20%28USA%29.png",
+        "features": [
+          "Port nativo Android ARM64 de la versión PS2",
+          "Recompilación estática con APK listo para instalar",
+          "Requiere tu propia ISO de Rumble Racing"
+        ],
+        "technical_notes": "Requiere archivos originales del juego de PlayStation 2.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "Rumble-Racing-Android",
+            "RumbleRacing"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "android"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "super-mario-3d-land-3dnewland",
+      "title": "Super Mario 3D Land",
+      "original_platforms": [
+        "Nintendo 3DS"
+      ],
+      "release_year": 2011,
+      "developer": "Nintendo EAD Tokyo",
+      "synopsis": "Aventura de plataformas 3D portátil con el traje Tanooki adaptada de forma nativa a una sola pantalla panorámica.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_3DS/master/Named_Boxarts/Super%20Mario%203D%20Land%20%28USA%29%20%28En%2CFr%2CEs%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_3DS/master/Named_Boxarts/Super%20Mario%203D%20Land%20%28USA%29%20%28En%2CFr%2CEs%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_3DS/master/Named_Boxarts/Super%20Mario%203D%20Land%20%28USA%29%20%28En%2CFr%2CEs%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "3dnewland",
+        "name": "3DNewLand",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/gminustwo/3DNewLand",
+          "owner": "gminustwo",
+          "name": "3DNewLand"
+        },
+        "repository_url": "https://github.com/gminustwo/3DNewLand",
+        "requires_original_assets": true,
+        "author": "gminustwo y colaboradores",
+        "author_avatar_url": "https://github.com/gminustwo.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_3DS/master/Named_Boxarts/Super%20Mario%203D%20Land%20%28USA%29%20%28En%2CFr%2CEs%29.png",
+        "features": [
+          "Port nativo multiplataforma: Windows, Linux, macOS y Android",
+          "Hasta 144 FPS, soporte ultrawide/HDR y una sola pantalla",
+          "Mapeo de controles táctiles a mando estándar"
+        ],
+        "technical_notes": "Requiere tu propia ROM desencriptada USA de Super Mario 3D Land (3DS).",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "3DNewLand",
+            "3dnewland"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "linux",
+          "macos",
+          "android"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "metroid-samus-returns-msr2ds",
+      "title": "Metroid: Samus Returns",
+      "original_platforms": [
+        "Nintendo 3DS"
+      ],
+      "release_year": 2017,
+      "developer": "MercurySteam",
+      "synopsis": "Remake de Metroid II en SR388 con contraataque cuerpo a cuerpo, puntería 360° y habilidades Aeion.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_3DS/master/Named_Boxarts/Metroid%20-%20Samus%20Returns%20%28USA%29%20%28En%2CFr%2CEs%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_3DS/master/Named_Boxarts/Metroid%20-%20Samus%20Returns%20%28USA%29%20%28En%2CFr%2CEs%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_3DS/master/Named_Boxarts/Metroid%20-%20Samus%20Returns%20%28USA%29%20%28En%2CFr%2CEs%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "msr2ds",
+        "name": "msr2ds",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/gminustwo/msr2ds",
+          "owner": "gminustwo",
+          "name": "msr2ds"
+        },
+        "repository_url": "https://github.com/gminustwo/msr2ds",
+        "requires_original_assets": true,
+        "author": "gminustwo y colaboradores",
+        "author_avatar_url": "https://github.com/gminustwo.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_3DS/master/Named_Boxarts/Metroid%20-%20Samus%20Returns%20%28USA%29%20%28En%2CFr%2CEs%29.png",
+        "features": [
+          "Port nativo para Windows, Linux, macOS y Android",
+          "Interfaz unificada en pantalla única y alta tasa de cuadros",
+          "Soporte para controles modernos"
+        ],
+        "technical_notes": "Requiere tu propia ROM desencriptada de Metroid: Samus Returns (3DS).",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "msr2ds"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "linux",
+          "macos",
+          "android"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "super-mario-odyssey-recomp",
+      "title": "Super Mario Odyssey",
+      "original_platforms": [
+        "Nintendo Switch"
+      ],
+      "release_year": 2017,
+      "developer": "Nintendo EPD",
+      "synopsis": "Viaja por distintos reinos junto a Cappy en una aventura 3D sandbox portada de forma nativa mediante recompilación estática.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/8/8d/Super_Mario_Odyssey.jpg",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/8/8d/Super_Mario_Odyssey.jpg",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/8/8d/Super_Mario_Odyssey.jpg"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "super-odyssey-pc-recomp",
+        "name": "Super Odyssey PC Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/Simon3Sarkis/super-odyssey-pc-recomp",
+          "owner": "Simon3Sarkis",
+          "name": "super-odyssey-pc-recomp"
+        },
+        "repository_url": "https://github.com/Simon3Sarkis/super-odyssey-pc-recomp",
+        "requires_original_assets": true,
+        "author": "Simon3Sarkis y colaboradores",
+        "author_avatar_url": "https://github.com/Simon3Sarkis.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/8/8d/Super_Mario_Odyssey.jpg",
+        "features": [
+          "Recompilación estática ARM64->C con backend Vulkan",
+          "Builds para Windows, Linux (x86_64/ARM64) y macOS (.dmg)",
+          "Alta resolución y soporte de mando nativo"
+        ],
+        "technical_notes": "Requiere tus propios archivos volcados de Super Mario Odyssey (Switch).",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "super-odyssey-pc-recomp",
+            "Super.Odyssey.PC.Recomp"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "linux",
+          "macos"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "super-mario-odyssey"
+    },
+    {
+      "id": "super-mario-odyssey-powerfulmoon",
+      "title": "Super Mario Odyssey",
+      "original_platforms": [
+        "Nintendo Switch"
+      ],
+      "release_year": 2017,
+      "developer": "Nintendo EPD",
+      "synopsis": "Fork comunitario MIT de Power Moon Recomp con integración para Windows y Linux.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/8/8d/Super_Mario_Odyssey.jpg",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/8/8d/Super_Mario_Odyssey.jpg",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/8/8d/Super_Mario_Odyssey.jpg"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "powerfulmoon",
+        "name": "PowerfulMoon",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/yngvifreyr1810/PowerfulMoon",
+          "owner": "yngvifreyr1810",
+          "name": "PowerfulMoon"
+        },
+        "repository_url": "https://github.com/yngvifreyr1810/PowerfulMoon",
+        "requires_original_assets": true,
+        "author": "yngvifreyr1810 y colaboradores",
+        "author_avatar_url": "https://github.com/yngvifreyr1810.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/8/8d/Super_Mario_Odyssey.jpg",
+        "features": [
+          "Fork MIT basado en Power Moon Recomp 0.2.0",
+          "Builds AppImage para Linux (x86_64/aarch64) y Windows",
+          "Soporte de alta resolución y controles modernos"
+        ],
+        "technical_notes": "Requiere tu propia copia legal de Super Mario Odyssey (Switch).",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "PowerfulMoon"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "super-mario-odyssey"
+    },
+    {
+      "id": "super-mario-bros-wonder-superwonders",
+      "title": "Super Mario Bros. Wonder",
+      "original_platforms": [
+        "Nintendo Switch"
+      ],
+      "release_year": 2023,
+      "developer": "Nintendo EPD",
+      "synopsis": "Aventura de plataformas 2D en el Reino Flor con las impredecibles Flores Maravilla y modo cooperativo.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/a/a3/Mariowonder.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/a/a3/Mariowonder.png",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/a/a3/Mariowonder.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "superwonders",
+        "name": "SuperWonders",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/vfjoo888/SuperWonders",
+          "owner": "vfjoo888",
+          "name": "SuperWonders"
+        },
+        "repository_url": "https://github.com/vfjoo888/SuperWonders",
+        "requires_original_assets": true,
+        "author": "vfjoo888 y colaboradores",
+        "author_avatar_url": "https://github.com/vfjoo888.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/a/a3/Mariowonder.png",
+        "features": [
+          "Recompilación estática con backend NVN sobre Vulkan",
+          "Soporta versión base 1.0.0 y update 1.2.1",
+          "Compatible con Windows y Linux"
+        ],
+        "technical_notes": "Requiere tus propios archivos volcados de Super Mario Bros. Wonder.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "SuperWonders"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "super-mario-bros-wonder"
+    },
+    {
+      "id": "super-mario-bros-wonder-wondershot",
+      "title": "Super Mario Bros. Wonder",
+      "original_platforms": [
+        "Nintendo Switch"
+      ],
+      "release_year": 2023,
+      "developer": "Nintendo EPD",
+      "synopsis": "Variante avanzada construida sobre el framework Longshot con soporte para ultra-panorámico y reescalado.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/a/a3/Mariowonder.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/a/a3/Mariowonder.png",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/a/a3/Mariowonder.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "wondershot",
+        "name": "wondershot",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/Kendoismebutmaybenot/wondershot",
+          "owner": "Kendoismebutmaybenot",
+          "name": "wondershot"
+        },
+        "repository_url": "https://github.com/Kendoismebutmaybenot/wondershot",
+        "requires_original_assets": true,
+        "author": "Kendoismebutmaybenot y colaboradores",
+        "author_avatar_url": "https://github.com/Kendoismebutmaybenot.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/a/a3/Mariowonder.png",
+        "features": [
+          "Soporte de altos FPS, ultrawide y FSR/DLSS",
+          "Multijugador opcional",
+          "Basado en Longshot / recompilación estática"
+        ],
+        "technical_notes": "Requiere tu propia copia legal de Super Mario Bros. Wonder.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "wondershot"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "super-mario-bros-wonder"
+    },
+    {
+      "id": "zelda-echoes-of-wisdom-eowrecomp",
+      "title": "The Legend of Zelda: Echoes of Wisdom",
+      "original_platforms": [
+        "Nintendo Switch"
+      ],
+      "release_year": 2024,
+      "developer": "Nintendo / Grezzo",
+      "synopsis": "Zelda lidera el rescate de Hyrule usando el cetro Tri para crear réplicas de objetos y enemigos.",
+      "box_art_url": "https://i5.walmartimages.com/asr/6a44dcd7-94f2-4c9b-99c7-8e957c55bf1f.75d966aa79f2c39b272065d1802823d4.jpeg?odnBg=FFFFFF&odnHeight=2000&odnWidth=2000",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://i5.walmartimages.com/asr/6a44dcd7-94f2-4c9b-99c7-8e957c55bf1f.75d966aa79f2c39b272065d1802823d4.jpeg?odnBg=FFFFFF&odnHeight=2000&odnWidth=2000",
+          "disc": null,
+          "port": "https://i5.walmartimages.com/asr/6a44dcd7-94f2-4c9b-99c7-8e957c55bf1f.75d966aa79f2c39b272065d1802823d4.jpeg?odnBg=FFFFFF&odnHeight=2000&odnWidth=2000"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "eowrecomp",
+        "name": "EoWRecomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/Nycolazs/EoWRecomp",
+          "owner": "Nycolazs",
+          "name": "EoWRecomp"
+        },
+        "repository_url": "https://github.com/Nycolazs/EoWRecomp",
+        "requires_original_assets": true,
+        "author": "Nycolazs y colaboradores",
+        "author_avatar_url": "https://github.com/Nycolazs.png",
+        "port_art_url": "https://i5.walmartimages.com/asr/6a44dcd7-94f2-4c9b-99c7-8e957c55bf1f.75d966aa79f2c39b272065d1802823d4.jpeg?odnBg=FFFFFF&odnHeight=2000&odnWidth=2000",
+        "features": [
+          "Recompilación estática ARM64 con backend Vulkan / Metal",
+          "Builds publicadas para Android ARM64, macOS ARM64 y Windows",
+          "Basado en LASRecomp"
+        ],
+        "technical_notes": "Requiere tu propia copia legal de The Legend of Zelda: Echoes of Wisdom.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "EoWRecomp"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "macos",
+          "android"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "zelda-echoes-of-wisdom"
+    },
+    {
+      "id": "super-mario-rpg-snes-recomp",
+      "title": "Super Mario RPG",
+      "original_platforms": [
+        "Super Nintendo"
+      ],
+      "release_year": 1996,
+      "developer": "Square",
+      "synopsis": "El clásico RPG por turnos donde Mario, Peach, Bowser, Mallow y Geno unen fuerzas para reparar la Vía Estelar.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Super_Nintendo_Entertainment_System/master/Named_Boxarts/Super%20Mario%20RPG%20-%20Legend%20of%20the%20Seven%20Stars%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Super_Nintendo_Entertainment_System/master/Named_Boxarts/Super%20Mario%20RPG%20-%20Legend%20of%20the%20Seven%20Stars%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Super_Nintendo_Entertainment_System/master/Named_Boxarts/Super%20Mario%20RPG%20-%20Legend%20of%20the%20Seven%20Stars%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "super-mario-rpg-recomp",
+        "name": "SuperMarioRPGRecomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/mstan/SuperMarioRPGRecomp",
+          "owner": "mstan",
+          "name": "SuperMarioRPGRecomp"
+        },
+        "repository_url": "https://github.com/mstan/SuperMarioRPGRecomp",
+        "requires_original_assets": true,
+        "author": "mstan y colaboradores",
+        "author_avatar_url": "https://github.com/mstan.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Super_Nintendo_Entertainment_System/master/Named_Boxarts/Super%20Mario%20RPG%20-%20Legend%20of%20the%20Seven%20Stars%20%28USA%29.png",
+        "features": [
+          "Recompilación estática de la versión de SNES",
+          "Launcher recomp-ui con soporte panorámico experimental",
+          "Builds ligeras para Windows x64"
+        ],
+        "technical_notes": "Requiere tu propia ROM legal de Super Mario RPG (SNES).",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "SuperMarioRPGRecomp",
+            "smrpg"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "super-mario-rpg"
+    },
+    {
+      "id": "super-mario-rpg-switch-android",
+      "title": "Super Mario RPG (Switch Remake)",
+      "original_platforms": [
+        "Nintendo Switch"
+      ],
+      "release_year": 2023,
+      "developer": "ArtePiazza",
+      "synopsis": "El remake en 3D de Super Mario RPG llevado a Android ARM64 mediante recompilación estática.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Super_Nintendo_Entertainment_System/master/Named_Boxarts/Super%20Mario%20RPG%20-%20Legend%20of%20the%20Seven%20Stars%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Super_Nintendo_Entertainment_System/master/Named_Boxarts/Super%20Mario%20RPG%20-%20Legend%20of%20the%20Seven%20Stars%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Super_Nintendo_Entertainment_System/master/Named_Boxarts/Super%20Mario%20RPG%20-%20Legend%20of%20the%20Seven%20Stars%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "smrpg-recompiled-android",
+        "name": "SMRPG Recomp Android",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/ElKiro1311/smrpg-recompiled-android",
+          "owner": "ElKiro1311",
+          "name": "smrpg-recompiled-android"
+        },
+        "repository_url": "https://github.com/ElKiro1311/smrpg-recompiled-android",
+        "requires_original_assets": true,
+        "author": "ElKiro1311 y colaboradores",
+        "author_avatar_url": "https://github.com/ElKiro1311.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Super_Nintendo_Entertainment_System/master/Named_Boxarts/Super%20Mario%20RPG%20-%20Legend%20of%20the%20Seven%20Stars%20%28USA%29.png",
+        "features": [
+          "Recompilación estática del remake de Switch para Android",
+          "APK publicado en releases con actualizaciones activas",
+          "Basado en el pipeline LASRecomp"
+        ],
+        "technical_notes": "Requiere tu propia copia legal del remake de Super Mario RPG (Switch).",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "smrpg-recompiled-android"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "android"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "super-mario-rpg"
+    },
+    {
+      "id": "country-box-dkc",
+      "title": "Donkey Kong Country: Returns HD & Tropical Freeze",
+      "original_platforms": [
+        "Nintendo Switch"
+      ],
+      "release_year": 2018,
+      "developer": "Retro Studios / Forever",
+      "synopsis": "Suite de recompilación estática (Country-Box) que ejecuta las dos aventuras modernas de Donkey Kong Country a 60 FPS en PC.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/master/Named_Boxarts/Donkey%20Kong%20Country%20Returns%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/master/Named_Boxarts/Donkey%20Kong%20Country%20Returns%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/master/Named_Boxarts/Donkey%20Kong%20Country%20Returns%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "country-box",
+        "name": "Country-Box",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/zWalt01/Country-Box",
+          "owner": "zWalt01",
+          "name": "Country-Box"
+        },
+        "repository_url": "https://github.com/zWalt01/Country-Box",
+        "requires_original_assets": true,
+        "author": "zWalt01 y colaboradores",
+        "author_avatar_url": "https://github.com/zWalt01.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/master/Named_Boxarts/Donkey%20Kong%20Country%20Returns%20%28USA%29.png",
+        "features": [
+          "Soporta Donkey Kong Country Returns HD y Tropical Freeze",
+          "60 FPS nativos en Windows y Linux / Steam Deck (AppImage)",
+          "Launcher unificado Country-Box"
+        ],
+        "technical_notes": "Requiere tus propias copias legales de ambos títulos de Nintendo Switch.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "Country-Box"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true,
+        "supported_games": [
+          {
+            "id": "dkcr-hd",
+            "title": "Donkey Kong Country Returns HD",
+            "original_platform": "Nintendo Switch",
+            "release_year": 2025,
+            "box_art_url": null,
+            "status": "Compatible",
+            "version": null,
+            "notes": "Soportado en Country-Box"
+          },
+          {
+            "id": "dkc-tf",
+            "title": "Donkey Kong Country: Tropical Freeze",
+            "original_platform": "Nintendo Switch",
+            "release_year": 2018,
+            "box_art_url": null,
+            "status": "Compatible",
+            "version": null,
+            "notes": "Soportado en Country-Box"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gravity-rush-remastered-grr-pc",
+      "title": "Gravity Rush Remastered",
+      "original_platforms": [
+        "PlayStation 4"
+      ],
+      "release_year": 2015,
+      "developer": "Japan Studio / Bluepoint",
+      "synopsis": "Kat controla la gravedad en la ciudad flotante de Hekseville en este port nativo alternativo para PC y Linux.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/0/0e/GravityRushPSVitaCover.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/0/0e/GravityRushPSVitaCover.png",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/0/0e/GravityRushPSVitaCover.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "grr-pc",
+        "name": "grr_pc",
+        "method": "PORT",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/rodrigojacarei/grr_pc",
+          "owner": "rodrigojacarei",
+          "name": "grr_pc"
+        },
+        "repository_url": "https://github.com/rodrigojacarei/grr_pc",
+        "requires_original_assets": true,
+        "author": "rodrigojacarei y colaboradores",
+        "author_avatar_url": "https://github.com/rodrigojacarei.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/0/0e/GravityRushPSVitaCover.png",
+        "features": [
+          "Port nativo con runtime Vulkan 1.3 para Windows y Linux (AppImage)",
+          "Altos FPS y soporte de mandos SDL3",
+          "Alternativa activa a gravityrush_pc"
+        ],
+        "technical_notes": "Requiere tu propio volcado legal de Gravity Rush Remastered (CUSA01130).",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "grr_pc",
+            "GravityRushRemastered"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "gravity-rush-remastered"
+    },
+    {
+      "id": "ps-all-stars-battle-royale-pc",
+      "title": "PlayStation All-Stars Battle Royale",
+      "original_platforms": [
+        "PlayStation 3"
+      ],
+      "release_year": 2012,
+      "developer": "SuperBot Entertainment",
+      "synopsis": "Lucha crossover con Kratos, Nathan Drake, Ratchet, Sackboy y más personajes icónicos de PlayStation.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/c/ca/PlayStationAllStars.jpg",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/c/ca/PlayStationAllStars.jpg",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/c/ca/PlayStationAllStars.jpg"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "allstars-port",
+        "name": "allstars-port",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/samuelMadureira23/allstars-port",
+          "owner": "samuelMadureira23",
+          "name": "allstars-port"
+        },
+        "repository_url": "https://github.com/samuelMadureira23/allstars-port",
+        "requires_original_assets": true,
+        "author": "samuelMadureira23 y colaboradores",
+        "author_avatar_url": "https://github.com/samuelMadureira23.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/c/ca/PlayStationAllStars.jpg",
+        "features": [
+          "Recompilación estática basada en ps3recomp para Windows x64",
+          "Renderizado Direct3D 12 sin emulación por interpretación",
+          "Trabajo activo para restaurar juego online"
+        ],
+        "technical_notes": "Requiere tu propia copia legal de PlayStation All-Stars Battle Royale (PS3).",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "allstars-port"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "mario-kart-arcade-gp-opengp",
+      "title": "Mario Kart Arcade GP 1 & 2",
+      "original_platforms": [
+        "Arcade"
+      ],
+      "release_year": 2005,
+      "developer": "Namco / Nintendo",
+      "synopsis": "Las ediciones recreativas de Mario Kart desarrolladas en placa Triforce con Pac-Man, Blinky y Mrs. Pac-Man.",
+      "box_art_url": "https://static.wikia.nocookie.net/mario/images/3/35/MKAGP_Flyer.png/revision/latest?cb=20260430165848",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/0/00/Mario_Kart_Arcade_GP_2005_logo.png",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/0/00/Mario_Kart_Arcade_GP_2005_logo.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "opengp",
+        "name": "OpenGP",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/OpenGP-dev/OpenGP",
+          "owner": "OpenGP-dev",
+          "name": "OpenGP"
+        },
+        "repository_url": "https://github.com/OpenGP-dev/OpenGP",
+        "requires_original_assets": true,
+        "author": "OpenGP-dev y colaboradores",
+        "author_avatar_url": "https://github.com/OpenGP-dev.png",
+        "port_art_url": "https://static.wikia.nocookie.net/mario/images/3/35/MKAGP_Flyer.png/revision/latest?cb=20260430165848",
+        "features": [
+          "Recompilación estática nativa de placa Arcade Triforce",
+          "Compatible con Mario Kart Arcade GP 1 y 2",
+          "Corre de forma nativa en Windows sin emulador"
+        ],
+        "technical_notes": "Requiere tus propias ROMs legales de Arcade Triforce.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "OpenGP"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "mario-kart-arcade-gp-dx-gdx",
+      "title": "Mario Kart Arcade GP DX",
+      "original_platforms": [
+        "Arcade"
+      ],
+      "release_year": 2013,
+      "developer": "Bandai Namco",
+      "synopsis": "Edición moderna de recreativa con planeadores, carreras submarinas y modo cooperativo en el mismo kart.",
+      "box_art_url": "https://static.wikia.nocookie.net/mario/images/3/35/MKAGP_Flyer.png/revision/latest?cb=20260430165848",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/0/00/Mario_Kart_Arcade_GP_2005_logo.png",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/0/00/Mario_Kart_Arcade_GP_2005_logo.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "arcade-gdx",
+        "name": "Arcade-GDX",
+        "method": "PORT",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/MrPinguimBr/Arcade-GDX",
+          "owner": "MrPinguimBr",
+          "name": "Arcade-GDX"
+        },
+        "repository_url": "https://github.com/MrPinguimBr/Arcade-GDX",
+        "requires_original_assets": true,
+        "author": "MrPinguimBr y colaboradores",
+        "author_avatar_url": "https://github.com/MrPinguimBr.png",
+        "port_art_url": "https://static.wikia.nocookie.net/mario/images/3/35/MKAGP_Flyer.png/revision/latest?cb=20260430165848",
+        "features": [
+          "Ejecución nativa en Windows sin necesidad de TeknoParrot",
+          "Controles modernos y resolución adaptada",
+          "Basado en arquitectura System ES3"
+        ],
+        "technical_notes": "Requiere tus propios archivos originales de Mario Kart Arcade GP DX.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "Arcade-GDX"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "mario-kart-arcade-gp-dx"
+    },
+    {
+      "id": "mario-kart-arcade-gp-dx-recomp",
+      "title": "Mario Kart Arcade GP DX",
+      "original_platforms": [
+        "Arcade"
+      ],
+      "release_year": 2013,
+      "developer": "Bandai Namco",
+      "synopsis": "Recompilación y wrapper independiente de la placa Namco System ES3 para ejecutar Arcade GP DX en PC.",
+      "box_art_url": "https://static.wikia.nocookie.net/mario/images/3/35/MKAGP_Flyer.png/revision/latest?cb=20260430165848",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/0/00/Mario_Kart_Arcade_GP_2005_logo.png",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/0/00/Mario_Kart_Arcade_GP_2005_logo.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "mariokartdx-systemes3-recomp",
+        "name": "mariokartdx-systemes3-recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/sp00nznet/mariokartdx-systemes3-recomp",
+          "owner": "sp00nznet",
+          "name": "mariokartdx-systemes3-recomp"
+        },
+        "repository_url": "https://github.com/sp00nznet/mariokartdx-systemes3-recomp",
+        "requires_original_assets": true,
+        "author": "sp00nznet y colaboradores",
+        "author_avatar_url": "https://github.com/sp00nznet.png",
+        "port_art_url": "https://static.wikia.nocookie.net/mario/images/3/35/MKAGP_Flyer.png/revision/latest?cb=20260430165848",
+        "features": [
+          "Soporte independiente para Namco System ES3 en Windows",
+          "Alternativa open source a loaders de terceros",
+          "Sin archivos de juego incluidos"
+        ],
+        "technical_notes": "Requiere los datos originales de la recreativa.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "mariokartdx-systemes3-recomp"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      },
+      "merge_group_id": "mario-kart-arcade-gp-dx"
+    },
+    {
+      "id": "outrun-cannonball",
+      "title": "OutRun (Cannonball Engine)",
+      "original_platforms": [
+        "Arcade"
+      ],
+      "release_year": 1986,
+      "developer": "Sega",
+      "synopsis": "Motor mejorado en C++ de la mítica recreativa de Yu Suzuki con panorámico real, 60 FPS y pistas extendidas.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Mega_Drive_-_Genesis/master/Named_Boxarts/OutRun%20%28USA%2C%20Europe%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Mega_Drive_-_Genesis/master/Named_Boxarts/OutRun%20%28USA%2C%20Europe%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Mega_Drive_-_Genesis/master/Named_Boxarts/OutRun%20%28USA%2C%20Europe%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "cannonball-outrun",
+        "name": "Cannonball",
+        "method": "DECOMP_NATIVE",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/djyt/cannonball",
+          "owner": "djyt",
+          "name": "cannonball"
+        },
+        "repository_url": "https://github.com/djyt/cannonball",
+        "requires_original_assets": true,
+        "author": "djyt y colaboradores",
+        "author_avatar_url": "https://github.com/djyt.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Mega_Drive_-_Genesis/master/Named_Boxarts/OutRun%20%28USA%2C%20Europe%29.png",
+        "features": [
+          "Motor reescrito en C++ desde el ensamblador 68000/Z80 original",
+          "60 FPS, panorámico real y pistas personalizadas",
+          "Disponible para Windows, Linux y macOS"
+        ],
+        "technical_notes": "Requiere tus propias ROMs de arcade de OutRun.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "cannonball"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "linux",
+          "macos"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "outrun-online-arcade-recomp",
+      "title": "OutRun Online Arcade",
+      "original_platforms": [
+        "Xbox 360"
+      ],
+      "release_year": 2009,
+      "developer": "Sumo Digital",
+      "synopsis": "La entrega moderna de OutRun con 10 Ferraris licenciados y el circuito clásico de 15 etapas en alta definición.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/0/08/OutrunOnline.jpg",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/0/08/OutrunOnline.jpg",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/0/08/OutrunOnline.jpg"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "outrun-online-arcade-recomp",
+        "name": "OutRun Online Arcade Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/CaiusCodes/Outrun-Online-Arcade-XBLA-PC-Recomp",
+          "owner": "CaiusCodes",
+          "name": "Outrun-Online-Arcade-XBLA-PC-Recomp"
+        },
+        "repository_url": "https://github.com/CaiusCodes/Outrun-Online-Arcade-XBLA-PC-Recomp",
+        "requires_original_assets": true,
+        "author": "CaiusCodes y colaboradores",
+        "author_avatar_url": "https://github.com/CaiusCodes.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/0/08/OutrunOnline.jpg",
+        "features": [
+          "Recompilación estática de XBLA (Xbox 360) vía ReXGlue",
+          "Soporte nativo para Windows y Linux",
+          "Sin emulador pesado de Xbox 360"
+        ],
+        "technical_notes": "Requiere tu propia copia legal de OutRun Online Arcade (XBLA).",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "Outrun-Online-Arcade-XBLA-PC-Recomp"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "tekken-6-xexrecomp",
+      "title": "Tekken 6",
+      "original_platforms": [
+        "Xbox 360"
+      ],
+      "release_year": 2009,
+      "developer": "Bandai Namco",
+      "synopsis": "El torneo del Puño de Hierro con su enorme plantilla de luchadores, escenarios destructibles y modo Scenario Campaign.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/2/21/Tekken_6_Box_Art.jpg",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/2/21/Tekken_6_Box_Art.jpg",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/2/21/Tekken_6_Box_Art.jpg"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "tekken6-xexrecomp",
+        "name": "Tekken6-XEXRecomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/PotatoRecomp/Tekken6-XEXRecomp",
+          "owner": "PotatoRecomp",
+          "name": "Tekken6-XEXRecomp"
+        },
+        "repository_url": "https://github.com/PotatoRecomp/Tekken6-XEXRecomp",
+        "requires_original_assets": true,
+        "author": "PotatoRecomp y colaboradores",
+        "author_avatar_url": "https://github.com/PotatoRecomp.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/2/21/Tekken_6_Box_Art.jpg",
+        "features": [
+          "Recompilación estática de la edición Xbox 360 para Windows",
+          "Releases activas (V4) con rendimiento nativo",
+          "Requiere archivos originales de Xbox 360"
+        ],
+        "technical_notes": "Requiere tu propia copia legal de Tekken 6 (Xbox 360).",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "Tekken6-XEXRecomp"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "god-hand-ps2recomp",
+      "title": "God Hand",
+      "original_platforms": [
+        "PlayStation 2"
+      ],
+      "release_year": 2006,
+      "developer": "Clover Studio",
+      "synopsis": "Beat 'em up de culto dirigido por Shinji Mikami con combos personalizables, humor absurdo y dificultad frenética.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/God%20Hand%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/God%20Hand%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/God%20Hand%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "godhand-ps2recomp",
+        "name": "GodHand PS2Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/PotatoRecomp/GodHand-PS2Recomp",
+          "owner": "PotatoRecomp",
+          "name": "GodHand-PS2Recomp"
+        },
+        "repository_url": "https://github.com/PotatoRecomp/GodHand-PS2Recomp",
+        "requires_original_assets": true,
+        "author": "PotatoRecomp y colaboradores",
+        "author_avatar_url": "https://github.com/PotatoRecomp.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/God%20Hand%20%28USA%29.png",
+        "features": [
+          "Recompilación estática de PS2 (SLUS_215.03)",
+          "Builds para Windows x64 (.zip) y Android ARM64 (.apk)",
+          "Desarrollo muy activo"
+        ],
+        "technical_notes": "Requiere tu propia ISO legal de God Hand (PS2 USA).",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "GodHand-PS2Recomp",
+            "GodHand-PC"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "android"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "wwe-smackdown-hctp-ps2recomp",
+      "title": "WWE SmackDown! Here Comes the Pain",
+      "original_platforms": [
+        "PlayStation 2"
+      ],
+      "release_year": 2003,
+      "developer": "Yuke's",
+      "synopsis": "Considerado uno de los mejores juegos de lucha libre de la historia con su modo Season y roster legendario.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/WWE%20SmackDown%21%20Here%20Comes%20the%20Pain%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/WWE%20SmackDown%21%20Here%20Comes%20the%20Pain%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/WWE%20SmackDown%21%20Here%20Comes%20the%20Pain%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "hctp-ps2recomp",
+        "name": "HCTP PS2Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/PotatoRecomp/HCTP-PS2Recomp",
+          "owner": "PotatoRecomp",
+          "name": "HCTP-PS2Recomp"
+        },
+        "repository_url": "https://github.com/PotatoRecomp/HCTP-PS2Recomp",
+        "requires_original_assets": true,
+        "author": "PotatoRecomp y colaboradores",
+        "author_avatar_url": "https://github.com/PotatoRecomp.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/WWE%20SmackDown%21%20Here%20Comes%20the%20Pain%20%28USA%29.png",
+        "features": [
+          "Recompilación estática para Windows x64 y Android ARM64",
+          "Releases continuas en PC y APK",
+          "Requiere tu propia ISO de PS2"
+        ],
+        "technical_notes": "Requiere tu propia copia legal de WWE SmackDown! Here Comes the Pain.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "HCTP-PS2Recomp"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "android"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "sengoku-basara-2-heroes-android",
+      "title": "Sengoku Basara 2 Heroes",
+      "original_platforms": [
+        "Nintendo Wii"
+      ],
+      "release_year": 2007,
+      "developer": "Capcom",
+      "synopsis": "Acción musou frenética ambientada en el Japón feudal con 30 guerreros jugables portada nativamente a Android.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/master/Named_Boxarts/Sengoku%20Basara%20-%20Samurai%20Heroes%20%28USA%29%20%28En%2CFr%2CEs%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/master/Named_Boxarts/Sengoku%20Basara%20-%20Samurai%20Heroes%20%28USA%29%20%28En%2CFr%2CEs%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/master/Named_Boxarts/Sengoku%20Basara%20-%20Samurai%20Heroes%20%28USA%29%20%28En%2CFr%2CEs%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "b2hwii-android",
+        "name": "B2HWii Android",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/PotatoRecomp/B2HWii-Android",
+          "owner": "PotatoRecomp",
+          "name": "B2HWii-Android"
+        },
+        "repository_url": "https://github.com/PotatoRecomp/B2HWii-Android",
+        "requires_original_assets": true,
+        "author": "PotatoRecomp y colaboradores",
+        "author_avatar_url": "https://github.com/PotatoRecomp.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/master/Named_Boxarts/Sengoku%20Basara%20-%20Samurai%20Heroes%20%28USA%29%20%28En%2CFr%2CEs%29.png",
+        "features": [
+          "Recompilación estática PowerPC de Wii a Android ARM64",
+          "Excelente rendimiento nativo en dispositivos móviles",
+          "Soporte de mando Bluetooth y táctil"
+        ],
+        "technical_notes": "Requiere tu propia copia legal de Sengoku Basara 2 Heroes (Wii, RBSJ08).",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "B2HWii-Android",
+            "basara2heroes"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "android"
+        ],
+        "supported_platforms_complete": true
+      }
     }
   ],
   "schema_version": 2,
@@ -17115,5 +19130,5 @@
       }
     ]
   },
-  "updated_at": "2026-12-14"
+  "updated_at": "2026-12-24"
 }

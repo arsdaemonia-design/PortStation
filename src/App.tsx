@@ -40,7 +40,16 @@ import {
   Upload,
   Archive,
   Clock,
-  Terminal
+  Terminal,
+  Palette,
+  FolderHeart,
+  Plus,
+  Link2,
+  Play,
+  EyeOff,
+  Eye,
+  User,
+  ChevronLeft
 } from 'lucide-react';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
@@ -73,10 +82,37 @@ interface GitHubReleaseInfo {
 }
 
 interface GitHubUpdateCheck {
-  status: 'up_to_date' | 'update_available' | 'comparison_unavailable' | 'installed_version_unknown' | 'no_releases';
+  status:
+    | 'up_to_date'
+    | 'update_available'
+    | 'comparison_unavailable'
+    | 'installed_version_unknown'
+    | 'no_releases'
+    | 'repo_not_found'
+    | 'repo_unavailable_dmca';
   current_version?: string | null;
   latest_version?: string | null;
   releases: GitHubReleaseInfo[];
+}
+
+type SettingsTab = 'library' | 'appearance' | 'updates' | 'security';
+
+interface DeadRepoEntry {
+  id: string;
+  title: string;
+  projectTitle: string;
+  repositoryUrl: string;
+  status: 'repo_not_found' | 'repo_unavailable_dmca';
+}
+
+interface BatchHealthReport {
+  scope: 'library' | 'catalog';
+  checked: number;
+  active: number;
+  updates: number;
+  noReleases: number;
+  dead: DeadRepoEntry[];
+  rateLimited: boolean;
 }
 
 interface CachedRepoReleaseSummary {
@@ -133,20 +169,110 @@ interface CatalogPort extends CatalogProjectOption {
   supportedGames?: CatalogCompatibleGame[];
 }
 
-const groupCatalogPortEntries = (ports: CatalogPort[]): CatalogPort[] => {
+const getShortConsoleBadge = (originalPlatform: string): string => {
+  const first = (originalPlatform.split('/')[0] || originalPlatform).trim().toLowerCase();
+  if (first.includes('playstation 2') || first === 'ps2') return 'PS2';
+  if (first.includes('playstation 3') || first === 'ps3') return 'PS3';
+  if (first.includes('playstation 4') || first === 'ps4') return 'PS4';
+  if (first.includes('playstation 5') || first === 'ps5') return 'PS5';
+  if (first.includes('playstation portable') || first === 'psp') return 'PSP';
+  if (first.includes('vita')) return 'VITA';
+  if (first.includes('playstation') || first === 'ps1' || first === 'psx') return 'PS1';
+  if (first.includes('xbox 360') || first === '360') return '360';
+  if (first.includes('xbox one')) return 'XB1';
+  if (first.includes('xbox')) return 'XBOX';
+  if (first.includes('switch 2')) return 'SW2';
+  if (first.includes('switch')) return 'SW';
+  if (first.includes('wii u')) return 'WIIU';
+  if (first.includes('wii')) return 'WII';
+  if (first.includes('gamecube') || first === 'gc') return 'GC';
+  if (first.includes('nintendo 64') || first === 'n64') return 'N64';
+  if (first.includes('3ds')) return '3DS';
+  if (first.includes('ds')) return 'NDS';
+  if (first.includes('game boy advance') || first === 'gba') return 'GBA';
+  if (first.includes('game boy')) return 'GB';
+  if (first.includes('super nintendo') || first === 'snes') return 'SNES';
+  if (first.includes('nintendo entertainment') || first === 'nes') return 'NES';
+  if (first.includes('dreamcast')) return 'DC';
+  if (first.includes('saturn')) return 'SAT';
+  if (first.includes('genesis') || first.includes('mega drive')) return 'GEN';
+  if (first.includes('arcade') || first.includes('mame') || first.includes('cps')) return 'ARC';
+  if (first.includes('dos')) return 'DOS';
+  if (first.includes('amiga')) return 'AMIGA';
+  if (first.includes('pc') || first.includes('windows')) return 'PC';
+  return first.slice(0, 4).toUpperCase() || 'PORT';
+};
+
+const getRepoHostLabel = (url?: string | null): string => {
+  if (!url) return 'Ver Repositorio';
+  const low = url.toLowerCase();
+  if (low.includes('gitlab.com')) return 'Repositorio en GitLab';
+  if (low.includes('github.com')) return 'Repositorio en GitHub';
+  if (low.includes('codeberg.org')) return 'Repositorio en Codeberg';
+  return 'Ver Repositorio';
+};
+
+const formatShortOsLabel = (os: string): string => {
+  if (os === 'windows') return 'Win';
+  if (os === 'macos') return 'Mac';
+  if (os === 'linux') return 'Linux';
+  if (os === 'android') return 'Android';
+  if (os === 'ios') return 'iOS';
+  return os;
+};
+
+const isOptionDead = (
+  option: { id: string; technicalNotes?: string | null },
+  releaseChecks: Record<string, GitHubUpdateCheck>
+): boolean => {
+  const st = releaseChecks[option.id]?.status;
+  if (st === 'repo_not_found' || st === 'repo_unavailable_dmca') return true;
+  return Boolean(option.technicalNotes?.includes('HTTP 404') || option.technicalNotes?.includes('DMCA'));
+};
+
+const getLatestReleaseTimestamp = (check?: GitHubUpdateCheck): number => {
+  const pub = check?.releases?.[0]?.published_at;
+  if (!pub) return 0;
+  const t = Date.parse(pub);
+  return Number.isNaN(t) ? 0 : t;
+};
+
+const sortProjectOptionsByFreshness = <
+  T extends { id: string; installed: boolean; technicalNotes?: string | null; supportedPlatforms?: string[] }
+>(
+  entries: T[],
+  releaseChecks: Record<string, GitHubUpdateCheck>
+): T[] => {
+  return [...entries].sort((a, b) => {
+    if (a.installed !== b.installed) return a.installed ? -1 : 1;
+    const aDead = isOptionDead(a, releaseChecks);
+    const bDead = isOptionDead(b, releaseChecks);
+    if (aDead !== bDead) return aDead ? 1 : -1;
+    const aTs = getLatestReleaseTimestamp(releaseChecks[a.id]);
+    const bTs = getLatestReleaseTimestamp(releaseChecks[b.id]);
+    if (aTs !== bTs) return bTs - aTs;
+    const aDesktop = (a.supportedPlatforms ?? []).some((p) => p === 'windows' || p === 'linux' || p === 'macos');
+    const bDesktop = (b.supportedPlatforms ?? []).some((p) => p === 'windows' || p === 'linux' || p === 'macos');
+    if (aDesktop !== bDesktop) return aDesktop ? -1 : 1;
+    return a.id.localeCompare(b.id);
+  });
+};
+
+const groupCatalogPortEntries = (
+  ports: CatalogPort[],
+  releaseChecks: Record<string, GitHubUpdateCheck> = {}
+): CatalogPort[] => {
   const groups = new Map<string, CatalogPort[]>();
   [...ports].sort((a, b) => a.id.localeCompare(b.id)).forEach((port) => {
     const key = port.mergeGroupId ? `group:${port.mergeGroupId}` : `project:${port.id}`;
     groups.set(key, [...(groups.get(key) ?? []), port]);
   });
 
-  return Array.from(groups.values()).map((entries) => {
-    if (entries.length < 2) return entries[0];
+  return Array.from(groups.values()).map((rawEntries) => {
+    if (rawEntries.length < 2) return rawEntries[0];
 
-    // Prefer an installed variant; otherwise default to a desktop build when one exists.
-    const primary = entries.find((entry) => entry.installed)
-      ?? entries.find((entry) => entry.supportedPlatforms?.includes('windows'))
-      ?? entries[0];
+    const entries = sortProjectOptionsByFreshness(rawEntries, releaseChecks);
+    const primary = entries[0];
     const originalPlatform = Array.from(new Set(entries.flatMap((entry) =>
       entry.originalPlatform.split('/').map((platform) => platform.trim()).filter(Boolean)
     ))).join(' / ');
@@ -188,8 +314,21 @@ const groupCatalogPortEntries = (ports: CatalogPort[]): CatalogPort[] => {
       [...(entry.supportedPlatforms ?? [])].sort().join('|') === [...(primary.supportedPlatforms ?? [])].sort().join('|')
     );
 
+    // Prefer a clean base title without platform-only suffixes (e.g. "(Switch 2)", "(PS4)")
+    // when a unified group merges multi-platform ports like Ocarina of Time.
+    const cleanUnifiedTitle = (() => {
+      const noPlatformSuffix = entries
+        .map((e) => e.title)
+        .filter((t) => !/\((Switch 2|Switch Remake|PS4|PS2|PC|Xbox|Android)\)\s*$/i.test(t));
+      if (noPlatformSuffix.length > 0) {
+        return noPlatformSuffix.sort((a, b) => a.length - b.length)[0];
+      }
+      return primary.title;
+    })();
+
     return {
       ...primary,
+      title: cleanUnifiedTitle,
       installed: entries.some((entry) => entry.installed),
       originalPlatform,
       supportedPlatforms,
@@ -271,8 +410,156 @@ interface BrandDefinition {
   consoles: ConsoleDefinition[];
 }
 
-type LibraryQuickFilter = 'all' | 'favorites' | 'recent';
+type LibraryQuickFilter = 'all' | 'favorites' | 'recent' | 'hidden';
 type LibrarySortOption = 'alpha-asc' | 'alpha-desc' | 'recent' | 'year-desc' | 'platform';
+type UiSkin = 'portcave' | 'cinema';
+type UiAccent = 'crimson' | 'cyan' | 'emerald' | 'violet';
+type CardDensity = 'comfortable' | 'compact';
+
+interface UserCollection {
+  id: string;
+  name: string;
+  emoji: string;
+  gameIds: string[];
+}
+
+interface SmartCollectionDef {
+  id: string;
+  name: string;
+  emoji: string;
+}
+
+const SMART_COLLECTIONS: SmartCollectionDef[] = [
+  { id: 'smart-horror', name: 'Terror & Culto', emoji: '👻' },
+  { id: 'smart-ea', name: 'Era Dorada EA', emoji: '🏆' },
+  { id: 'smart-retro', name: 'Retro Clásicos', emoji: '🕹️' },
+  { id: 'smart-sports', name: 'Deportes & Carreras', emoji: '⚽' },
+  { id: 'smart-fighting', name: 'Peleas & Fighting', emoji: '🥊' },
+  { id: 'smart-android', name: 'Nativos Android', emoji: '📱' },
+  { id: 'smart-macos', name: 'Nativos macOS', emoji: '🍎' },
+];
+
+const HORROR_KEYWORDS = [
+  'resident evil', 'silent hill', 'clock tower', 'haunting ground', 'rule of rose',
+  'fatal frame', 'project zero', 'eternal darkness', 'p.t.', 'deadly premonition',
+  'alone in the dark', 'parasite eve', 'dino crisis', 'forbidden siren', 'outbreak',
+];
+
+const EA_KEYWORDS = [
+  'def jam', 'fifa', 'need for speed', 'nfs', 'burnout', 'nba street',
+  'rumble racing', 'black', 'skate', 'dante\'s inferno', 'ssx', 'tiger woods',
+];
+
+const SPORTS_RACING_KEYWORDS = [
+  'fifa', 'need for speed', 'nfs', 'burnout', 'midnight club', 'gran turismo',
+  'forza', 'outrun', 'mario kart', 'rumble racing', 'skate', 'ssx', 'nba street',
+  'tony hawk', 'ridge racer', 'wipeout', 'f-zero', 'mario tennis', 'mario strikers',
+  'wave race', 'crazy taxi', 'jet moto', 'motogp', 'rally', 'racing', 'golf',
+  'snowboard', 'crash team racing', 'diddy kong racing', 'micro machines',
+];
+
+const FIGHTING_KEYWORDS = [
+  'street fighter', 'tekken', 'def jam', 'mortal kombat', 'smash', 'all-stars',
+  'marvel vs', 'x-men vs', 'soulcalibur', 'smackdown', 'wwe', 'king of fighters',
+  'fatal fury', 'dragon ball', 'budokai', 'tenkaichi', 'virtua fighter',
+  'dead or alive', 'killer instinct', 'darkstalkers', 'guilty gear', 'fight',
+];
+
+const RETRO_PLATFORMS = [
+  'nes', 'famicom', 'snes', 'super nintendo', 'n64', 'nintendo 64',
+  'ps1', 'psx', 'genesis', 'mega drive', 'megadrive', 'gba', 'game boy',
+  'arcade', 'mame', 'cps', 'dos', 'ms-dos', 'amiga', 'saturn', 'dreamcast',
+];
+
+const COLLECTION_EMOJIS = ['🎮', '👻', '🏆', '🏎️', '⚽', '🥊', '⚔️', '🧩', '🔥', '⭐', '📱', '🍎', '🕹️', '💎'];
+
+function matchesSmartCollection(
+  collectionId: string,
+  item: {
+    title: string;
+    id: string;
+    projectTitle?: string;
+    originalPlatform?: string;
+    releaseYear?: number | null;
+    supportedPlatforms?: string[];
+  }
+): boolean {
+  const blob = `${item.id} ${item.title} ${item.projectTitle || ''}`.toLowerCase();
+  if (collectionId === 'smart-horror') {
+    return HORROR_KEYWORDS.some((kw) => blob.includes(kw));
+  }
+  if (collectionId === 'smart-ea') {
+    return EA_KEYWORDS.some((kw) => {
+      if (kw === 'black') {
+        return /\bblack\b/.test(blob) && !blob.includes('black ops') && !blob.includes('black mesa');
+      }
+      return blob.includes(kw);
+    });
+  }
+  if (collectionId === 'smart-retro') {
+    if (item.releaseYear && item.releaseYear > 0 && item.releaseYear <= 2000) return true;
+    const plat = (item.originalPlatform || '').toLowerCase();
+    if (RETRO_PLATFORMS.some((rp) => plat.includes(rp))) return true;
+    return /\bplaystation\b/.test(plat) && !/\bplaystation\s*[2345]/.test(plat);
+  }
+  if (collectionId === 'smart-sports') {
+    return SPORTS_RACING_KEYWORDS.some((kw) => blob.includes(kw));
+  }
+  if (collectionId === 'smart-fighting') {
+    return FIGHTING_KEYWORDS.some((kw) => blob.includes(kw));
+  }
+  if (collectionId === 'smart-android') {
+    return Boolean(item.supportedPlatforms?.includes('android'));
+  }
+  if (collectionId === 'smart-macos') {
+    return Boolean(item.supportedPlatforms?.includes('macos'));
+  }
+  return false;
+}
+
+interface ArrowCarouselProps {
+  className?: string;
+  trackClassName?: string;
+  scrollStep?: number;
+  children: React.ReactNode;
+}
+
+const ArrowCarousel: React.FC<ArrowCarouselProps> = ({
+  className = '',
+  trackClassName = '',
+  scrollStep = 300,
+  children,
+}) => {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const scrollByDir = (dir: -1 | 1) => {
+    trackRef.current?.scrollBy({ left: dir * scrollStep, behavior: 'smooth' });
+  };
+  return (
+    <div className={`arrow-carousel ${className}`}>
+      <button
+        type="button"
+        className="carousel-arrow-btn is-left"
+        onClick={() => scrollByDir(-1)}
+        aria-label="Desplazar a la izquierda"
+        title="Anterior"
+      >
+        <ChevronLeft size={16} />
+      </button>
+      <div ref={trackRef} className={`horizontal-arrow-track ${trackClassName}`}>
+        {children}
+      </div>
+      <button
+        type="button"
+        className="carousel-arrow-btn is-right"
+        onClick={() => scrollByDir(1)}
+        aria-label="Desplazar a la derecha"
+        title="Siguiente"
+      >
+        <ChevronRight size={16} />
+      </button>
+    </div>
+  );
+};
 
 interface GameLaunchOptions {
   args: string;
@@ -457,6 +744,32 @@ export const App: React.FC = () => {
       return {};
     }
   });
+  const [collections, setCollections] = useState<UserCollection[]>(() => {
+    try {
+      const saved = localStorage.getItem('portstation_collections');
+      const parsed = saved ? JSON.parse(saved) : null;
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
+  const [showInterfaceMenu, setShowInterfaceMenu] = useState<boolean>(false);
+  const [showNewCollectionForm, setShowNewCollectionForm] = useState<boolean>(false);
+  const [newCollectionName, setNewCollectionName] = useState<string>('');
+  const [newCollectionEmoji, setNewCollectionEmoji] = useState<string>('🎮');
+  const [openCollectionPickerFor, setOpenCollectionPickerFor] = useState<string | null>(null);
+  const [manualLinkProjectId, setManualLinkProjectId] = useState<string>('');
+  const [linkingManualProject, setLinkingManualProject] = useState<boolean>(false);
+  const [hiddenExecutables, setHiddenExecutables] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('portstation_hidden_executables');
+      const parsed = saved ? JSON.parse(saved) : null;
+      return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+    } catch {
+      return [];
+    }
+  });
+  const interfaceMenuRef = useRef<HTMLDivElement>(null);
   const backupImportRef = useRef<HTMLInputElement>(null);
   const [catalogSort, setCatalogSort] = useState<CatalogSortOption>(() => {
     try {
@@ -470,6 +783,7 @@ export const App: React.FC = () => {
   const [catalogPlatformFilter, setCatalogPlatformFilter] = useState<string>('all');
   const [catalogTargetFilter, setCatalogTargetFilter] = useState<CatalogTargetFilter>('all');
   const [catalogStatusFilter, setCatalogStatusFilter] = useState<CatalogStatusFilter>('all');
+  const [exploreCollectionFilter, setExploreCollectionFilter] = useState<string>('all');
   const [roots, setRoots] = useState<ScanRoot[]>(() => {
     try {
       const saved = localStorage.getItem('portstation_scan_roots');
@@ -495,7 +809,7 @@ export const App: React.FC = () => {
   // PortCave Filter & Search
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeFilter, setActiveFilter] = useState<{
-    type: 'all' | 'brand' | 'console';
+    type: 'all' | 'brand' | 'console' | 'collection';
     id: string;
     name: string;
   }>({
@@ -534,6 +848,10 @@ export const App: React.FC = () => {
           curiositySize: 'medium' as 'small' | 'medium' | 'large',
           curiosityAnimationMs: 400,
           wallpaperTheme: 'treasure' as 'treasure' | 'clean',
+          uiSkin: 'portcave' as UiSkin,
+          uiAccent: 'crimson' as UiAccent,
+          cardDensity: 'comfortable' as CardDensity,
+          cinemaRowsMode: true,
           virusTotalApiKey: '',
           githubToken: '',
           appRepositoryUrl: 'https://github.com/arsdaemonia-design/PortStation',
@@ -552,6 +870,10 @@ export const App: React.FC = () => {
       curiositySize: 'medium' as 'small' | 'medium' | 'large',
       curiosityAnimationMs: 400,
       wallpaperTheme: 'treasure' as 'treasure' | 'clean',
+      uiSkin: 'portcave' as UiSkin,
+      uiAccent: 'crimson' as UiAccent,
+      cardDensity: 'comfortable' as CardDensity,
+      cinemaRowsMode: true,
       virusTotalApiKey: '',
       githubToken: '',
       appRepositoryUrl: 'https://github.com/arsdaemonia-design/PortStation'
@@ -596,10 +918,183 @@ export const App: React.FC = () => {
     } catch {}
   }, [gameLaunchOptions]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem('portstation_collections', JSON.stringify(collections));
+    } catch {}
+  }, [collections]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('portstation_hidden_executables', JSON.stringify(hiddenExecutables));
+    } catch {}
+  }, [hiddenExecutables]);
+
+  // Close popovers on outside click / Escape
+  useEffect(() => {
+    const handlePointerDown = (e: MouseEvent) => {
+      if (showInterfaceMenu && interfaceMenuRef.current && !interfaceMenuRef.current.contains(e.target as Node)) {
+        setShowInterfaceMenu(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowInterfaceMenu(false);
+        setOpenCollectionPickerFor(null);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [showInterfaceMenu]);
+
+  const normalizeExeKey = (p: string) => p.replace(/\\/g, '/').toLowerCase().trim();
+
+  const isGameHidden = useCallback(
+    (game: GameItem) => {
+      const exeKey = game.executablePath ? normalizeExeKey(game.executablePath) : '';
+      return (exeKey && hiddenExecutables.includes(exeKey)) || hiddenExecutables.includes(game.id);
+    },
+    [hiddenExecutables]
+  );
+
+  const visibleGames = React.useMemo(
+    () => games.filter((g) => !isGameHidden(g)),
+    [games, isGameHidden]
+  );
+
+  const hiddenGamesCount = React.useMemo(
+    () => games.filter((g) => isGameHidden(g)).length,
+    [games, isGameHidden]
+  );
+
+  const toggleHideGame = (game: GameItem, closeModalOnHide = false) => {
+    const key = game.executablePath ? normalizeExeKey(game.executablePath) : game.id;
+    const currentlyHidden = isGameHidden(game);
+    setHiddenExecutables((prev) => {
+      if (currentlyHidden) {
+        const next = prev.filter((item) => item !== key && item !== game.id);
+        return next;
+      }
+      return prev.includes(key) ? prev : [...prev, key];
+    });
+    if (currentlyHidden) {
+      setLaunchMessage(`"${game.title}" restaurado a la biblioteca.`);
+    } else {
+      if (closeModalOnHide) setSelectedGameForModal(null);
+      setLaunchMessage(`"${game.title}" ocultado. Puedes restaurarlo en "Ocultos" o en Configuración.`);
+    }
+    setTimeout(() => setLaunchMessage(null), 4000);
+  };
+
+  useEffect(() => {
+    if (libraryQuickFilter === 'hidden' && hiddenGamesCount === 0) {
+      setLibraryQuickFilter('all');
+    }
+  }, [libraryQuickFilter, hiddenGamesCount]);
+
+  const ensureCatalogLoadedSilently = async () => {
+    if (catalogPorts.length > 0 || catalogLoading || !isTauri) return;
+    try {
+      const ports = await invoke<CatalogPort[]>('list_catalog_ports');
+      setCatalogPorts(ports);
+    } catch {}
+  };
+
+  const getCollectionKeysForGame = useCallback(
+    (gameId: string): string[] => {
+      const keys = new Set<string>([gameId]);
+      for (const p of catalogPorts) {
+        if (p.id === gameId || p.gameId === gameId || p.mergeGroupId === gameId) {
+          keys.add(p.id);
+          if (p.gameId) keys.add(p.gameId);
+          if (p.mergeGroupId) keys.add(p.mergeGroupId);
+        }
+      }
+      return Array.from(keys);
+    },
+    [catalogPorts]
+  );
+
+  const getSupportedPlatformsForGame = useCallback(
+    (gameId: string): string[] | undefined => {
+      const match = catalogPorts.find((p) => p.id === gameId || p.gameId === gameId || p.mergeGroupId === gameId);
+      return match?.supportedPlatforms;
+    },
+    [catalogPorts]
+  );
+
   const toggleFavoriteGame = (gameId: string) => {
     setFavoriteGameIds((prev) =>
       prev.includes(gameId) ? prev.filter((id) => id !== gameId) : [...prev, gameId]
     );
+  };
+
+  const handleCreateCollection = () => {
+    const name = newCollectionName.trim();
+    if (!name) return;
+    const id = `col-${Date.now()}`;
+    setCollections((prev) => [...prev, { id, name, emoji: newCollectionEmoji || '🎮', gameIds: [] }]);
+    setNewCollectionName('');
+    setNewCollectionEmoji('🎮');
+    setShowNewCollectionForm(false);
+  };
+
+  const handleDeleteCollection = (colId: string) => {
+    setCollections((prev) => prev.filter((c) => c.id !== colId));
+    if (exploreCollectionFilter === colId) {
+      setExploreCollectionFilter('all');
+    }
+  };
+
+  const handleToggleGameInCollection = (colId: string, itemId: string) => {
+    setCollections((prev) =>
+      prev.map((c) => {
+        if (c.id !== colId) return c;
+        const exists = c.gameIds.includes(itemId);
+        return {
+          ...c,
+          gameIds: exists ? c.gameIds.filter((id) => id !== itemId) : [...c.gameIds, itemId],
+        };
+      })
+    );
+  };
+
+  const handleManualLinkToProject = async (game: GameItem, targetProjectId: string) => {
+    if (!targetProjectId) return;
+    let pool = catalogPorts;
+    if (pool.length === 0) {
+      try {
+        pool = await invoke<CatalogPort[]>('list_catalog_ports');
+        setCatalogPorts(pool);
+      } catch {}
+    }
+    const target = pool.find((p) => p.id === targetProjectId);
+    if (!target) {
+      alert('No se encontró esa ficha en el catálogo.');
+      return;
+    }
+    setLinkingManualProject(true);
+    try {
+      await invoke('link_installation_to_project', {
+        executablePath: game.executablePath,
+        projectId: target.id,
+        gameId: target.gameId || target.id,
+        version: game.version || null,
+      });
+      await handleScanReal();
+      setManualLinkProjectId('');
+      setSelectedGameForModal(null);
+      setLaunchMessage(`Vinculado "${game.title}" a "${target.title}" (.portstation-links.json).`);
+      setTimeout(() => setLaunchMessage(null), 4500);
+    } catch (err) {
+      alert(`No se pudo vincular manualmente: ${err}`);
+    } finally {
+      setLinkingManualProject(false);
+    }
   };
 
   const updateLaunchOptionsForGame = (gameId: string, patch: Partial<GameLaunchOptions>) => {
@@ -612,6 +1107,12 @@ export const App: React.FC = () => {
   // Modal Game Selection
   const [selectedGameForModal, setSelectedGameForModal] = useState<GameItem | null>(null);
   const [selectedCatalogPort, setSelectedCatalogPort] = useState<CatalogPort | null>(null);
+
+  // Reset modal-scoped popovers & selection drafts when switching/closing modals
+  useEffect(() => {
+    setOpenCollectionPickerFor(null);
+    setManualLinkProjectId('');
+  }, [selectedGameForModal?.id, selectedCatalogPort?.id]);
   const [showOtherCatalogAssets, setShowOtherCatalogAssets] = useState<Record<string, boolean>>({});
   const [activeModalTab, setActiveModalTab] = useState<'original' | 'port'>('original');
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
@@ -631,6 +1132,8 @@ export const App: React.FC = () => {
   const [copiedHash, setCopiedHash] = useState<string | null>(null);
   const [batchCheckingUpdates, setBatchCheckingUpdates] = useState<boolean>(false);
   const [batchProgress, setBatchProgress] = useState<{ current: number; total: number; currentTitle?: string } | null>(null);
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>('library');
+  const [batchHealthReport, setBatchHealthReport] = useState<BatchHealthReport | null>(null);
   const [showOtherPlatformAssets, setShowOtherPlatformAssets] = useState<boolean>(false);
   const [showAuxiliaryAssets, setShowAuxiliaryAssets] = useState<boolean>(false);
 
@@ -1224,55 +1727,148 @@ export const App: React.FC = () => {
   };
 
   // Batch updates check for all library repositories
-  const handleBatchCheckUpdates = async () => {
+  const handleBatchCheckUpdates = async (scope: 'library' | 'catalog' = 'library') => {
     if (!isTauri) return;
-    const reposToScan = games.filter((g) => Boolean(g.repositoryUrl));
+    type RepoScanItem = {
+      id: string;
+      title: string;
+      projectTitle: string;
+      repositoryUrl: string;
+      version: string | null;
+      isLibrary: boolean;
+    };
+
+    let reposToScan: RepoScanItem[] = [];
+    if (scope === 'catalog') {
+      let pool = catalogPorts;
+      if (pool.length === 0) {
+        try {
+          pool = await invoke<CatalogPort[]>('list_catalog_ports');
+          setCatalogPorts(pool);
+        } catch (err) {
+          setLaunchMessage(`No se pudo cargar el catálogo para auditar: ${err}`);
+          return;
+        }
+      }
+      const seen = new Set<string>();
+      const supportedHosts = [
+        'https://github.com/',
+        'https://gitlab.com/',
+        'https://git.magicbean.dev/',
+        'https://git.eden-emu.dev/',
+      ];
+      for (const p of pool) {
+        if (!p.repositoryUrl) continue;
+        const norm = p.repositoryUrl.trim().toLowerCase().replace(/\/+$/, '');
+        if (!supportedHosts.some((prefix) => norm.startsWith(prefix))) continue;
+        if (seen.has(norm)) continue;
+        seen.add(norm);
+        reposToScan.push({
+          id: p.id,
+          title: p.title,
+          projectTitle: p.projectTitle || p.title,
+          repositoryUrl: p.repositoryUrl,
+          version: null,
+          isLibrary: false,
+        });
+      }
+    } else {
+      reposToScan = visibleGames
+        .filter((g) => Boolean(g.repositoryUrl))
+        .map((g) => {
+          let currentVersion: string | null = g.version || null;
+          try {
+            currentVersion = localStorage.getItem(`portstation_installed_version_${g.id}`) || currentVersion;
+          } catch {}
+          return {
+            id: g.id,
+            title: g.title,
+            projectTitle: g.projectTitle || g.title,
+            repositoryUrl: g.repositoryUrl!,
+            version: currentVersion,
+            isLibrary: true,
+          };
+        });
+    }
+
     if (reposToScan.length === 0) {
-      setLaunchMessage('No hay juegos con repositorio de GitHub configurado en tu biblioteca.');
+      setLaunchMessage('No hay repositorios configurados para comprobar.');
       return;
     }
 
+    const report: BatchHealthReport = {
+      scope,
+      checked: 0,
+      active: 0,
+      updates: 0,
+      noReleases: 0,
+      dead: [],
+      rateLimited: false,
+    };
+
     setBatchCheckingUpdates(true);
+    setBatchHealthReport({ ...report });
     setBatchProgress({ current: 0, total: reposToScan.length });
 
     for (let i = 0; i < reposToScan.length; i++) {
-      const game = reposToScan[i];
+      const item = reposToScan[i];
       setBatchProgress({
         current: i + 1,
         total: reposToScan.length,
-        currentTitle: game.projectTitle || game.title,
+        currentTitle: item.projectTitle,
       });
-
-      let currentVersion: string | null = game.version || null;
-      try {
-        currentVersion = localStorage.getItem(`portstation_installed_version_${game.id}`) || currentVersion;
-      } catch {}
 
       try {
         const result = await invoke<GitHubUpdateCheck>('check_github_updates', {
-          repositoryUrl: game.repositoryUrl,
-          currentVersion,
+          repositoryUrl: item.repositoryUrl,
+          currentVersion: item.version,
           authToken: settings.githubToken ? settings.githubToken.trim() : null,
         });
-        const checkedAt = Date.now();
-        const summary: CachedRepoReleaseSummary = {
-          latestVersion: result.latest_version || null,
-          currentVersion: result.current_version || null,
-          status: result.status,
-          checkedAt,
-        };
-        setRepoReleaseSummaries((prev) => ({ ...prev, [game.id]: summary }));
-        try {
-          const cacheKey = `portstation_release_check_${game.id}_${currentVersion || 'unknown'}`;
-          localStorage.setItem(cacheKey, JSON.stringify({ checkedAt, result }));
-          localStorage.setItem(`portstation_repo_release_summary_${game.id}`, JSON.stringify(summary));
-        } catch {}
+        report.checked += 1;
+        if (result.status === 'repo_not_found' || result.status === 'repo_unavailable_dmca') {
+          report.dead.push({
+            id: item.id,
+            title: item.title,
+            projectTitle: item.projectTitle,
+            repositoryUrl: item.repositoryUrl,
+            status: result.status,
+          });
+        } else if (result.status === 'update_available') {
+          report.updates += 1;
+        } else if (result.status === 'no_releases') {
+          report.noReleases += 1;
+        } else {
+          report.active += 1;
+        }
+
+        if (item.isLibrary) {
+          const checkedAt = Date.now();
+          const summary: CachedRepoReleaseSummary = {
+            latestVersion: result.latest_version || null,
+            currentVersion: result.current_version || null,
+            status: result.status,
+            checkedAt,
+          };
+          setRepoReleaseSummaries((prev) => ({ ...prev, [item.id]: summary }));
+          try {
+            const cacheKey = `portstation_release_check_${item.id}_${item.version || 'unknown'}`;
+            localStorage.setItem(cacheKey, JSON.stringify({ checkedAt, result }));
+            localStorage.setItem(`portstation_repo_release_summary_${item.id}`, JSON.stringify(summary));
+          } catch {}
+        }
+        setBatchHealthReport({ ...report, dead: [...report.dead] });
       } catch (err) {
-        console.warn(`No se pudo comprobar ${game.title}:`, err);
+        const msg = String(err || '');
+        if (msg.includes('RATE_LIMITED:')) {
+          report.rateLimited = true;
+          setBatchHealthReport({ ...report, dead: [...report.dead] });
+          break;
+        }
+        console.warn(`No se pudo comprobar ${item.title}:`, err);
       }
 
       // Small delay to respect GitHub rate limits
-      await new Promise((resolve) => setTimeout(resolve, 250));
+      await new Promise((resolve) => setTimeout(resolve, scope === 'catalog' ? 300 : 250));
     }
 
     setBatchCheckingUpdates(false);
@@ -1537,6 +2133,22 @@ export const App: React.FC = () => {
     if (!catalogReleaseChecks[port.id] && port.repositoryUrl) {
       void handleLoadCatalogReleases(port);
     }
+    // Also fetch release metadata for sibling variants silently so multi-repo lists auto-sort by freshness
+    if (isTauri && port.projectOptions && port.projectOptions.length > 1) {
+      port.projectOptions.forEach((opt) => {
+        if (opt.id !== port.id && opt.repositoryUrl && !catalogReleaseChecks[opt.id]) {
+          void invoke<GitHubUpdateCheck>('check_github_updates', {
+            repositoryUrl: opt.repositoryUrl,
+            currentVersion: null,
+            authToken: settings.githubToken ? settings.githubToken.trim() : null,
+          })
+            .then((res) => {
+              setCatalogReleaseChecks((prev) => (prev[opt.id] ? prev : { ...prev, [opt.id]: res }));
+            })
+            .catch(() => {});
+        }
+      });
+    }
   };
 
   const handleSelectCatalogProject = (projectId: string) => {
@@ -1628,6 +2240,11 @@ export const App: React.FC = () => {
     try {
       const downloadUrl = asset.download_url || (asset as any).browser_download_url || '';
       if (platformInfo.os === 'android') {
+        await invoke('validate_catalog_asset_download', {
+          projectId: port.id,
+          assetDownloadUrl: downloadUrl,
+          assetName: asset.name,
+        });
         const androidBridge = getAndroidBridge();
         if (androidBridge?.downloadFile) {
           const status = androidBridge.downloadFile(downloadUrl, asset.name);
@@ -1732,11 +2349,13 @@ export const App: React.FC = () => {
       customMetadata = JSON.parse(localStorage.getItem('portstation_custom_metadata') || '{}');
     } catch {}
     const payload = {
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       roots,
       settings: safeSettings,
       favorites: favoriteGameIds,
+      collections,
+      hiddenExecutables,
       recentPlayed: recentPlayedMap,
       launchOptions: gameLaunchOptions,
       customArtwork,
@@ -1769,11 +2388,27 @@ export const App: React.FC = () => {
         setRoots(parsed.roots);
       }
       if (parsed.settings && typeof parsed.settings === 'object') {
-        const { githubToken: _gt, virusTotalApiKey: _vt, ...safeIncoming } = parsed.settings;
+        const {
+          githubToken: _gt,
+          virusTotalApiKey: _vt,
+          appRepositoryUrl: _repo,
+          ...safeIncoming
+        } = parsed.settings;
         setSettings((prev: typeof settings) => ({ ...prev, ...safeIncoming }));
       }
       if (Array.isArray(parsed.favorites)) {
         setFavoriteGameIds(parsed.favorites.filter((x: unknown): x is string => typeof x === 'string'));
+      }
+      if (Array.isArray(parsed.collections)) {
+        setCollections(
+          parsed.collections.filter(
+            (c: unknown): c is UserCollection =>
+              Boolean(c && typeof c === 'object' && typeof (c as UserCollection).id === 'string' && typeof (c as UserCollection).name === 'string' && Array.isArray((c as UserCollection).gameIds))
+          )
+        );
+      }
+      if (Array.isArray(parsed.hiddenExecutables)) {
+        setHiddenExecutables(parsed.hiddenExecutables.filter((x: unknown): x is string => typeof x === 'string'));
       }
       if (parsed.recentPlayed && typeof parsed.recentPlayed === 'object') {
         setRecentPlayedMap(parsed.recentPlayed);
@@ -1823,9 +2458,10 @@ export const App: React.FC = () => {
         !p.includes('playstation 2') &&
         !p.includes('playstation 3') &&
         !p.includes('playstation 4') &&
+        !p.includes('playstation 5') &&
         !p.includes('portable') &&
         !p.includes('vita') &&
-        !/\bps[234]\b/.test(p)
+        !/\bps[2345]\b/.test(p)
       );
     }
     if (c === 'playstation 2') {
@@ -1904,18 +2540,19 @@ export const App: React.FC = () => {
   };
 
   const getBrandGamesCount = (brand: BrandDefinition) => {
-    return games.filter((g) =>
+    return visibleGames.filter((g) =>
       brand.consoles.some((c) => checkConsoleMatch(g.originalPlatform, c.name))
     ).length;
   };
 
   const getConsoleGamesCount = (consoleName: string) => {
-    return games.filter((g) => checkConsoleMatch(g.originalPlatform, consoleName)).length;
+    return visibleGames.filter((g) => checkConsoleMatch(g.originalPlatform, consoleName)).length;
   };
 
   // Filtered games list
   const filteredGames = React.useMemo(() => {
-    const base = games.filter((game) => {
+    const pool = libraryQuickFilter === 'hidden' ? games.filter((g) => isGameHidden(g)) : visibleGames;
+    const base = pool.filter((game) => {
       if (libraryQuickFilter === 'favorites' && !favoriteGameIds.includes(game.id)) {
         return false;
       }
@@ -1973,9 +2610,12 @@ export const App: React.FC = () => {
         break;
     }
     return sorted;
-  }, [games, libraryQuickFilter, librarySort, favoriteGameIds, recentPlayedMap, searchQuery, activeFilter]);
+  }, [games, visibleGames, isGameHidden, libraryQuickFilter, librarySort, favoriteGameIds, recentPlayedMap, searchQuery, activeFilter, collections, getCollectionKeysForGame, getSupportedPlatformsForGame]);
 
-  const groupedCatalogPorts = React.useMemo(() => groupCatalogPortEntries(catalogPorts), [catalogPorts]);
+  const groupedCatalogPorts = React.useMemo(
+    () => groupCatalogPortEntries(catalogPorts, catalogReleaseChecks),
+    [catalogPorts, catalogReleaseChecks]
+  );
 
   const availableCatalogPlatforms = React.useMemo(() => {
     const map = new Map<string, number>();
@@ -2058,6 +2698,28 @@ export const App: React.FC = () => {
       if (catalogStatusFilter === 'installed' && !port.installed) return false;
       if (catalogStatusFilter === 'available' && port.installed) return false;
 
+      // 3b. Active Collection filter (Explorar Ports only)
+      if (exploreCollectionFilter !== 'all') {
+        const optionPlatforms = Array.from(
+          new Set(projectOptions.flatMap((o) => o.supportedPlatforms || []))
+        );
+        if (exploreCollectionFilter.startsWith('smart-')) {
+          const matched = matchesSmartCollection(exploreCollectionFilter, {
+            id: port.mergeGroupId || port.id,
+            title: port.title,
+            projectTitle: port.projectTitle,
+            originalPlatform: port.originalPlatform,
+            releaseYear: port.releaseYear,
+            supportedPlatforms: optionPlatforms,
+          });
+          if (!matched) return false;
+        } else {
+          const col = collections.find((c) => c.id === exploreCollectionFilter);
+          const keys = [port.id, port.gameId, port.mergeGroupId].filter(Boolean) as string[];
+          if (!col || !keys.some((k) => col.gameIds.includes(k))) return false;
+        }
+      }
+
       return true;
     });
 
@@ -2104,7 +2766,7 @@ export const App: React.FC = () => {
     }
 
     return result;
-  }, [groupedCatalogPorts, searchQuery, catalogPlatformFilter, catalogTargetFilter, catalogStatusFilter, catalogSort]);
+  }, [groupedCatalogPorts, searchQuery, catalogPlatformFilter, catalogTargetFilter, catalogStatusFilter, catalogSort, exploreCollectionFilter, collections]);
 
   // Find banner hero info for active filter (both corporate + console logos)
   const getActiveBannerInfo = () => {
@@ -2490,7 +3152,12 @@ export const App: React.FC = () => {
   }, [sidebarIndex, focusZone, padState.activated]);
 
   return (
-    <div className="portcave-layout">
+    <div
+      className="portcave-layout"
+      data-skin={settings.uiSkin || 'portcave'}
+      data-accent={settings.uiAccent || 'crimson'}
+      data-density={settings.cardDensity || 'comfortable'}
+    >
       {!dismissedPortraitWarning && (
         <div className="portrait-orientation-overlay">
           <div className="portrait-orientation-card">
@@ -2526,7 +3193,42 @@ export const App: React.FC = () => {
           mobileSidebarOpen ? 'mobile-open' : ''
         }`}
       >
-        <div>
+        <div className="sidebar-top-pinned">
+          {/* Top-left Profile & Quick Config Bar */}
+          <div className="sidebar-profile-bar">
+            <button
+              type="button"
+              className="sidebar-profile-btn"
+              onClick={() => {
+                setSettingsTab('library');
+                setShowSettingsModal(true);
+                setMobileSidebarOpen(false);
+              }}
+              title="Abrir perfil y configuración"
+            >
+              <span className="sidebar-profile-avatar">
+                <User size={15} />
+              </span>
+              <span className="sidebar-profile-meta">
+                <span className="sidebar-profile-name">Mi Bóveda</span>
+                <span className="sidebar-profile-sub">{visibleGames.length} ports</span>
+              </span>
+            </button>
+            <button
+              type="button"
+              className="sidebar-quick-gear-btn"
+              onClick={() => {
+                setSettingsTab(appUpdateResult?.status === 'update_available' ? 'updates' : 'library');
+                setShowSettingsModal(true);
+                setMobileSidebarOpen(false);
+              }}
+              title="Abrir Configuración"
+            >
+              <Settings size={15} />
+              {appUpdateResult?.status === 'update_available' && <span className="sidebar-notif-dot" />}
+            </button>
+          </div>
+
           {/* Brand Header with Pixel Portal Mascot */}
           <div className="sidebar-brand">
             <button
@@ -2552,7 +3254,9 @@ export const App: React.FC = () => {
           <div className="sidebar-stone-divider" title="Divisor de piedra tallada">
             <img src="/assets/branding/ui/stone-divider-bar.png" alt="" />
           </div>
+        </div>
 
+        <div className="sidebar-scroll-area">
           {/* Navigation Section */}
           <nav className="sidebar-nav">
             <div className="nav-section-title">Biblioteca</div>
@@ -2572,7 +3276,7 @@ export const App: React.FC = () => {
                 <Layers size={16} />
                 <span>Todos los Juegos</span>
               </div>
-              <span className="nav-item-count">{games.length}</span>
+              <span className="nav-item-count">{visibleGames.length}</span>
             </button>
 
             <button
@@ -2737,13 +3441,17 @@ export const App: React.FC = () => {
           ============================================================ */}
       <main
         className="portcave-main"
-        style={{
-          backgroundImage: `linear-gradient(180deg, rgba(8, 13, 20, 0.4) 0%, rgba(6, 10, 16, 0.6) 45%, rgba(4, 7, 12, 0.82) 100%), url(${
-            settings.wallpaperTheme === 'clean'
-              ? '/assets/branding/portcave-clean-1080.jpg'
-              : '/assets/branding/portcave-treasure-2k.jpg'
-          })`
-        }}
+        style={
+          settings.uiSkin === 'cinema'
+            ? undefined
+            : {
+                backgroundImage: `linear-gradient(180deg, rgba(8, 13, 20, 0.4) 0%, rgba(6, 10, 16, 0.6) 45%, rgba(4, 7, 12, 0.82) 100%), url(${
+                  settings.wallpaperTheme === 'clean'
+                    ? '/assets/branding/portcave-clean-1080.jpg'
+                    : '/assets/branding/portcave-treasure-2k.jpg'
+                })`
+              }
+        }
       >
         {/* Top bar with Breadcrumb, Search, and Actions */}
         <header className="portcave-topbar">
@@ -2770,7 +3478,10 @@ export const App: React.FC = () => {
             {appUpdateResult?.status === 'update_available' && (
               <button
                 className="btn-app-update-pill"
-                onClick={() => setShowSettingsModal(true)}
+                onClick={() => {
+                  setSettingsTab('updates');
+                  setShowSettingsModal(true);
+                }}
                 title={`¡Nueva versión ${appUpdateResult.latestVersion} disponible! Clic para descargar.`}
               >
                 <Sparkles size={14} className="sparkle-pulse" />
@@ -2793,6 +3504,90 @@ export const App: React.FC = () => {
               <Sparkles size={16} /> <span>Sorpréndeme</span><small>{CURIOSITIES.length}</small>
             </button>
 
+            <div className="interface-menu-anchor" ref={interfaceMenuRef}>
+              <button
+                type="button"
+                className={`btn btn-secondary interface-menu-btn ${showInterfaceMenu ? 'is-open' : ''}`}
+                onClick={() => setShowInterfaceMenu((prev) => !prev)}
+                title="Cambiar estilo visual, color y densidad de la interfaz"
+              >
+                <Palette size={15} />
+                <span>Interfaz</span>
+              </button>
+              {showInterfaceMenu && (
+                <div className="interface-popover" onClick={(e) => e.stopPropagation()}>
+                  <div className="interface-popover-section">
+                    <span className="interface-popover-label">Tema visual</span>
+                    <div className="interface-toggle-group">
+                      <button
+                        type="button"
+                        className={`interface-opt-btn ${(settings.uiSkin || 'portcave') === 'portcave' ? 'active' : ''}`}
+                        onClick={() => setSettings({ ...settings, uiSkin: 'portcave' })}
+                      >
+                        🏛️ PortCave
+                      </button>
+                      <button
+                        type="button"
+                        className={`interface-opt-btn ${settings.uiSkin === 'cinema' ? 'active' : ''}`}
+                        onClick={() => setSettings({ ...settings, uiSkin: 'cinema' })}
+                      >
+                        🎬 Cinema
+                      </button>
+                    </div>
+                  </div>
+                  <div className="interface-popover-section">
+                    <span className="interface-popover-label">Color de acento</span>
+                    <div className="interface-accent-row">
+                      {([
+                        ['crimson', '#e50914', 'Rojo Cinema'],
+                        ['cyan', '#38bdf8', 'Azul Cyan'],
+                        ['emerald', '#10b981', 'Esmeralda'],
+                        ['violet', '#8b5cf6', 'Violeta'],
+                      ] as [UiAccent, string, string][]).map(([key, color, label]) => (
+                        <button
+                          key={key}
+                          type="button"
+                          className={`accent-swatch-btn ${(settings.uiAccent || 'crimson') === key ? 'active' : ''}`}
+                          style={{ background: color }}
+                          title={label}
+                          onClick={() => setSettings({ ...settings, uiAccent: key })}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                  <div className="interface-popover-section">
+                    <span className="interface-popover-label">Densidad de pósters</span>
+                    <div className="interface-toggle-group">
+                      <button
+                        type="button"
+                        className={`interface-opt-btn ${(settings.cardDensity || 'comfortable') === 'comfortable' ? 'active' : ''}`}
+                        onClick={() => setSettings({ ...settings, cardDensity: 'comfortable' })}
+                      >
+                        Póster
+                      </button>
+                      <button
+                        type="button"
+                        className={`interface-opt-btn ${settings.cardDensity === 'compact' ? 'active' : ''}`}
+                        onClick={() => setSettings({ ...settings, cardDensity: 'compact' })}
+                      >
+                        Compacta
+                      </button>
+                    </div>
+                  </div>
+                  {settings.uiSkin === 'cinema' && (
+                    <label className="interface-popover-check">
+                      <input
+                        type="checkbox"
+                        checked={settings.cinemaRowsMode !== false}
+                        onChange={(e) => setSettings({ ...settings, cinemaRowsMode: e.target.checked })}
+                      />
+                      <span>Hero + carruseles horizontales</span>
+                    </label>
+                  )}
+                </div>
+              )}
+            </div>
+
             {platformInfo.os !== 'android' && (
               <button
                 className="btn-crystal-action btn-crystal-anadir"
@@ -2809,6 +3604,7 @@ export const App: React.FC = () => {
                   alt="Añadir Carpeta"
                   className="crystal-btn-img hover"
                 />
+                <span className="cinema-action-label"><FolderPlus size={15} /> Añadir</span>
               </button>
             )}
             <button
@@ -2827,6 +3623,7 @@ export const App: React.FC = () => {
                 alt="Escanear Ahora"
                 className="crystal-btn-img hover"
               />
+              <span className="cinema-action-label"><RefreshCw size={15} className={scanning ? 'spin' : ''} /> {scanning ? 'Escaneando…' : 'Escanear'}</span>
             </button>
           </div>
         </header>
@@ -2892,8 +3689,125 @@ export const App: React.FC = () => {
           </div>
         )}
 
+        {/* Cinema Modern Hero Banner & Horizontal Rows */}
+        {settings.uiSkin === 'cinema' && !searchQuery.trim() && (() => {
+          const isExplore = activeView === 'explore';
+          const recentSorted = [...visibleGames].filter((g) => recentPlayedMap[g.id]).sort((a, b) => (recentPlayedMap[b.id] || 0) - (recentPlayedMap[a.id] || 0));
+          const heroItem = isExplore
+            ? (filteredCatalogPorts.find((p) => p.boxArtUrl) || filteredCatalogPorts[0])
+            : (recentSorted[0] || filteredGames.find((g) => favoriteGameIds.includes(g.id)) || filteredGames[0]);
+          if (!heroItem) return null;
+          const showRows = settings.cinemaRowsMode !== false && activeFilter.type === 'all';
+          const favGames = visibleGames.filter((g) => favoriteGameIds.includes(g.id));
+          const horrorExplore = groupedCatalogPorts.filter((p) => matchesSmartCollection('smart-horror', { id: p.id, title: p.title, projectTitle: p.projectTitle }));
+          const eaExplore = groupedCatalogPorts.filter((p) => matchesSmartCollection('smart-ea', { id: p.id, title: p.title, projectTitle: p.projectTitle }));
+          const heroBg = heroItem.boxArtUrl || '';
+          return (
+            <div className="cinema-showcase">
+              <section className="cinema-hero">
+                {heroBg && <div className="cinema-hero-bg" style={{ backgroundImage: `url(${heroBg})` }} />}
+                <div className="cinema-hero-scrim" />
+                <div className="cinema-hero-content">
+                  <span className="cinema-hero-eyebrow">
+                    {isExplore ? 'DESTACADO DEL CATÁLOGO' : (recentSorted[0]?.id === heroItem.id ? 'CONTINUAR JUGANDO' : 'EN TU BIBLIOTECA')}
+                  </span>
+                  <h1 className="cinema-hero-title">{heroItem.title}</h1>
+                  <p className="cinema-hero-meta">
+                    {heroItem.originalPlatform}{heroItem.releaseYear ? ` · ${heroItem.releaseYear}` : ''} · {formatMethodName(heroItem.method)}
+                  </p>
+                  {heroItem.synopsis && <p className="cinema-hero-synopsis">{heroItem.synopsis}</p>}
+                  <div className="cinema-hero-actions">
+                    {isExplore ? (
+                      <button
+                        type="button"
+                        className="cinema-btn-primary"
+                        onClick={() => handleOpenCatalogPortModal(heroItem as CatalogPort)}
+                      >
+                        <Download size={16} /> Ver Releases &amp; Descargas
+                      </button>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          className="cinema-btn-primary"
+                          onClick={() => handleLaunch(heroItem as GameItem)}
+                        >
+                          <Play size={16} fill="currentColor" /> Jugar ahora
+                        </button>
+                        <button
+                          type="button"
+                          className="cinema-btn-secondary"
+                          onClick={() => openGameDetails(heroItem as GameItem)}
+                        >
+                          Detalles
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </section>
+
+              {showRows && !isExplore && recentSorted.length > 0 && (
+                <section className="cinema-row">
+                  <h3 className="cinema-row-title">Continuar jugando</h3>
+                  <ArrowCarousel trackClassName="cinema-row-track" scrollStep={420}>
+                    {recentSorted.slice(0, 12).map((g) => (
+                      <button key={`cr-${g.id}`} type="button" className="cinema-row-card" onClick={() => openGameDetails(g)}>
+                        {g.boxArtUrl && <img src={g.boxArtUrl} alt={g.title} loading="lazy" />}
+                        <span className="cinema-row-card-title">{g.title}</span>
+                      </button>
+                    ))}
+                  </ArrowCarousel>
+                </section>
+              )}
+
+              {showRows && !isExplore && favGames.length > 0 && (
+                <section className="cinema-row">
+                  <h3 className="cinema-row-title">Favoritos</h3>
+                  <ArrowCarousel trackClassName="cinema-row-track" scrollStep={420}>
+                    {favGames.slice(0, 12).map((g) => (
+                      <button key={`cf-${g.id}`} type="button" className="cinema-row-card" onClick={() => openGameDetails(g)}>
+                        {g.boxArtUrl && <img src={g.boxArtUrl} alt={g.title} loading="lazy" />}
+                        <span className="cinema-row-card-title">{g.title}</span>
+                      </button>
+                    ))}
+                  </ArrowCarousel>
+                </section>
+              )}
+
+              {showRows && isExplore && horrorExplore.length > 0 && (
+                <section className="cinema-row">
+                  <h3 className="cinema-row-title">👻 Especial Terror &amp; Culto</h3>
+                  <ArrowCarousel trackClassName="cinema-row-track" scrollStep={420}>
+                    {horrorExplore.slice(0, 14).map((p) => (
+                      <button key={`ch-${p.mergeGroupId || p.id}`} type="button" className="cinema-row-card" onClick={() => handleOpenCatalogPortModal(p)}>
+                        {p.boxArtUrl && <img src={p.boxArtUrl} alt={p.title} loading="lazy" />}
+                        <span className="cinema-row-card-title">{p.title}</span>
+                      </button>
+                    ))}
+                  </ArrowCarousel>
+                </section>
+              )}
+
+              {showRows && isExplore && eaExplore.length > 0 && (
+                <section className="cinema-row">
+                  <h3 className="cinema-row-title">🏆 Era Dorada EA</h3>
+                  <ArrowCarousel trackClassName="cinema-row-track" scrollStep={420}>
+                    {eaExplore.slice(0, 14).map((p) => (
+                      <button key={`ce-${p.mergeGroupId || p.id}`} type="button" className="cinema-row-card" onClick={() => handleOpenCatalogPortModal(p)}>
+                        {p.boxArtUrl && <img src={p.boxArtUrl} alt={p.title} loading="lazy" />}
+                        <span className="cinema-row-card-title">{p.title}</span>
+                      </button>
+                    ))}
+                  </ArrowCarousel>
+                </section>
+              )}
+            </div>
+          );
+        })()}
+
         {/* Games Library Grid */}
-        <div style={{ padding: '1.5rem 2rem 2.5rem' }}>
+        <div style={{ padding: curiosityToast ? '1.5rem 2rem 6.5rem' : '1.5rem 2rem 2.5rem' }}>
           {activeView === 'explore' ? (
             catalogLoading ? (
               <div className="empty-state"><h2 className="empty-title">Cargando catálogo de ports…</h2></div>
@@ -2907,6 +3821,112 @@ export const App: React.FC = () => {
               </div>
             ) : (
               <>
+                {/* Explorar Ports Collections Strip (Arrow Navigation, No Scrollbars, Touch-friendly) */}
+                <div className="explore-collections-strip">
+                  <ArrowCarousel scrollStep={280}>
+                    <button
+                      type="button"
+                      className={`explore-collection-pill ${exploreCollectionFilter === 'all' ? 'active' : ''}`}
+                      onClick={() => setExploreCollectionFilter('all')}
+                    >
+                      <span>🌐 Todas</span>
+                      <span className="explore-collection-count">{groupedCatalogPorts.length}</span>
+                    </button>
+                    {SMART_COLLECTIONS.map((sc) => {
+                      const scCount = groupedCatalogPorts.filter((p) =>
+                        matchesSmartCollection(sc.id, {
+                          id: p.mergeGroupId || p.id,
+                          title: p.title,
+                          projectTitle: p.projectTitle,
+                          originalPlatform: p.originalPlatform,
+                          releaseYear: p.releaseYear,
+                          supportedPlatforms: Array.from(
+                            new Set((p.projectOptions ?? [p]).flatMap((o) => o.supportedPlatforms || []))
+                          ),
+                        })
+                      ).length;
+                      return (
+                        <button
+                          key={sc.id}
+                          type="button"
+                          className={`explore-collection-pill ${exploreCollectionFilter === sc.id ? 'active' : ''}`}
+                          onClick={() => setExploreCollectionFilter(sc.id)}
+                        >
+                          <span>{sc.emoji} {sc.name}</span>
+                          <span className="explore-collection-count">{scCount}</span>
+                        </button>
+                      );
+                    })}
+                    {collections.map((col) => (
+                      <div key={col.id} className="explore-collection-pill-wrap">
+                        <button
+                          type="button"
+                          className={`explore-collection-pill ${exploreCollectionFilter === col.id ? 'active' : ''}`}
+                          onClick={() => setExploreCollectionFilter(col.id)}
+                        >
+                          <span>{col.emoji} {col.name}</span>
+                          <span className="explore-collection-count">{col.gameIds.length}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-collection-delete-mini"
+                          onClick={() => handleDeleteCollection(col.id)}
+                          title={`Eliminar colección ${col.name}`}
+                        >
+                          <Trash2 size={11} />
+                        </button>
+                      </div>
+                    ))}
+                    <button
+                      type="button"
+                      className="explore-collection-pill is-add"
+                      onClick={() => setShowNewCollectionForm((prev) => !prev)}
+                      title="Crear nueva colección personalizada"
+                    >
+                      <Plus size={13} /> <span>Nueva</span>
+                    </button>
+                  </ArrowCarousel>
+
+                  {showNewCollectionForm && (
+                    <div className="new-collection-form" style={{ marginBottom: 0 }}>
+                      <div className="new-collection-emoji-row">
+                        {COLLECTION_EMOJIS.map((em) => (
+                          <button
+                            key={em}
+                            type="button"
+                            className={`emoji-pick-btn ${newCollectionEmoji === em ? 'active' : ''}`}
+                            onClick={() => setNewCollectionEmoji(em)}
+                          >
+                            {em}
+                          </button>
+                        ))}
+                      </div>
+                      <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+                        <input
+                          type="text"
+                          className="settings-input"
+                          style={{ flex: '1 1 200px', fontSize: '0.78rem', padding: '0.38rem 0.6rem' }}
+                          placeholder="Nombre de nueva colección..."
+                          value={newCollectionName}
+                          onChange={(e) => setNewCollectionName(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              handleCreateCollection();
+                            }
+                          }}
+                        />
+                        <button type="button" className="btn btn-primary" style={{ padding: '0.38rem 0.85rem', fontSize: '0.76rem' }} onClick={handleCreateCollection}>
+                          Crear
+                        </button>
+                        <button type="button" className="btn btn-secondary" style={{ padding: '0.38rem 0.7rem', fontSize: '0.76rem' }} onClick={() => setShowNewCollectionForm(false)}>
+                          Cancelar
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 <div className="explore-controls-panel">
                   {/* Top Header / Sync Bar */}
                   <div className="explore-catalog-toolbar" style={{
@@ -3073,9 +4093,15 @@ export const App: React.FC = () => {
                   </div>
                 </div>
                 <div className="games-grid catalog-ports-grid">
-                {filteredCatalogPorts.map((port, idx) => (
+                {filteredCatalogPorts.map((port, idx) => {
+                  const key = port.mergeGroupId || port.id;
+                  const variantsCount = port.projectOptions?.length ?? 0;
+                  const allPlatforms = Array.from(
+                    new Set((port.projectOptions ?? [port]).flatMap((o) => o.supportedPlatforms || []))
+                  );
+                  return (
                   <article
-                    className={`catalog-port-card ${
+                    className={`catalog-port-card is-poster-only ${
                       padState.activated &&
                       focusZone === 'grid' &&
                       activeView === 'explore' &&
@@ -3089,7 +4115,7 @@ export const App: React.FC = () => {
                         ? 'gamepad-focused'
                         : ''
                     }`}
-                    key={port.mergeGroupId || port.id}
+                    key={key}
                     data-catalog-index={idx}
                     onMouseEnter={countCardHover}
                     onClick={() => {
@@ -3097,12 +4123,14 @@ export const App: React.FC = () => {
                       handleOpenCatalogPortModal(port);
                     }}
                   >
-                    <div className="catalog-port-cover">
-                      {port.boxArtUrl && !coverErrors[port.mergeGroupId || port.id] ? (
+                    <div className="catalog-poster-frame">
+                      {port.boxArtUrl && !coverErrors[key] ? (
                         <img
                           src={port.boxArtUrl}
                           alt={`Carátula de ${port.title}`}
-                          onError={() => setCoverErrors((prev) => ({ ...prev, [port.mergeGroupId || port.id]: true }))}
+                          className="catalog-poster-img"
+                          loading="lazy"
+                          onError={() => setCoverErrors((prev) => ({ ...prev, [key]: true }))}
                         />
                       ) : (
                         <div className="catalog-port-cover-placeholder">
@@ -3110,53 +4138,47 @@ export const App: React.FC = () => {
                           <span>{port.title}</span>
                         </div>
                       )}
-                      <span className={`catalog-install-badge ${port.installed ? 'is-installed' : ''}`}>
-                        {port.installed ? 'INSTALADO' : 'DISPONIBLE'}
+
+                      <span className="catalog-console-badge" title={port.originalPlatform}>
+                        {getShortConsoleBadge(port.originalPlatform)}
                       </span>
-                    </div>
-                    <div className="catalog-port-content">
-                      <small>{port.originalPlatform}{port.releaseYear ? ` · ${port.releaseYear}` : ''}</small>
-                      <h3>{port.title}</h3>
-                      <p className="catalog-project-title">{port.projectTitle}</p>
-                      {(port.projectOptions?.length ?? 0) > 1 && (
-                        <span className="catalog-variants-count">{port.projectOptions!.length} proyectos disponibles</span>
-                      )}
-                      {port.synopsis && <p className="catalog-port-synopsis">{port.synopsis}</p>}
-                      <div className="catalog-port-meta">
-                        <span>{formatMethodName(port.method)}</span>
-                        {port.author && <span>{port.author}</span>}
+
+                      <div className="catalog-top-right-badges">
+                        <span className={`catalog-install-badge ${port.installed ? 'is-installed' : ''}`}>
+                          {port.installed ? 'INSTALADO' : 'DISPONIBLE'}
+                        </span>
+                        {variantsCount > 1 && (
+                          <span className="catalog-repos-badge">{variantsCount} repos</span>
+                        )}
                       </div>
-                      {port.repositoryUrl ? (
-                        <div className="catalog-card-actions">
-                          <button
-                            className="catalog-explore-btn"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleOpenCatalogPortModal(port);
-                            }}
-                            title={`Ver ficha, releases y descargas de ${port.title}`}
-                          >
-                            <Download size={14} />
-                            <span>{port.installed ? 'Ver releases & descargas' : 'Explorar releases & descargas'}</span>
-                          </button>
-                          <button
-                            className="btn btn-secondary catalog-repo-button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleOpenBrowser(port.repositoryUrl);
-                            }}
-                            title="Ver repositorio oficial en GitHub"
-                          >
-                            <GithubIcon size={14} /> Ver en GitHub
-                            <ExternalLink size={12} />
-                          </button>
-                        </div>
-                      ) : (
-                        <span className="catalog-no-repo">Repositorio aún no registrado</span>
-                      )}
+
+                      <div className="catalog-poster-title-scrim">
+                        <h3>{port.title}</h3>
+                      </div>
+
+                      {/* Desktop Hover Overlay (hidden on touch/Android where tap opens modal directly) */}
+                      <div className="catalog-poster-hover-sheet">
+                        <span className="hover-sheet-project">{port.projectTitle}</span>
+                        <span className="hover-sheet-meta">
+                          {formatMethodName(port.method)}
+                          {port.releaseYear ? ` · ${port.releaseYear}` : ''}
+                        </span>
+                        {allPlatforms.length > 0 && (
+                          <div className="hover-sheet-os-row">
+                            {allPlatforms.map((os) => (
+                              <span key={os} className="hover-sheet-os-pill">{formatShortOsLabel(os)}</span>
+                            ))}
+                          </div>
+                        )}
+                        {port.synopsis && <p className="hover-sheet-synopsis">{port.synopsis}</p>}
+                        <span className="hover-sheet-cta">
+                          <Download size={13} /> Ver releases &amp; repos ({variantsCount > 1 ? variantsCount : 1})
+                        </span>
+                      </div>
                     </div>
                   </article>
-                ))}
+                  );
+                })}
               </div>
               </>
             )
@@ -3179,7 +4201,7 @@ export const App: React.FC = () => {
                       onClick={() => setLibraryQuickFilter('favorites')}
                     >
                       <Star size={13} />
-                      <span>Favoritos ({games.filter((g) => favoriteGameIds.includes(g.id)).length})</span>
+                      <span>Favoritos ({visibleGames.filter((g) => favoriteGameIds.includes(g.id)).length})</span>
                     </button>
                     <button
                       type="button"
@@ -3187,8 +4209,19 @@ export const App: React.FC = () => {
                       onClick={() => setLibraryQuickFilter('recent')}
                     >
                       <Clock size={13} />
-                      <span>Recientes ({games.filter((g) => Boolean(recentPlayedMap[g.id])).length})</span>
+                      <span>Recientes ({visibleGames.filter((g) => Boolean(recentPlayedMap[g.id])).length})</span>
                     </button>
+                    {(hiddenGamesCount > 0 || libraryQuickFilter === 'hidden') && (
+                      <button
+                        type="button"
+                        className={`library-pill ${libraryQuickFilter === 'hidden' ? 'active' : ''}`}
+                        onClick={() => setLibraryQuickFilter('hidden')}
+                        title="Ver ejecutables ocultos y restaurarlos"
+                      >
+                        <EyeOff size={13} />
+                        <span>Ocultos ({hiddenGamesCount})</span>
+                      </button>
+                    )}
                   </div>
                   <div className="explore-filter-item">
                     <ArrowUpDown size={14} color="#58a6ff" />
@@ -3233,11 +4266,14 @@ export const App: React.FC = () => {
                 <div className="games-grid">
                   {filteredGames.map((game, idx) => {
                     const isFavorite = favoriteGameIds.includes(game.id);
+                    const repoStatus = repoReleaseSummaries[game.id]?.status;
+                    const isRepoDead = repoStatus === 'repo_not_found' || repoStatus === 'repo_unavailable_dmca';
+                    const repoDeadReason = repoStatus === 'repo_unavailable_dmca' ? 'dmca' : isRepoDead ? '404' : null;
                     return (
                     <div
                       key={game.id}
                       data-game-index={idx}
-                      className={`game-card ${
+                      className={`game-card ${isRepoDead ? 'is-repo-dead' : ''} ${
                         padState.activated &&
                         focusZone === 'grid' &&
                         activeView === 'library' &&
@@ -3262,6 +4298,8 @@ export const App: React.FC = () => {
                         game={game}
                         repoVersion={repoReleaseSummaries[game.id]?.latestVersion}
                         hasRepoUpdate={repoReleaseSummaries[game.id]?.status === 'update_available'}
+                        isRepoDead={isRepoDead}
+                        repoDeadReason={repoDeadReason}
                       />
 
                       {/* Card Details (Compact PortCave Style) */}
@@ -3270,6 +4308,18 @@ export const App: React.FC = () => {
                           <h3 className="card-title-compact" title={game.title}>
                             {game.title}
                           </h3>
+                          <button
+                            type="button"
+                            className={`btn-hide-exe ${isGameHidden(game) ? 'is-hidden-state' : ''}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleHideGame(game);
+                            }}
+                            title={isGameHidden(game) ? 'Restaurar a la biblioteca' : 'Ocultar ejecutable (no es un juego)'}
+                            aria-label={isGameHidden(game) ? 'Restaurar a la biblioteca' : 'Ocultar ejecutable'}
+                          >
+                            {isGameHidden(game) ? <Eye size={13} /> : <EyeOff size={13} />}
+                          </button>
                           <button
                             type="button"
                             className={`btn-fav-star ${isFavorite ? 'is-favorite' : ''}`}
@@ -3310,6 +4360,7 @@ export const App: React.FC = () => {
                               alt="JUGAR"
                               className="btn-stone-img hover"
                             />
+                            <span className="cinema-play-pill"><Play size={13} fill="currentColor" /> Jugar</span>
                           </button>
                         </div>
                       </div>
@@ -3367,7 +4418,16 @@ export const App: React.FC = () => {
                   )}
                 </div>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', position: 'relative' }}>
+                <button
+                  type="button"
+                  className={`btn-hide-exe ${isGameHidden(selectedGameForModal) ? 'is-hidden-state' : ''}`}
+                  style={{ width: '32px', height: '32px', opacity: 1 }}
+                  onClick={() => toggleHideGame(selectedGameForModal, true)}
+                  title={isGameHidden(selectedGameForModal) ? 'Restaurar a la biblioteca' : 'Ocultar ejecutable (no es un juego)'}
+                >
+                  {isGameHidden(selectedGameForModal) ? <Eye size={15} /> : <EyeOff size={15} />}
+                </button>
                 <button
                   type="button"
                   className={`btn-fav-star ${favoriteGameIds.includes(selectedGameForModal.id) ? 'is-favorite' : ''}`}
@@ -3389,6 +4449,27 @@ export const App: React.FC = () => {
 
             {/* Modal Body: 2 Columns */}
             <div className="modal-body">
+              {(() => {
+                const st = repoReleaseSummaries[selectedGameForModal.id]?.status;
+                if (st !== 'repo_not_found' && st !== 'repo_unavailable_dmca') return null;
+                const q = encodeURIComponent(`"${selectedGameForModal.title}" OR "${selectedGameForModal.projectTitle}" (site:gitlab.com OR site:codeberg.org OR site:github.com)`);
+                return (
+                  <div className="modal-dead-repo-banner" style={{ gridColumn: '1 / -1' }}>
+                    <span>
+                      <strong>{st === 'repo_unavailable_dmca' ? '⚠️ Repositorio retirado por DMCA (451)' : '⚠️ Repositorio caído o eliminado (404/410)'}</strong>
+                      {' — '}Tu copia local sigue funcionando, pero el enlace anterior ya no responde.
+                    </span>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      style={{ padding: '0.32rem 0.65rem', fontSize: '0.72rem' }}
+                      onClick={() => handleOpenBrowser(`https://www.google.com/search?q=${q}`)}
+                    >
+                      <Search size={12} /> Buscar en GitLab / Codeberg / GitHub
+                    </button>
+                  </div>
+                );
+              })()}
               {/* Left Column: Cover & Physical Vault Container */}
               <div className="modal-left-col">
                 {(() => {
@@ -3700,6 +4781,44 @@ export const App: React.FC = () => {
                       </div>
                     </details>
                   )}
+
+                  {/* Manual Catalog Linking (creates .portstation-project.json) */}
+                  {platformInfo.os !== 'android' && (
+                    <details className="launch-options-card">
+                      <summary className="launch-options-summary">
+                        <Link2 size={13} />
+                        <span>Vincular / Cambiar ficha del catálogo</span>
+                        <ChevronDown size={13} style={{ marginLeft: 'auto' }} />
+                      </summary>
+                      <div className="launch-options-body">
+                        <select
+                          className="settings-select"
+                          style={{ fontSize: '0.78rem' }}
+                          value={manualLinkProjectId}
+                          onChange={(e) => setManualLinkProjectId(e.target.value)}
+                          onFocus={() => void ensureCatalogLoadedSilently()}
+                        >
+                          <option value="">Selecciona una ficha del catálogo…</option>
+                          {[...catalogPorts]
+                            .sort((a, b) => a.title.localeCompare(b.title, 'es'))
+                            .map((p) => (
+                              <option key={p.id} value={p.id}>
+                                {p.title} ({p.projectTitle})
+                              </option>
+                            ))}
+                        </select>
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          style={{ width: '100%', fontSize: '0.78rem', padding: '0.45rem' }}
+                          disabled={!manualLinkProjectId || linkingManualProject}
+                          onClick={() => void handleManualLinkToProject(selectedGameForModal, manualLinkProjectId)}
+                        >
+                          {linkingManualProject ? 'Vinculando…' : 'Guardar vínculo y re-escanear'}
+                        </button>
+                      </div>
+                    </details>
+                  )}
                 </div>
               </div>
 
@@ -3971,7 +5090,7 @@ export const App: React.FC = () => {
                             className="btn btn-github"
                             onClick={() => handleOpenBrowser(selectedGameForModal.repositoryUrl)}
                           >
-                            <GithubIcon size={16} /> Ver Repositorio Oficial en GitHub <ExternalLink size={14} />
+                            <GithubIcon size={16} /> {getRepoHostLabel(selectedGameForModal.repositoryUrl)} <ExternalLink size={14} />
                           </button>
                         </div>
                       )}
@@ -4259,13 +5378,48 @@ export const App: React.FC = () => {
                   )}
                 </div>
               </div>
-              <button
-                className="btn-close"
-                onClick={() => setSelectedCatalogPort(null)}
-                title="Cerrar (Esc)"
-              >
-                <X size={20} />
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', position: 'relative' }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-collection-picker-trigger"
+                  onClick={() => {
+                    const key = selectedCatalogPort.mergeGroupId || selectedCatalogPort.id;
+                    setOpenCollectionPickerFor((prev) => (prev === key ? null : key));
+                  }}
+                  title="Añadir o quitar de tus colecciones"
+                >
+                  <FolderHeart size={14} /> <span>Colección</span>
+                </button>
+                {openCollectionPickerFor === (selectedCatalogPort.mergeGroupId || selectedCatalogPort.id) && (
+                  <div className="collection-picker-popover" onClick={(e) => e.stopPropagation()}>
+                    {collections.length === 0 ? (
+                      <small style={{ color: '#94a3b8' }}>Crea una colección en Explorar Ports (+ Nueva).</small>
+                    ) : (
+                      collections.map((col) => {
+                        const key = selectedCatalogPort.mergeGroupId || selectedCatalogPort.id;
+                        const checked = col.gameIds.includes(key);
+                        return (
+                          <label key={col.id} className="collection-picker-row">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => handleToggleGameInCollection(col.id, key)}
+                            />
+                            <span>{col.emoji} {col.name}</span>
+                          </label>
+                        );
+                      })
+                    )}
+                  </div>
+                )}
+                <button
+                  className="btn-close"
+                  onClick={() => setSelectedCatalogPort(null)}
+                  title="Cerrar (Esc)"
+                >
+                  <X size={20} />
+                </button>
+              </div>
             </div>
 
             {/* Modal Body: 2 Columns */}
@@ -4369,7 +5523,7 @@ export const App: React.FC = () => {
                     style={{ width: '100%' }}
                     onClick={() => handleOpenBrowser(selectedCatalogPort.repositoryUrl)}
                   >
-                    <GithubIcon size={16} /> Repositorio en GitHub <ExternalLink size={14} />
+                    <GithubIcon size={16} /> {getRepoHostLabel(selectedCatalogPort.repositoryUrl)} <ExternalLink size={14} />
                   </button>
                 )}
               </div>
@@ -4379,19 +5533,48 @@ export const App: React.FC = () => {
                 {/* Project Overview */}
                 <div>
                   {(selectedCatalogPort.projectOptions?.length ?? 0) > 1 && (
-                    <label className="catalog-project-selector">
-                      <span>Proyecto / variante ({selectedCatalogPort.projectOptions!.length})</span>
-                      <select
-                        value={selectedCatalogPort.id}
-                        onChange={(event) => handleSelectCatalogProject(event.target.value)}
-                      >
-                        {selectedCatalogPort.projectOptions!.map((option) => (
-                          <option key={option.id} value={option.id}>
-                            {option.projectTitle}{option.installed ? ' · Instalado' : ''}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                    <div className="catalog-repos-section">
+                      <span className="catalog-repos-header">
+                        Repositorios disponibles ({selectedCatalogPort.projectOptions!.length}) · ordenados por más actualizado
+                      </span>
+                      <div className="catalog-repos-list">
+                        {sortProjectOptionsByFreshness(selectedCatalogPort.projectOptions!, catalogReleaseChecks).map((option, optIdx) => {
+                          const rc = catalogReleaseChecks[option.id];
+                          const latestRel = rc?.releases?.[0];
+                          const dead = isOptionDead(option, catalogReleaseChecks);
+                          const isSelected = option.id === selectedCatalogPort.id;
+                          return (
+                            <button
+                              key={option.id}
+                              type="button"
+                              className={`catalog-repo-option-row ${isSelected ? 'is-selected' : ''} ${dead ? 'is-dead' : ''}`}
+                              onClick={() => handleSelectCatalogProject(option.id)}
+                            >
+                              <div className="catalog-repo-option-main">
+                                <strong>{option.projectTitle}</strong>
+                                <small>{option.author || 'Comunidad'}</small>
+                              </div>
+                              <div className="catalog-repo-option-badges">
+                                {(option.supportedPlatforms ?? []).map((os) => (
+                                  <span key={os} className="hover-sheet-os-pill">{formatShortOsLabel(os)}</span>
+                                ))}
+                                {option.installed && <span className="repo-opt-pill is-installed">Instalado</span>}
+                                {dead ? (
+                                  <span className="repo-opt-pill is-dead">Caído</span>
+                                ) : latestRel ? (
+                                  <span className="repo-opt-pill is-version">
+                                    {latestRel.tag_name}
+                                    {latestRel.published_at ? ` · ${new Date(latestRel.published_at).toLocaleDateString()}` : ''}
+                                  </span>
+                                ) : optIdx === 0 ? (
+                                  <span className="repo-opt-pill is-top">Recomendado</span>
+                                ) : null}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
                   )}
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem' }}>
                     <span className="creator-role-tag">Proyecto Port</span>
@@ -4514,10 +5697,22 @@ export const App: React.FC = () => {
                   {catalogReleaseLoading === selectedCatalogPort.id && !catalogReleaseChecks[selectedCatalogPort.id] ? (
                     <div style={{ textAlign: 'center', padding: '2rem 1rem', color: '#8b949e' }}>
                       <RefreshCw size={24} className="spin" style={{ margin: '0 auto 0.65rem auto', display: 'block', color: '#58a6ff' }} />
-                      <p style={{ margin: 0, fontSize: '0.85rem' }}>Consultando las releases y binarios en GitHub…</p>
+                      <p style={{ margin: 0, fontSize: '0.85rem' }}>Consultando las releases y binarios del repositorio…</p>
                     </div>
                   ) : catalogReleaseChecks[selectedCatalogPort.id] ? (
-                    catalogReleaseChecks[selectedCatalogPort.id].releases.length === 0 ? (
+                    (catalogReleaseChecks[selectedCatalogPort.id].status === 'repo_not_found' ||
+                      catalogReleaseChecks[selectedCatalogPort.id].status === 'repo_unavailable_dmca') ? (
+                      <div className="modal-dead-repo-banner" style={{ marginBottom: 0 }}>
+                        <span>
+                          <strong>
+                            {catalogReleaseChecks[selectedCatalogPort.id].status === 'repo_unavailable_dmca'
+                              ? '⚠️ Repositorio retirado por DMCA (HTTP 451)'
+                              : '⚠️ Repositorio caído o movido (HTTP 404/410)'}
+                          </strong>
+                          {' — '}Si usas una versión anterior de la app, sincroniza el catálogo desde <strong>Configuración → Actualizaciones &amp; Repos</strong> para actualizar enlaces movidos (ej. GitLab).
+                        </span>
+                      </div>
+                    ) : catalogReleaseChecks[selectedCatalogPort.id].releases.length === 0 ? (
                       <div style={{ padding: '1rem', background: 'rgba(255,255,255,0.03)', borderRadius: 6, textAlign: 'center', color: '#8b949e', fontSize: '0.85rem' }}>
                         Este repositorio no tiene releases binarias publicadas aún.
                       </div>
@@ -4563,7 +5758,7 @@ export const App: React.FC = () => {
                                   style={{ fontSize: '0.75rem', color: '#58a6ff' }}
                                   onClick={() => handleOpenBrowser(release.url)}
                                 >
-                                  Ver en GitHub <ExternalLink size={11} />
+                                  {getRepoHostLabel(release.url || selectedCatalogPort.repositoryUrl).replace('Repositorio en ', 'Ver en ')} <ExternalLink size={11} />
                                 </button>
                               </div>
 
@@ -4700,7 +5895,50 @@ export const App: React.FC = () => {
               </button>
             </div>
 
+            <div className="settings-tabs-bar" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={settingsTab === 'library'}
+                className={`settings-tab-btn ${settingsTab === 'library' ? 'active' : ''}`}
+                onClick={() => setSettingsTab('library')}
+              >
+                <FolderOpen size={14} /> Biblioteca &amp; Datos
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={settingsTab === 'appearance'}
+                className={`settings-tab-btn ${settingsTab === 'appearance' ? 'active' : ''}`}
+                onClick={() => setSettingsTab('appearance')}
+              >
+                <Palette size={14} /> Apariencia
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={settingsTab === 'updates'}
+                className={`settings-tab-btn ${settingsTab === 'updates' ? 'active' : ''}`}
+                onClick={() => setSettingsTab('updates')}
+              >
+                <RefreshCw size={14} /> Actualizaciones &amp; Repos
+                {batchHealthReport && batchHealthReport.dead.length > 0 && (
+                  <span style={{ color: '#f87171', fontWeight: 800 }}>({batchHealthReport.dead.length})</span>
+                )}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={settingsTab === 'security'}
+                className={`settings-tab-btn ${settingsTab === 'security' ? 'active' : ''}`}
+                onClick={() => setSettingsTab('security')}
+              >
+                <ShieldCheck size={14} /> Seguridad &amp; API
+              </button>
+            </div>
+
             <div className="settings-modal-body">
+              {settingsTab === 'updates' && (<>
               {/* Multiplatform System Indicator */}
               <div className="settings-section" style={{ borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '0.85rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -5003,22 +6241,34 @@ export const App: React.FC = () => {
                 </div>
               </div>
 
-              {/* Batch Updates Checker (Pending Task #2) */}
+              {/* Batch Updates & Dead Repos Checker */}
               <div className="settings-section">
-                <label className="settings-label">🔄 Actualizaciones de la Biblioteca (GitHub Releases)</label>
+                <label className="settings-label">🔄 Salud &amp; Actualizaciones de Repositorios</label>
                 <p className="settings-desc">
-                  Comprueba en lote las versiones más recientes de todos los puertos y descompilaciones que tengan repositorio configurado.
+                  Comprueba actualizaciones disponibles y detecta repositorios caídos (404 / 410 / DMCA 451) en tu biblioteca o en todo el catálogo.
                 </p>
                 <div className="batch-update-panel">
-                  <button
-                    className="btn btn-secondary"
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', width: 'fit-content' }}
-                    disabled={batchCheckingUpdates}
-                    onClick={handleBatchCheckUpdates}
-                  >
-                    <RefreshCw size={14} className={batchCheckingUpdates ? 'spin' : ''} />
-                    <span>{batchCheckingUpdates ? 'Comprobando biblioteca...' : 'Comprobar actualizaciones de todos los repositorios'}</span>
-                  </button>
+                  <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                    <button
+                      className="btn btn-secondary"
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
+                      disabled={batchCheckingUpdates}
+                      onClick={() => void handleBatchCheckUpdates('library')}
+                    >
+                      <RefreshCw size={14} className={batchCheckingUpdates ? 'spin' : ''} />
+                      <span>{batchCheckingUpdates ? 'Comprobando…' : 'Comprobar Mi Biblioteca'}</span>
+                    </button>
+                    <button
+                      className="btn btn-secondary"
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
+                      disabled={batchCheckingUpdates}
+                      onClick={() => void handleBatchCheckUpdates('catalog')}
+                      title="Audita las URLs únicas del catálogo para encontrar repos caídos o movidos"
+                    >
+                      <Database size={14} />
+                      <span>Auditar Todo el Catálogo</span>
+                    </button>
+                  </div>
                   {batchProgress && (
                     <div style={{ marginTop: '0.4rem' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: '#8b949e', marginBottom: '0.25rem' }}>
@@ -5030,9 +6280,56 @@ export const App: React.FC = () => {
                       </div>
                     </div>
                   )}
+                  {batchHealthReport && (
+                    <>
+                      <div className="repo-health-summary">
+                        <span className="repo-health-chip">Revisados: {batchHealthReport.checked}</span>
+                        <span className="repo-health-chip is-ok">Activos: {batchHealthReport.active}</span>
+                        <span className="repo-health-chip is-update">Con update: {batchHealthReport.updates}</span>
+                        {batchHealthReport.noReleases > 0 && (
+                          <span className="repo-health-chip">Sin releases: {batchHealthReport.noReleases}</span>
+                        )}
+                        <span className={`repo-health-chip ${batchHealthReport.dead.length > 0 ? 'is-dead' : 'is-ok'}`}>
+                          Caídos / DMCA: {batchHealthReport.dead.length}
+                        </span>
+                      </div>
+                      {batchHealthReport.rateLimited && (
+                        <div style={{ marginTop: '0.45rem', fontSize: '0.75rem', color: '#fbbf24' }}>
+                          Límite de API alcanzado (HTTP 403/429). Configura un Token PAT en la pestaña <strong>Seguridad &amp; API</strong> para auditar sin límite.
+                        </div>
+                      )}
+                      {batchHealthReport.dead.length > 0 && (
+                        <div className="dead-repos-list">
+                          {batchHealthReport.dead.map((d) => {
+                            const query = encodeURIComponent(`"${d.title}" OR "${d.projectTitle}" (site:gitlab.com OR site:codeberg.org OR site:github.com)`);
+                            return (
+                              <div key={d.id} className="dead-repo-row">
+                                <div className="dead-repo-info">
+                                  <strong>
+                                    {d.status === 'repo_unavailable_dmca' ? 'DMCA (451)' : '404 / 410'} · {d.title}
+                                  </strong>
+                                  <small>{d.repositoryUrl}</small>
+                                </div>
+                                <button
+                                  type="button"
+                                  className="btn btn-secondary"
+                                  style={{ padding: '0.3rem 0.6rem', fontSize: '0.7rem', whiteSpace: 'nowrap' }}
+                                  onClick={() => handleOpenBrowser(`https://www.google.com/search?q=${query}`)}
+                                >
+                                  <Search size={12} /> Buscar en GitLab / Codeberg / GitHub
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </>
+                  )}
                 </div>
               </div>
+              </>)}
 
+              {settingsTab === 'library' && (<>
               {platformInfo.os === 'android' ? (
                 <div className="settings-section">
                   <label className="settings-label">📱 Modo Android (Detección y Lanzamiento de APKs)</label>
@@ -5111,6 +6408,114 @@ export const App: React.FC = () => {
                   </div>
                 </div>
               )}
+
+              {hiddenExecutables.length > 0 && (
+                <div className="settings-section">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                    <label className="settings-label">🙈 Ejecutables ocultos ({hiddenExecutables.length})</label>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      style={{ padding: '0.3rem 0.65rem', fontSize: '0.74rem' }}
+                      onClick={() => setHiddenExecutables([])}
+                    >
+                      Restaurar todos
+                    </button>
+                  </div>
+                  <p className="settings-desc">Haz clic en cualquier elemento para volver a mostrarlo en la biblioteca.</p>
+                  <div className="hidden-exes-chips">
+                    {hiddenExecutables.map((key) => {
+                      const label = key.split('/').pop() || key;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          className="hidden-exe-chip"
+                          title={`Restaurar ${key}`}
+                          onClick={() => setHiddenExecutables((prev) => prev.filter((item) => item !== key))}
+                        >
+                          <Eye size={12} />
+                          <span>{label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Library Backup Export / Import (JSON) */}
+              <div className="settings-section">
+                <label className="settings-label">💾 Respaldo de Biblioteca &amp; Preferencias (JSON)</label>
+                <p className="settings-desc">
+                  Exporta o restaura tus carpetas, favoritos, colecciones, ejecutables ocultos, opciones de lanzamiento y metadatos personalizados (las claves secretas de API no se incluyen).
+                </p>
+                <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', marginTop: '0.35rem' }}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={handleExportBackup}
+                  >
+                    <Download size={14} /> Exportar respaldo (.json)
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => backupImportRef.current?.click()}
+                  >
+                    <Upload size={14} /> Importar respaldo (.json)
+                  </button>
+                  <input
+                    ref={backupImportRef}
+                    type="file"
+                    accept="application/json,.json"
+                    style={{ display: 'none' }}
+                    onChange={(e) => void handleImportBackup(e)}
+                  />
+                </div>
+              </div>
+              </>)}
+
+              {settingsTab === 'appearance' && (<>
+              <div className="settings-section">
+                <label className="settings-label">🎨 Interfaz &amp; Estilo Visual (Skin)</label>
+                <p className="settings-desc">Alterna entre la estética clásica PortCave (piedra/caverna) y Cinema Modern (limpio tipo Netflix / Big Picture).</p>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '0.6rem', marginBottom: '0.65rem' }}>
+                  <select
+                    className="settings-select"
+                    value={settings.uiSkin || 'portcave'}
+                    onChange={(e) => setSettings({ ...settings, uiSkin: e.target.value as UiSkin })}
+                  >
+                    <option value="portcave">🏛️ PortCave Clásico (Piedra &amp; Caverna)</option>
+                    <option value="cinema">🎬 Cinema Modern (Limpio / Streaming)</option>
+                  </select>
+                  <select
+                    className="settings-select"
+                    value={settings.uiAccent || 'crimson'}
+                    onChange={(e) => setSettings({ ...settings, uiAccent: e.target.value as UiAccent })}
+                  >
+                    <option value="crimson">Acento: Rojo Cinema</option>
+                    <option value="cyan">Acento: Azul Cyan</option>
+                    <option value="emerald">Acento: Esmeralda</option>
+                    <option value="violet">Acento: Violeta</option>
+                  </select>
+                  <select
+                    className="settings-select"
+                    value={settings.cardDensity || 'comfortable'}
+                    onChange={(e) => setSettings({ ...settings, cardDensity: e.target.value as CardDensity })}
+                  >
+                    <option value="comfortable">Densidad: Póster</option>
+                    <option value="compact">Densidad: Compacta</option>
+                  </select>
+                </div>
+                <label className="interface-popover-check" style={{ marginTop: '0.2rem' }}>
+                  <input
+                    type="checkbox"
+                    checked={settings.cinemaRowsMode !== false}
+                    onChange={(e) => setSettings({ ...settings, cinemaRowsMode: e.target.checked })}
+                  />
+                  <span>Mostrar Banner Hero y carruseles horizontales en modo Cinema</span>
+                </label>
+              </div>
 
               <div className="settings-section">
                 <label className="settings-label">Fondo de la Caverna (PortCave Wallpaper)</label>
@@ -5252,6 +6657,9 @@ export const App: React.FC = () => {
                 </div>
               </div>
 
+              </>)}
+
+              {settingsTab === 'security' && (<>
               {/* Security & API Keys Section */}
               <div className="settings-section">
                 <label className="settings-label">🛡️ Seguridad & Credenciales de API (Opcional)</label>
@@ -5313,37 +6721,7 @@ export const App: React.FC = () => {
                   </div>
                 </div>
               </div>
-
-              {/* Library Backup Export / Import (JSON) */}
-              <div className="settings-section">
-                <label className="settings-label">💾 Respaldo de Biblioteca & Preferencias (JSON)</label>
-                <p className="settings-desc">
-                  Exporta o restaura tus carpetas, favoritos, opciones de lanzamiento y metadatos personalizados (las claves secretas de API no se incluyen en el respaldo).
-                </p>
-                <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', marginTop: '0.35rem' }}>
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={handleExportBackup}
-                  >
-                    <Download size={14} /> Exportar respaldo (.json)
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={() => backupImportRef.current?.click()}
-                  >
-                    <Upload size={14} /> Importar respaldo (.json)
-                  </button>
-                  <input
-                    ref={backupImportRef}
-                    type="file"
-                    accept="application/json,.json"
-                    style={{ display: 'none' }}
-                    onChange={(e) => void handleImportBackup(e)}
-                  />
-                </div>
-              </div>
+              </>)}
             </div>
 
             <div className="settings-modal-footer">

@@ -33,16 +33,45 @@ impl LocalFileScanner {
                 | "obj"
                 | "debug"
                 | "build"
+                | "tools"
+                | "redist"
+                | "_commonredist"
+                | "directx"
+                | "vcredist"
+                | "prerequisites"
+                | "deps"
+                | "dependencies"
+                | "shaders"
+                | "cache"
         )
     }
 
     fn is_ignored_executable_name(lower: &str) -> bool {
         lower.starts_with("unins")
+            || lower.starts_with("portstation")
+            || lower.starts_with("portcave")
             || lower.contains("crashpad")
             || lower.contains("xbcompress")
             || lower.contains("xbdecompress")
+            || lower.contains("vcredist")
+            || lower.contains("vc_redist")
+            || lower.contains("dxsetup")
             || lower.starts_with("defjamsetup-")
-            || lower == "tsc.exe"
+            || matches!(
+                lower,
+                "tsc.exe"
+                    | "7z.exe"
+                    | "7za.exe"
+                    | "7zr.exe"
+                    | "xdelta.exe"
+                    | "xdelta3.exe"
+                    | "ffmpeg.exe"
+                    | "ffprobe.exe"
+                    | "cmake.exe"
+                    | "ninja.exe"
+                    | "adb.exe"
+                    | "fastboot.exe"
+            )
             || lower.starts_with("pip")
             || lower.starts_with("python")
             || lower.ends_with(".so")
@@ -184,5 +213,25 @@ mod tests {
         assert!(!LocalFileScanner::is_ignored_executable_name("crashbandicoot"));
         assert!(LocalFileScanner::is_ignored_executable_name("libvulkan.so"));
         assert!(LocalFileScanner::is_ignored_executable_name("libssl.so.3"));
+    }
+
+    #[test]
+    fn test_scanner_ignores_portstation_and_tools_directory() {
+        let temp = tempdir().expect("Failed to create tempdir");
+        let root = temp.path();
+
+        File::create(root.join("PortStation.exe")).unwrap();
+        File::create(root.join("PortStation-windows-x64.exe")).unwrap();
+        File::create(root.join("portstation-core.exe")).unwrap();
+        File::create(root.join("Dusklight.exe")).unwrap();
+
+        let tools_dir = root.join("tools");
+        create_dir(&tools_dir).unwrap();
+        File::create(tools_dir.join("helper.exe")).unwrap();
+
+        let scanner = LocalFileScanner::new();
+        let candidates = scanner.scan_directory(root).expect("Scan failed");
+        assert_eq!(candidates.len(), 1);
+        assert_eq!(candidates[0].filename, "Dusklight.exe");
     }
 }

@@ -318,12 +318,14 @@ fn catalog_repo_details(repository_url: &str) -> Result<(String, String), String
     let url = repository_url.trim().trim_end_matches('/');
     let (host, path) = if let Some(path) = url.strip_prefix("https://github.com/") {
         ("github.com", path)
+    } else if let Some(path) = url.strip_prefix("https://gitlab.com/") {
+        ("gitlab.com", path)
     } else if let Some(path) = url.strip_prefix("https://git.magicbean.dev/") {
         ("git.magicbean.dev", path)
     } else if let Some(path) = url.strip_prefix("https://git.eden-emu.dev/") {
         ("git.eden-emu.dev", path)
     } else {
-        return Err("El repositorio debe estar en GitHub, git.magicbean.dev o git.eden-emu.dev".to_string());
+        return Err("El repositorio debe estar en GitHub, GitLab, git.magicbean.dev o git.eden-emu.dev".to_string());
     };
     let mut parts = path.split('/');
     let owner = parts.next().unwrap_or_default();
@@ -346,6 +348,12 @@ fn catalog_repo_api_url(repository_url: &str) -> Result<String, String> {
             "https://api.github.com/repos/{}/releases?per_page=20",
             path
         ))
+    } else if host == "gitlab.com" {
+        let (owner, repo) = path.split_once('/').unwrap_or((&path, ""));
+        Ok(format!(
+            "https://gitlab.com/api/v4/projects/{}%2F{}/releases?per_page=20",
+            owner, repo
+        ))
     } else {
         Ok(format!(
             "https://{}/api/v1/repos/{}/releases?limit=20",
@@ -356,7 +364,11 @@ fn catalog_repo_api_url(repository_url: &str) -> Result<String, String> {
 
 fn catalog_release_download_prefix(repository_url: &str) -> Result<String, String> {
     let (host, path) = catalog_repo_details(repository_url)?;
-    Ok(format!("https://{}/{}/releases/download/", host, path))
+    if host == "gitlab.com" {
+        Ok(format!("https://gitlab.com/{}/-/", path))
+    } else {
+        Ok(format!("https://{}/{}/releases/download/", host, path))
+    }
 }
 
 fn releases_for_version_display(releases: Vec<GitHubReleaseInfo>) -> Vec<GitHubReleaseInfo> {
@@ -420,19 +432,109 @@ fn check_github_updates(
         .timeout(std::time::Duration::from_secs(12));
     if api_url.contains("api.github.com") {
         req = req.set("Accept", "application/vnd.github+json");
+        if let Some(token) = auth_token.filter(|t| !t.trim().is_empty()) {
+            req = req.set("Authorization", &format!("Bearer {}", token.trim()));
+        }
     }
 
-    if let Some(token) = auth_token.filter(|t| !t.trim().is_empty()) {
-        req = req.set("Authorization", &format!("Bearer {}", token.trim()));
-    }
-
-    let response = req
-        .call()
-        .map_err(|e| format!("No se pudieron consultar las releases: {}", e))?
-        .into_string()
-        .map_err(|e| format!("No se pudo leer la respuesta del repositorio: {}", e))?;
-    let releases: Vec<GitHubReleaseInfo> = serde_json::from_str(&response)
-        .map_err(|e| format!("El servidor devolvió una respuesta de releases inesperada: {}", e))?;
+    let response = match req.call() {
+        Ok(resp) => resp
+            .into_string()
+            .map_err(|e| format!("No se pudo leer la respuesta del repositorio: {}", e))?,
+        Err(ureq::Error::Status(code, _)) if code == 404 || code == 410 => {
+            return Ok(GitHubUpdateCheck {
+                status: "repo_not_found".to_string(),
+                current_version,
+                latest_version: None,
+                releases: Vec::new(),
+            });
+        }
+        Err(ureq::Error::Status(451, _)) => {
+            return Ok(GitHubUpdateCheck {
+                status: "repo_unavailable_dmca".to_string(),
+                current_version,
+                latest_version: None,
+                releases: Vec::new(),
+            });
+        }
+        Err(ureq::Error::Status(code, _)) if code == 403 || code == 429 => {
+            return Err(format!(
+                "RATE_LIMITED: Límite de API alcanzado (HTTP {}). Configura un Token PAT en Seguridad & API.",
+                code
+            ));
+        }
+        Err(e) => return Err(format!("No se pudieron consultar las releases: {}", e)),
+    };
+    let releases: Vec<GitHubReleaseInfo> = if api_url.contains("gitlab.com/api/v4/") {
+        #[derive(Deserialize)]
+        struct GitLabLinks {
+            #[serde(rename = "self")]
+            self_url: Option<String>,
+        }
+        #[derive(Deserialize)]
+        struct GitLabAssetLink {
+            name: String,
+            url: Option<String>,
+            direct_asset_url: Option<String>,
+        }
+        #[derive(Deserialize)]
+        struct GitLabAssets {
+            #[serde(default)]
+            links: Vec<GitLabAssetLink>,
+        }
+        #[derive(Deserialize)]
+        struct GitLabRelease {
+            tag_name: String,
+            name: Option<String>,
+            description: Option<String>,
+            released_at: Option<String>,
+            #[serde(default)]
+            upcoming_release: bool,
+            #[serde(rename = "_links")]
+            links: Option<GitLabLinks>,
+            assets: Option<GitLabAssets>,
+        }
+        let gl_releases: Vec<GitLabRelease> = serde_json::from_str(&response)
+            .map_err(|e| format!("El servidor GitLab devolvió una respuesta de releases inesperada: {}", e))?;
+        gl_releases
+            .into_iter()
+            .map(|r| {
+                let page_url = r
+                    .links
+                    .and_then(|l| l.self_url)
+                    .unwrap_or_else(|| repository_url.clone());
+                let assets = r
+                    .assets
+                    .map(|a| {
+                        a.links
+                            .into_iter()
+                            .filter_map(|link| {
+                                let dl = link.direct_asset_url.or(link.url)?;
+                                Some(GitHubReleaseAsset {
+                                    name: link.name,
+                                    size: 0,
+                                    download_url: dl.clone(),
+                                    digest: None,
+                                })
+                            })
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                GitHubReleaseInfo {
+                    tag_name: r.tag_name,
+                    name: r.name,
+                    body: r.description,
+                    url: page_url,
+                    published_at: r.released_at,
+                    prerelease: r.upcoming_release,
+                    assets,
+                }
+            })
+            .collect()
+    } else {
+        serde_json::from_str(&response)
+            .map_err(|e| format!("El servidor devolvió una respuesta de releases inesperada: {}", e))?
+    };
     let releases = releases_for_version_display(releases);
 
     let latest_version = releases.first().map(|release| release.tag_name.clone());
@@ -652,6 +754,275 @@ fn open_directory_in_os(directory: &Path) -> Result<(), String> {
     Ok(())
 }
 
+fn extract_https_host(url: &str) -> Option<String> {
+    let trimmed = url.trim();
+    let rest = trimmed.strip_prefix("https://")?;
+    if rest.is_empty()
+        || trimmed
+            .chars()
+            .any(|c| c.is_control() || c.is_whitespace() || c == '\\')
+    {
+        return None;
+    }
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or_default();
+    if authority.is_empty() || authority.contains('@') {
+        return None;
+    }
+    let host = authority.split(':').next().unwrap_or_default().to_ascii_lowercase();
+    if host.is_empty()
+        || host.starts_with('.')
+        || host.ends_with('.')
+        || host.contains("..")
+        || !host
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-')
+    {
+        return None;
+    }
+    Some(host)
+}
+
+pub fn validate_safe_external_https_url(url: &str) -> Result<String, String> {
+    let trimmed = url.trim();
+    if extract_https_host(trimmed).is_none() {
+        return Err("Solo se permiten enlaces externos HTTPS válidos.".to_string());
+    }
+    if trimmed.chars().any(|c| {
+        matches!(
+            c,
+            '"' | '\'' | '`' | '$' | '|' | '<' | '>' | ';' | '^' | '\\'
+        )
+    }) {
+        return Err("La URL contiene caracteres no permitidos por seguridad.".to_string());
+    }
+    Ok(trimmed.to_string())
+}
+
+pub fn is_suspicious_dropper_filename(raw_name: &str, allowed_executables: &[String]) -> bool {
+    let base = raw_name
+        .rsplit(['/', '\\'])
+        .next()
+        .unwrap_or(raw_name)
+        .trim()
+        .to_ascii_lowercase();
+    if base.is_empty() {
+        return false;
+    }
+    if allowed_executables
+        .iter()
+        .any(|allowed| allowed.trim().eq_ignore_ascii_case(&base))
+    {
+        return false;
+    }
+    const BLOCKED_EXTENSIONS: &[&str] = &[
+        ".msi", ".bat", ".cmd", ".vbs", ".vbe", ".js", ".jse", ".wsf", ".ps1", ".scr", ".hta",
+        ".pif", ".com", ".reg", ".lnk",
+    ];
+    if BLOCKED_EXTENSIONS.iter().any(|ext| base.ends_with(ext)) {
+        return true;
+    }
+    const DROPPER_PATTERNS: &[&str] = &[
+        "installer-setup",
+        "setup-instal",
+        "setup_instal",
+        "crack-setup",
+        "keygen",
+        "activator",
+    ];
+    DROPPER_PATTERNS.iter().any(|pat| base.contains(pat))
+}
+
+pub fn is_allowed_download_final_host(url: &str) -> bool {
+    let Some(host) = extract_https_host(url) else {
+        return false;
+    };
+    matches!(
+        host.as_str(),
+        "github.com"
+            | "objects.githubusercontent.com"
+            | "release-assets.githubusercontent.com"
+            | "codeload.github.com"
+            | "gitlab.com"
+            | "git.magicbean.dev"
+            | "git.eden-emu.dev"
+    )
+}
+
+pub fn validate_archive_entry_path(
+    raw_entry: &str,
+    allowed_executables: &[String],
+) -> Result<(), String> {
+    let entry = raw_entry.trim();
+    if entry.is_empty() {
+        return Ok(());
+    }
+    if entry.contains('\0') {
+        return Err("El archivo comprimido contiene caracteres nulos inválidos.".to_string());
+    }
+    if entry.starts_with('/') || entry.starts_with('\\') {
+        return Err(format!(
+            "Bloqueado por seguridad (Zip-Slip): ruta absoluta detectada en el paquete ({}).",
+            entry
+        ));
+    }
+    let bytes = entry.as_bytes();
+    if bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':' {
+        return Err(format!(
+            "Bloqueado por seguridad (Zip-Slip): ruta con unidad de disco detectada ({}).",
+            entry
+        ));
+    }
+    for segment in entry.split(['/', '\\']) {
+        if segment == ".." {
+            return Err(format!(
+                "Bloqueado por seguridad (Zip-Slip): recorrido de directorio '..' detectado ({}).",
+                entry
+            ));
+        }
+    }
+    if is_suspicious_dropper_filename(entry, allowed_executables) {
+        return Err(format!(
+            "Bloqueado por seguridad (Anti-Dropper): el paquete contiene un archivo sospechoso ({}).",
+            entry
+        ));
+    }
+    Ok(())
+}
+
+fn inspect_archive_safety(
+    archive: &Path,
+    lower_name: &str,
+    allowed_executables: &[String],
+) -> Result<(), String> {
+    let tar_bin = if cfg!(target_os = "windows") {
+        "tar.exe"
+    } else {
+        "tar"
+    };
+
+    let verbose_res = std::process::Command::new(tar_bin)
+        .arg("-tvf")
+        .arg(archive)
+        .output();
+    let list_res = std::process::Command::new(tar_bin)
+        .arg("-tf")
+        .arg(archive)
+        .output();
+
+    if let (Ok(v_out), Ok(l_out)) = (verbose_res, list_res) {
+        if v_out.status.success() && l_out.status.success() {
+            let verbose_text = String::from_utf8_lossy(&v_out.stdout);
+            for line in verbose_text.lines() {
+                let trimmed = line.trim();
+                if trimmed.is_empty() {
+                    continue;
+                }
+                if trimmed.starts_with('l')
+                    || trimmed.starts_with('h')
+                    || trimmed.contains(" -> ")
+                {
+                    return Err(
+                        "Bloqueado por seguridad: el paquete contiene enlaces simbólicos o hardlinks no permitidos."
+                            .to_string(),
+                    );
+                }
+            }
+            let list_text = String::from_utf8_lossy(&l_out.stdout);
+            for line in list_text.lines() {
+                validate_archive_entry_path(line, allowed_executables)?;
+            }
+            return Ok(());
+        }
+    }
+
+    #[cfg(not(target_os = "windows"))]
+    if lower_name.ends_with(".zip") {
+        let z_verbose = std::process::Command::new("unzip")
+            .arg("-Z")
+            .arg(archive)
+            .output();
+        let z_list = std::process::Command::new("unzip")
+            .arg("-Z1")
+            .arg(archive)
+            .output();
+        if let (Ok(v_out), Ok(l_out)) = (z_verbose, z_list) {
+            if v_out.status.success() && l_out.status.success() {
+                let verbose_text = String::from_utf8_lossy(&v_out.stdout);
+                for line in verbose_text.lines() {
+                    if line.trim_start().starts_with('l') {
+                        return Err(
+                            "Bloqueado por seguridad: el ZIP contiene enlaces simbólicos no permitidos."
+                                .to_string(),
+                        );
+                    }
+                }
+                let list_text = String::from_utf8_lossy(&l_out.stdout);
+                for line in list_text.lines() {
+                    validate_archive_entry_path(line, allowed_executables)?;
+                }
+                return Ok(());
+            }
+        }
+    }
+
+    let _ = lower_name;
+    Err("No se pudo inspeccionar el contenido del paquete antes de extraerlo; extracción cancelada por seguridad.".to_string())
+}
+
+fn validate_catalog_asset_download_internal(
+    project_id: &str,
+    asset_download_url: &str,
+    asset_name: &str,
+) -> Result<(crate::core::models::Project, String, String, String), String> {
+    let registry = EmbeddedSeedRegistry::new();
+    let project = registry
+        .find_project(project_id)
+        .ok_or_else(|| "El proyecto no está en el catálogo local".to_string())?;
+    let repository_url = project
+        .repository_url
+        .clone()
+        .or_else(|| {
+            project
+                .repository
+                .as_ref()
+                .map(|repository| repository.url.clone())
+        })
+        .ok_or_else(|| "El proyecto no tiene repositorio registrado".to_string())?;
+    let allowed_prefix = catalog_release_download_prefix(&repository_url)?;
+    let file_name = safe_path_component(asset_name);
+    if is_suspicious_dropper_filename(&file_name, &project.detection.executables) {
+        return Err(format!(
+            "Descarga bloqueada por seguridad (Anti-Dropper): archivo sospechoso ({}).",
+            file_name
+        ));
+    }
+    let Some((stem, ext)) = split_package_stem_and_ext(&file_name) else {
+        return Err("Solo se permiten paquetes válidos de releases del repositorio registrado (.zip, .7z, .tar.gz, .AppImage, .apk, etc.)".to_string());
+    };
+
+    if !asset_download_url.starts_with(&allowed_prefix)
+        || asset_download_url.contains('?')
+        || asset_download_url.contains('#')
+        || asset_download_url.contains("..")
+    {
+        return Err(
+            "La URL del asset no pertenece a las releases del repositorio registrado".to_string(),
+        );
+    }
+
+    Ok((project, stem.to_string(), ext.to_string(), repository_url))
+}
+
+#[tauri::command]
+fn validate_catalog_asset_download(
+    project_id: String,
+    asset_download_url: String,
+    asset_name: String,
+) -> Result<(), String> {
+    let _ = validate_catalog_asset_download_internal(&project_id, &asset_download_url, &asset_name)?;
+    Ok(())
+}
+
 #[tauri::command]
 async fn download_catalog_zip(
     project_id: String,
@@ -663,32 +1034,8 @@ async fn download_catalog_zip(
     tauri::async_runtime::spawn_blocking(move || {
         const MAX_DOWNLOAD_BYTES: u64 = 8 * 1024 * 1024 * 1024;
 
-        let registry = EmbeddedSeedRegistry::new();
-        let project = registry
-            .find_project(&project_id)
-            .ok_or_else(|| "El proyecto no está en el catálogo local".to_string())?;
-        let repository_url = project
-            .repository_url
-            .clone()
-            .or_else(|| {
-                project
-                    .repository
-                    .as_ref()
-                    .map(|repository| repository.url.clone())
-            })
-            .ok_or_else(|| "El proyecto no tiene repositorio registrado".to_string())?;
-        let allowed_prefix = catalog_release_download_prefix(&repository_url)?;
-        let file_name = safe_path_component(&asset_name);
-        let Some((stem, ext)) = split_package_stem_and_ext(&file_name) else {
-            return Err("Solo se permiten paquetes válidos de releases del repositorio registrado (.zip, .7z, .tar.gz, .AppImage, .apk, etc.)".to_string());
-        };
-
-        if !asset_download_url.starts_with(&allowed_prefix)
-            || asset_download_url.contains('?')
-            || asset_download_url.contains('#')
-        {
-            return Err("La URL del asset no pertenece a las releases del repositorio registrado".to_string());
-        }
+        let (project, stem, ext, _repository_url) =
+            validate_catalog_asset_download_internal(&project_id, &asset_download_url, &asset_name)?;
         let download_dir = resolve_catalog_download_dir(&project_id, target_dir.as_deref())?;
 
         let response = ureq::get(&asset_download_url)
@@ -696,6 +1043,12 @@ async fn download_catalog_zip(
             .timeout(std::time::Duration::from_secs(120))
             .call()
             .map_err(|e| format!("No se pudo descargar el archivo: {}", e))?;
+        if !is_allowed_download_final_host(response.get_url()) {
+            return Err(format!(
+                "Descarga bloqueada por seguridad: redirección hacia dominio externo no autorizado ({}).",
+                response.get_url()
+            ));
+        }
         if let Some(content_length) = response
             .header("Content-Length")
             .and_then(|value| value.parse::<u64>().ok())
@@ -802,6 +1155,7 @@ fn open_game_folder(executable_path: String) -> Result<(), String> {
 }
 
 const LOCAL_PROJECT_MANIFEST_FILENAME: &str = ".portstation-project.json";
+const LOCAL_EXE_LINKS_FILENAME: &str = ".portstation-links.json";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct LocalProjectManifest {
@@ -829,13 +1183,72 @@ fn write_local_project_manifest(
         .map_err(|e| format!("No se pudo guardar {}: {}", LOCAL_PROJECT_MANIFEST_FILENAME, e))
 }
 
+fn write_local_exe_link(
+    exe_path: &Path,
+    project_id: &str,
+    game_id: Option<&str>,
+    version: Option<&str>,
+) -> Result<(), String> {
+    let parent = exe_path
+        .parent()
+        .ok_or_else(|| "La ruta del ejecutable no tiene una carpeta contenedora válida".to_string())?;
+    let exe_name = exe_path
+        .file_name()
+        .and_then(|s| s.to_str())
+        .map(|s| s.to_lowercase())
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| "No se pudo obtener el nombre del ejecutable".to_string())?;
+    if !parent.exists() {
+        return Err(format!("La carpeta no existe: {}", parent.display()));
+    }
+    let links_path = parent.join(LOCAL_EXE_LINKS_FILENAME);
+    let mut map: HashMap<String, LocalProjectManifest> = if links_path.is_file() {
+        std::fs::read_to_string(&links_path)
+            .ok()
+            .and_then(|raw| serde_json::from_str(&raw).ok())
+            .unwrap_or_default()
+    } else {
+        HashMap::new()
+    };
+    map.insert(
+        exe_name,
+        LocalProjectManifest {
+            project_id: project_id.to_string(),
+            game_id: game_id.map(str::trim).filter(|s| !s.is_empty()).map(str::to_string),
+            version: version.map(str::trim).filter(|s| !s.is_empty()).map(str::to_string),
+        },
+    );
+    let json = serde_json::to_string_pretty(&map)
+        .map_err(|e| format!("Error serializando vínculos locales: {}", e))?;
+    std::fs::write(&links_path, json)
+        .map_err(|e| format!("No se pudo guardar {}: {}", LOCAL_EXE_LINKS_FILENAME, e))
+}
+
 fn find_local_project_manifest(
     candidate_path: &Path,
     root: &Path,
 ) -> Option<(LocalProjectManifest, PathBuf)> {
+    let parent = candidate_path.parent()?;
+    if let Some(exe_name) = candidate_path.file_name().and_then(|s| s.to_str()).map(|s| s.to_lowercase()) {
+        let links_path = parent.join(LOCAL_EXE_LINKS_FILENAME);
+        if links_path.is_file() {
+            if let Ok(raw) = std::fs::read_to_string(&links_path) {
+                if let Ok(map) = serde_json::from_str::<HashMap<String, LocalProjectManifest>>(&raw) {
+                    if let Some(entry) = map.get(&exe_name) {
+                        return Some((entry.clone(), parent.to_path_buf()));
+                    }
+                }
+            }
+        }
+    }
+
     let canon_root = std::fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
-    let mut current = candidate_path.parent()?;
+    let mut current = parent;
     loop {
+        let canon_curr = std::fs::canonicalize(current).unwrap_or_else(|_| current.to_path_buf());
+        if canon_curr == canon_root || !canon_curr.starts_with(&canon_root) {
+            break;
+        }
         let manifest_path = current.join(LOCAL_PROJECT_MANIFEST_FILENAME);
         if manifest_path.is_file() {
             if let Ok(raw) = std::fs::read_to_string(&manifest_path) {
@@ -844,13 +1257,20 @@ fn find_local_project_manifest(
                 }
             }
         }
-        let canon_curr = std::fs::canonicalize(current).unwrap_or_else(|_| current.to_path_buf());
-        if canon_curr == canon_root || !canon_curr.starts_with(&canon_root) {
-            break;
-        }
         current = current.parent()?;
     }
     None
+}
+
+#[tauri::command]
+fn link_installation_to_project(
+    executable_path: String,
+    project_id: String,
+    game_id: String,
+    version: Option<String>,
+) -> Result<(), String> {
+    let exe_path = Path::new(&executable_path);
+    write_local_exe_link(exe_path, &project_id, Some(&game_id), version.as_deref())
 }
 
 #[tauri::command(async)]
@@ -881,6 +1301,11 @@ fn extract_catalog_package(
         .map(|s| s.to_ascii_lowercase())
         .unwrap_or_default();
 
+    let allowed_executables = EmbeddedSeedRegistry::new()
+        .find_project(&project_id)
+        .map(|p| p.detection.executables)
+        .unwrap_or_default();
+
     if lower.ends_with(".appimage") {
         std::fs::create_dir_all(&dest_dir)
             .map_err(|e| format!("No se pudo crear la carpeta de destino: {}", e))?;
@@ -905,6 +1330,7 @@ fn extract_catalog_package(
     }
 
     if lower.ends_with(".zip") {
+        inspect_archive_safety(archive, &lower, &allowed_executables)?;
         std::fs::create_dir_all(&dest_dir)
             .map_err(|e| format!("No se pudo crear la carpeta de destino: {}", e))?;
         #[cfg(target_os = "windows")]
@@ -975,6 +1401,7 @@ fn extract_catalog_package(
         || lower.ends_with(".tar.bz2")
         || lower.ends_with(".tar.zst")
     {
+        inspect_archive_safety(archive, &lower, &allowed_executables)?;
         std::fs::create_dir_all(&dest_dir)
             .map_err(|e| format!("No se pudo crear la carpeta de destino: {}", e))?;
         let tar_bin = if cfg!(target_os = "windows") { "tar.exe" } else { "tar" };
@@ -1250,7 +1677,21 @@ fn scan_and_match(
 
     let root_buf = expand_tilde_path(&root_path);
     let root = root_buf.as_path();
-    let candidates = scanner.scan_directory(root)?;
+    let self_exe_canon = std::env::current_exe().ok().and_then(|p| std::fs::canonicalize(p).ok());
+    let candidates: Vec<CandidateFile> = scanner
+        .scan_directory(root)?
+        .into_iter()
+        .filter(|cand| {
+            if let Some(ref self_exe) = self_exe_canon {
+                if let Ok(c) = std::fs::canonicalize(&cand.path) {
+                    if c == *self_exe {
+                        return false;
+                    }
+                }
+            }
+            true
+        })
+        .collect();
 
     let mut best_matches: HashMap<String, (crate::core::matcher::MatchEvaluation, CandidateFile)> =
         HashMap::new();
@@ -1881,28 +2322,29 @@ fn update_game_metadata(
 
 #[tauri::command]
 fn open_browser(url: String) -> Result<(), String> {
+    let clean_url = validate_safe_external_https_url(&url)?;
     #[cfg(target_os = "windows")]
     {
-        std::process::Command::new("cmd")
-            .args(["/C", "start", "", &url])
+        std::process::Command::new("rundll32.exe")
+            .args(["url.dll,FileProtocolHandler", &clean_url])
             .spawn()
             .map_err(|e| e.to_string())?;
     }
     #[cfg(target_os = "macos")]
     {
         std::process::Command::new("open")
-            .arg(&url)
+            .arg(&clean_url)
             .spawn()
             .map_err(|e| e.to_string())?;
     }
     #[cfg(target_os = "android")]
     {
         std::process::Command::new("am")
-            .args(["start", "-a", "android.intent.action.VIEW", "-d", &url])
+            .args(["start", "-a", "android.intent.action.VIEW", "-d", &clean_url])
             .spawn()
             .or_else(|_| {
                 std::process::Command::new("/system/bin/am")
-                    .args(["start", "-a", "android.intent.action.VIEW", "-d", &url])
+                    .args(["start", "-a", "android.intent.action.VIEW", "-d", &clean_url])
                     .spawn()
             })
             .map_err(|e| e.to_string())?;
@@ -1914,7 +2356,7 @@ fn open_browser(url: String) -> Result<(), String> {
     ))]
     {
         std::process::Command::new("xdg-open")
-            .arg(&url)
+            .arg(&clean_url)
             .spawn()
             .map_err(|e| e.to_string())?;
     }
@@ -1923,7 +2365,16 @@ fn open_browser(url: String) -> Result<(), String> {
 
 #[tauri::command(async)]
 fn fetch_external_api(url: String) -> Result<String, String> {
-    ureq::get(&url)
+    let host = extract_https_host(&url)
+        .ok_or_else(|| "Solo se permiten consultas HTTPS a APIs autorizadas.".to_string())?;
+    if !matches!(host.as_str(), "www.arcadeartwork.org" | "arcadeartwork.org") {
+        return Err(format!(
+            "Dominio no autorizado para fetch_external_api: {}",
+            host
+        ));
+    }
+    ureq::get(url.trim())
+        .set("User-Agent", "PortStation")
         .timeout(std::time::Duration::from_secs(6))
         .call()
         .map_err(|e| e.to_string())?
@@ -2372,7 +2823,9 @@ fn check_app_update(
         .timeout(std::time::Duration::from_secs(12));
 
     if let Some(token) = auth_token.filter(|t| !t.trim().is_empty()) {
-        req = req.set("Authorization", &format!("Bearer {}", token.trim()));
+        if extract_https_host(&api_url).as_deref() == Some("api.github.com") {
+            req = req.set("Authorization", &format!("Bearer {}", token.trim()));
+        }
     }
 
     let response = match req.call() {
@@ -2706,7 +3159,15 @@ fn install_app_update(
 }
 
 pub fn resolve_raw_catalog_url(repo_or_raw_url: Option<&str>, branch: Option<&str>) -> String {
-    let branch = branch.unwrap_or("main");
+    let branch = branch
+        .map(str::trim)
+        .filter(|b| {
+            !b.is_empty()
+                && !b.contains("..")
+                && b.chars()
+                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.' | '/'))
+        })
+        .unwrap_or("main");
     let fallback = format!(
         "https://github.com/arsdaemonia-design/PortStation/raw/refs/heads/{}/src-tauri/ports_db.json",
         branch
@@ -2714,18 +3175,30 @@ pub fn resolve_raw_catalog_url(repo_or_raw_url: Option<&str>, branch: Option<&st
     let Some(url) = repo_or_raw_url.map(str::trim).filter(|u| !u.is_empty()) else {
         return fallback;
     };
-    if url.starts_with("https://raw.githubusercontent.com/") || url.ends_with(".json") {
+    if extract_https_host(url).as_deref() == Some("raw.githubusercontent.com")
+        && url.ends_with(".json")
+        && !url.contains("..")
+        && !url.contains('?')
+        && !url.contains('#')
+    {
         return url.to_string();
     }
-    if let Some(path) = url.strip_prefix("https://github.com/") {
-        let mut parts = path.split('/');
-        let owner = parts.next().unwrap_or_default();
-        let repo = parts.next().unwrap_or_default().trim_end_matches(".git");
-        if !owner.is_empty() && !repo.is_empty() {
-            return format!(
-                "https://github.com/{}/{}/raw/refs/heads/{}/src-tauri/ports_db.json",
-                owner, repo, branch
-            );
+    if extract_https_host(url).as_deref() == Some("github.com") {
+        if let Some(path) = url.strip_prefix("https://github.com/") {
+            let mut parts = path.trim_end_matches('/').split('/');
+            let owner = parts.next().unwrap_or_default();
+            let repo = parts.next().unwrap_or_default().trim_end_matches(".git");
+            let valid_seg = |s: &str| {
+                !s.is_empty()
+                    && !s.contains("..")
+                    && !s.chars().any(|c| matches!(c, '?' | '#' | '@' | ':'))
+            };
+            if valid_seg(owner) && valid_seg(repo) && parts.next().is_none() {
+                return format!(
+                    "https://github.com/{}/{}/raw/refs/heads/{}/src-tauri/ports_db.json",
+                    owner, repo, branch
+                );
+            }
         }
     }
     fallback
@@ -2770,13 +3243,21 @@ pub fn merge_remote_catalog_json(
         // The original local file is backed up by sync_remote_catalog before
         // this merged JSON is written; personal metadata remains in the UI's
         // private custom-metadata store.
-        local_games.retain(|game| !is_legacy_local_only_entry(game));
+        local_games.retain(|game| {
+            !is_legacy_local_only_entry(game)
+                && !game
+                    .get("id")
+                    .and_then(serde_json::Value::as_str)
+                    .is_some_and(|id| crate::core::registry::KNOWN_REMOVED_SEED_IDS.contains(&id))
+        });
 
         for r_game in remote_games {
             let Some(r_id) = r_game.get("id").and_then(|v| v.as_str()) else {
                 continue;
             };
-            if is_legacy_local_only_entry(r_game) {
+            if is_legacy_local_only_entry(r_game)
+                || crate::core::registry::KNOWN_REMOVED_SEED_IDS.contains(&r_id)
+            {
                 continue;
             }
             // Skip malformed remote entries so a bad push cannot corrupt local catalogs.
@@ -2819,32 +3300,30 @@ pub fn merge_remote_catalog_json(
                     }
                 }
 
-                let local_box_art_needs_update = l_game
-                    .get("box_art_url")
-                    .map_or(true, |v| {
-                        v.is_null()
-                            || v.as_str().is_some_and(|s| {
-                                s.is_empty()
-                                    || s.contains("mobygames.com")
-                                    || s.contains("co20se.jpg")
-                                    || s.contains("co224t.jpg")
-                                    || s.contains("co1r7n.jpg")
-                            })
-                    });
-                if local_box_art_needs_update {
-                    if let Some(r_box_art) = r_game.get("box_art_url").filter(|v| !v.is_null()) {
-                        if let Some(l_obj) = l_game.as_object_mut() {
-                            l_obj.insert("box_art_url".to_string(), r_box_art.clone());
-                            game_updated = true;
-                        }
-                    }
-                    if let (Some(l_proj), Some(r_port_art)) = (
-                        l_game.get_mut("project").and_then(|p| p.as_object_mut()),
-                        r_game.pointer("/project/port_art_url").filter(|v| !v.is_null()),
-                    ) {
-                        l_proj.insert("port_art_url".to_string(), r_port_art.clone());
-                        game_updated = true;
-                    }
+                let before_cover = (
+                    l_game.get("box_art_url").cloned(),
+                    l_game.pointer("/project/port_art_url").cloned(),
+                );
+                crate::core::registry::repair_known_bad_cover(l_game, r_game);
+                if (
+                    l_game.get("box_art_url").cloned(),
+                    l_game.pointer("/project/port_art_url").cloned(),
+                ) != before_cover
+                {
+                    game_updated = true;
+                }
+
+                let before_repo = (
+                    l_game.pointer("/project/repository").cloned(),
+                    l_game.pointer("/project/repository_url").cloned(),
+                );
+                crate::core::registry::repair_moved_repository(l_game, r_game);
+                if (
+                    l_game.pointer("/project/repository").cloned(),
+                    l_game.pointer("/project/repository_url").cloned(),
+                ) != before_repo
+                {
+                    game_updated = true;
                 }
 
                 let local_repo_empty = l_game
@@ -3007,7 +3486,12 @@ fn sync_remote_catalog(
         .timeout(std::time::Duration::from_secs(15));
 
     if let Some(token) = auth_token.filter(|t| !t.trim().is_empty()) {
-        req = req.set("Authorization", &format!("Bearer {}", token.trim()));
+        if matches!(
+            extract_https_host(&url).as_deref(),
+            Some("github.com") | Some("raw.githubusercontent.com")
+        ) {
+            req = req.set("Authorization", &format!("Bearer {}", token.trim()));
+        }
     }
 
     let remote_json = req
@@ -3103,8 +3587,10 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             scan_and_match,
             list_catalog_ports,
+            validate_catalog_asset_download,
             download_catalog_zip,
             extract_catalog_package,
+            link_installation_to_project,
             open_catalog_download_folder,
             open_game_folder,
             list_saved_installations,
@@ -3502,5 +3988,152 @@ mod tests {
         assert_eq!(found.game_id.as_deref(), Some("twilight-princess"));
         assert_eq!(found.version.as_deref(), Some("v0.5.0"));
         assert_eq!(found_dir, proj_dir);
+    }
+
+    #[test]
+    fn test_per_executable_link_does_not_affect_sibling_exes_in_root() {
+        let dir = tempfile::tempdir().unwrap();
+        let exe_a = dir.path().join("Alpha.exe");
+        let exe_b = dir.path().join("Beta.exe");
+        std::fs::write(&exe_a, b"").unwrap();
+        std::fs::write(&exe_b, b"").unwrap();
+
+        write_local_exe_link(&exe_a, "dusklight", Some("twilight-princess"), Some("v1.0.0")).unwrap();
+        let (found_a, _) = find_local_project_manifest(&exe_a, dir.path())
+            .expect("Alpha.exe should resolve its per-exe link");
+        assert_eq!(found_a.project_id, "dusklight");
+        assert!(find_local_project_manifest(&exe_b, dir.path()).is_none());
+
+        // Even if a folder-level manifest exists at scan root, it must not hijack siblings
+        write_local_project_manifest(dir.path(), "ghostship", Some("sm64"), None).unwrap();
+        assert!(find_local_project_manifest(&exe_b, dir.path()).is_none());
+    }
+
+    #[test]
+    fn test_gitlab_repo_url_parsing() {
+        let url = "https://gitlab.com/shagg88/cogbox";
+        assert_eq!(
+            catalog_repo_api_url(url).unwrap(),
+            "https://gitlab.com/api/v4/projects/shagg88%2Fcogbox/releases?per_page=20"
+        );
+        assert_eq!(
+            catalog_release_download_prefix(url).unwrap(),
+            "https://gitlab.com/shagg88/cogbox/-/"
+        );
+    }
+
+    #[test]
+    fn test_resolve_raw_catalog_url_blocks_untrusted_domains() {
+        let fallback = "https://github.com/arsdaemonia-design/PortStation/raw/refs/heads/main/src-tauri/ports_db.json";
+        assert_eq!(
+            resolve_raw_catalog_url(Some("https://evil.com/ports_db.json"), None),
+            fallback
+        );
+        assert_eq!(
+            resolve_raw_catalog_url(Some("http://raw.githubusercontent.com/a/b/main/ports_db.json"), None),
+            fallback
+        );
+        assert_eq!(
+            resolve_raw_catalog_url(Some("https://raw.githubusercontent.com/a/b/../../evil.json"), None),
+            fallback
+        );
+        assert_eq!(
+            resolve_raw_catalog_url(Some("https://github.com/user/repo?foo=bar"), None),
+            fallback
+        );
+    }
+
+    #[test]
+    fn test_validate_safe_external_https_url() {
+        assert!(validate_safe_external_https_url("https://github.com/arsdaemonia-design/PortStation").is_ok());
+        assert!(validate_safe_external_https_url("https://www.virustotal.com/gui/file/abc?x=1&y=2").is_ok());
+        assert!(validate_safe_external_https_url("http://github.com/a/b").is_err());
+        assert!(validate_safe_external_https_url("file:///C:/Windows/System32/calc.exe").is_err());
+        assert!(validate_safe_external_https_url(r"\\attacker\share\payload.exe").is_err());
+        assert!(validate_safe_external_https_url("ms-msdt:/id PCWDiagnostic").is_err());
+        assert!(validate_safe_external_https_url("https://github.com/a/b\"|calc.exe").is_err());
+        assert!(validate_safe_external_https_url("https://github.com/a/b\ncalc").is_err());
+    }
+
+    #[test]
+    fn test_anti_dropper_and_archive_path_validation() {
+        let allowed = vec!["soh.exe".to_string()];
+        assert!(is_suspicious_dropper_filename("Installer-setup.exe", &allowed));
+        assert!(is_suspicious_dropper_filename("setup-instaler.exe", &allowed));
+        assert!(is_suspicious_dropper_filename("payload.bat", &allowed));
+        assert!(is_suspicious_dropper_filename("dropper.ps1", &allowed));
+        assert!(is_suspicious_dropper_filename("fake.msi", &allowed));
+        assert!(!is_suspicious_dropper_filename("soh.exe", &allowed));
+        assert!(!is_suspicious_dropper_filename("data/assets/readme.txt", &allowed));
+
+        assert!(validate_archive_entry_path("../escape.exe", &allowed).is_err());
+        assert!(validate_archive_entry_path("/etc/passwd", &allowed).is_err());
+        assert!(validate_archive_entry_path(r"C:\Windows\evil.exe", &allowed).is_err());
+        assert!(validate_archive_entry_path("folder/Installer-setup.exe", &allowed).is_err());
+        assert!(validate_archive_entry_path("folder/soh.exe", &allowed).is_ok());
+    }
+
+    #[test]
+    fn test_allowed_download_final_host() {
+        assert!(is_allowed_download_final_host("https://objects.githubusercontent.com/github-production-release-asset/file.zip"));
+        assert!(is_allowed_download_final_host("https://release-assets.githubusercontent.com/file.zip"));
+        assert!(is_allowed_download_final_host("https://gitlab.com/shagg88/cogbox/-/releases/v1/downloads/a.zip"));
+        assert!(is_allowed_download_final_host("https://git.eden-emu.dev/a/b/releases/download/v1/x.apk"));
+        assert!(!is_allowed_download_final_host("https://evil-redirect.com/Installer-setup.exe"));
+        assert!(!is_allowed_download_final_host("http://github.com/a/b/releases/download/v1/x.zip"));
+    }
+
+    #[test]
+    fn test_merge_remote_catalog_prunes_removed_and_repairs_moved_and_bad_covers() {
+        let local_json = r#"{
+            "catalog_version": "2.24.0",
+            "games": [
+                {
+                    "id": "zelda-oot-switch2-hookshot",
+                    "title": "Old Duplicate",
+                    "original_platforms": ["Nintendo Switch 2"],
+                    "project": { "id": "hookshot", "method": "STATIC_RECOMP" }
+                },
+                {
+                    "id": "cogbox-gears-collection",
+                    "title": "COGBox",
+                    "original_platforms": ["Xbox 360"],
+                    "box_art_url": "https://thumbnails.libretro.com/broken.png",
+                    "project": {
+                        "id": "cogbox",
+                        "method": "STATIC_RECOMP",
+                        "repository": { "provider": "github", "url": "https://github.com/Shagg88/COGBox" },
+                        "repository_url": "https://github.com/Shagg88/COGBox"
+                    }
+                }
+            ]
+        }"#;
+        let remote_json = r#"{
+            "catalog_version": "2.24.2",
+            "games": [
+                {
+                    "id": "cogbox-gears-collection",
+                    "title": "COGBox",
+                    "original_platforms": ["Xbox 360"],
+                    "box_art_url": "https://images.launchbox-app.com/fixed.jpg",
+                    "project": {
+                        "id": "cogbox",
+                        "method": "STATIC_RECOMP",
+                        "repository": { "provider": "gitlab", "url": "https://gitlab.com/shagg88/cogbox" },
+                        "repository_url": "https://gitlab.com/shagg88/cogbox"
+                    }
+                }
+            ]
+        }"#;
+
+        let (merged, _new_c, updated_c, _total, _lver, _rver) =
+            merge_remote_catalog_json(local_json, remote_json).unwrap();
+        let val: serde_json::Value = serde_json::from_str(&merged).unwrap();
+        let games = val["games"].as_array().unwrap();
+        assert_eq!(games.len(), 1);
+        assert_eq!(updated_c, 1);
+        assert_eq!(games[0]["id"], "cogbox-gears-collection");
+        assert_eq!(games[0]["box_art_url"], "https://images.launchbox-app.com/fixed.jpg");
+        assert_eq!(games[0]["project"]["repository"]["url"], "https://gitlab.com/shagg88/cogbox");
     }
 }

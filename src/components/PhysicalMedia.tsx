@@ -445,7 +445,7 @@ class PhysicalMediaElement extends HTMLElement {
           <div class="pm-face pm-back"></div>
           <div class="pm-tray"></div>
           <div class="pm-disc-media">
-            <img src="${esc(R(discSrc))}" alt="" draggable="false" onerror="if(this.src!=='${esc(discFallback)}'){this.src='${esc(discFallback)}';}">
+            <img src="${esc(R(discSrc))}" alt="" draggable="false" data-fallback="${esc(discFallback)}">
             <div class="pm-sheen"></div>
             <div class="pm-hub"></div>
           </div>
@@ -453,11 +453,12 @@ class PhysicalMediaElement extends HTMLElement {
           <div class="pm-face pm-edge"></div>
           <div class="pm-lid">
             <div class="pm-lid-face pm-lid-front">
-              <img src="${esc(R(coverSrc))}" alt="" draggable="false" onerror="if(this.src!=='${esc(coverFallback)}'){this.src='${esc(coverFallback)}';}">
+              <img src="${esc(R(coverSrc))}" alt="" draggable="false" data-fallback="${esc(coverFallback)}">
             </div>
             <div class="pm-lid-face pm-lid-back"></div>
           </div>
         </div>`;
+      this._wireImageFallbacks();
       return;
     }
 
@@ -499,7 +500,7 @@ class PhysicalMediaElement extends HTMLElement {
           <div class="pm-box-bottom"></div>
           <div class="pm-box-front">
             <div class="pm-bf-art">
-              <img src="${esc(R(coverSrc))}" alt="" draggable="false" onerror="if(this.src!=='${esc(coverFallback)}'){this.src='${esc(coverFallback)}';}">
+              <img src="${esc(R(coverSrc))}" alt="" draggable="false" data-fallback="${esc(coverFallback)}">
             </div>
             <div class="pm-bf-back"></div>
           </div>
@@ -518,6 +519,22 @@ class PhysicalMediaElement extends HTMLElement {
           <div class="pm-cface pm-cbottom"></div>
         </div>
       </div>`;
+    this._wireImageFallbacks();
+  }
+
+  private _wireImageFallbacks() {
+    this.querySelectorAll<HTMLImageElement>('img[data-fallback]').forEach((img) => {
+      img.addEventListener(
+        'error',
+        () => {
+          const fallback = img.getAttribute('data-fallback');
+          if (fallback && img.src !== fallback) {
+            img.src = fallback;
+          }
+        },
+        { once: true }
+      );
+    });
   }
 }
 
@@ -580,6 +597,7 @@ export function mapPlatformToProfile(originalPlatform: string): string {
     if (p.includes('gamecube') || /\bgc\b/.test(p)) return 'gamecube';
     if (p.includes('wii')) return 'wii';
     if (p.includes('xbox 360') || p.includes('360')) return 'xbox360';
+    if (p.includes('playstation 5') || p === 'ps5') return 'ps5';
     if (p.includes('playstation 4') || p === 'ps4') return 'ps4';
     if (p.includes('playstation 3') || p === 'ps3') return 'ps3';
     if (p.includes('playstation 2') || p.includes('ps2')) return 'ps2';
@@ -616,9 +634,17 @@ interface PhysicalMediaCardProps {
   game: GameItem;
   repoVersion?: string | null;
   hasRepoUpdate?: boolean;
+  isRepoDead?: boolean;
+  repoDeadReason?: 'dmca' | '404' | null;
 }
 
-export const PhysicalMediaCard: React.FC<PhysicalMediaCardProps> = ({ game, repoVersion, hasRepoUpdate = false }) => {
+export const PhysicalMediaCard: React.FC<PhysicalMediaCardProps> = ({
+  game,
+  repoVersion,
+  hasRepoUpdate = false,
+  isRepoDead = false,
+  repoDeadReason = null,
+}) => {
   const mediaRef = useRef<HTMLElement>(null);
 
   const platform = mapPlatformToProfile(game.originalPlatform || '');
@@ -639,12 +665,23 @@ export const PhysicalMediaCard: React.FC<PhysicalMediaCardProps> = ({ game, repo
 
   return (
     <div className="card-media-3d-wrap">
-      {repoVersion && (
+      {isRepoDead ? (
+        <div
+          className="card-repo-version-overlay is-dead"
+          title={
+            repoDeadReason === 'dmca'
+              ? 'Repositorio no disponible por DMCA (HTTP 451)'
+              : 'Repositorio caído o eliminado (HTTP 404/410)'
+          }
+        >
+          <span>{repoDeadReason === 'dmca' ? '⚠️ DMCA 451' : '⚠️ Repo caído'}</span>
+        </div>
+      ) : repoVersion ? (
         <div className={`card-repo-version-overlay ${hasRepoUpdate ? 'has-update' : ''}`} title={hasRepoUpdate ? 'Hay una versión más reciente en el repositorio' : 'Última versión consultada del repositorio'}>
           <span>{repoVersion}</span>
           {hasRepoUpdate && <span className="card-update-indicator">Actualización</span>}
         </div>
-      )}
+      ) : null}
       <div className="card-media-badge">
         <span>{PROFILES[platform]?.short || platform.toUpperCase()}</span>
       </div>
