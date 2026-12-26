@@ -282,6 +282,14 @@ impl Matcher for HeuristicMatcher {
                 .filter(|s| !is_generic_slug(s))
                 .collect();
 
+            // A repository shared by several games does not identify any of them.
+            let mut repo_uses: std::collections::HashMap<String, usize> = Default::default();
+            for proj in &self.projects {
+                if let Some(name) = proj.repository.as_ref().and_then(|r| r.name.as_deref()) {
+                    *repo_uses.entry(normalize_slug(name)).or_default() += 1;
+                }
+            }
+
             for proj in &self.projects {
                 if proj.detection.verified && !proj.detection.executables.is_empty() {
                     continue;
@@ -295,7 +303,8 @@ impl Matcher for HeuristicMatcher {
                 }
                 if let Some(repo_name) = proj.repository.as_ref().and_then(|r| r.name.as_deref()) {
                     let s = normalize_slug(repo_name);
-                    if !is_generic_slug(&s) && !rule_slugs.contains(&s) {
+                    let is_shared = repo_uses.get(&s).is_some_and(|uses| *uses > 1);
+                    if !is_shared && !is_generic_slug(&s) && !rule_slugs.contains(&s) {
                         rule_slugs.push(s);
                     }
                 }

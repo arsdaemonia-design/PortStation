@@ -109,19 +109,11 @@ export interface VirusTotalReport {
   total?: number;
   positives?: number;
   permalink?: string;
-  popular_threat_label?: string;
-  popularThreatLabel?: string;
-  threat_classification?: string;
-  threatClassification?: string;
-  defender_clean?: boolean;
-  defenderClean?: boolean;
-  microsoft_defender_clean?: boolean;
-  microsoftDefenderClean?: boolean;
-  kaspersky_clean?: boolean;
-  kasperskyClean?: boolean;
-  bitdefender_clean?: boolean;
-  bitdefenderClean?: boolean;
-  scan_date?: string;
+  popularThreatLabel?: string | null;
+  /** `null` when the engine gave no verdict. */
+  defenderClean?: boolean | null;
+  kasperskyClean?: boolean | null;
+  bitdefenderClean?: boolean | null;
   message?: string;
 }
 

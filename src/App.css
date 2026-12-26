@@ -3753,6 +3753,12 @@ body {
   color: #3fb950;
 }
 
+.security-vt-badge.is-neutral {
+  background: rgba(56, 139, 253, 0.1);
+  border: 1px solid rgba(56, 139, 253, 0.35);
+  color: #79c0ff;
+}
+
 .security-vt-badge.is-heuristic {
   background: rgba(210, 153, 34, 0.12);
   border: 1px solid rgba(210, 153, 34, 0.35);

@@ -1,14 +1,16 @@
 # PortStation
 
-Launcher y gestor local de preservación de descompilaciones y ports nativos. La arquitectura contempla Windows, Linux / Steam Deck, Android y macOS; el paquete portable disponible actualmente es **Windows x64**. Los demás targets necesitan builds y pruebas nativas antes de considerarse distribuidos.
+Launcher y gestor local de preservación de descompilaciones y ports nativos. Cada release publica paquetes para **Windows x64** (`.zip` y `.exe`), **Linux x86_64 / Steam Deck** (`.tar.gz`), **macOS ARM64** (`.dmg`) y **Android ARM64** (`.apk`).
 
 ## Características principales
 
-- **Catálogo curado de proyectos comunitarios:** Catálogo sincronizable remotamente con ports, recompilaciones estáticas y descompilaciones nativas.
+- **Catálogo curado de proyectos comunitarios:** 281 fichas de repositorios en GitHub, GitLab y Forgejo. Catálogo sincronizable remotamente con ports, recompilaciones estáticas y descompilaciones nativas.
 - **Escáner Heurístico Inteligente:** Detección automática de ejecutables, firmas y carpetas de ports.
 - **Sincronización Dinámica de Catálogo:** Actualizaciones del catálogo de juegos (`ports_db.json`) directamente desde GitHub sin requerir una nueva instalación de la app.
 - **Actualización asistida de PortStation en Windows:** Descarga el ejecutable desde la release, comprueba su SHA-256 y usa un auxiliar para cerrar, reemplazar y volver a abrir la app.
-- **Hash SHA-256 y consulta VirusTotal:** Calcula hashes locales y permite consultar la reputación de VirusTotal. Esto no verifica firma digital ni garantiza que un binario sea seguro.
+- **Hash SHA-256 y VirusTotal:** Calcula hashes locales y consulta su reputación. Con tu propia clave gratuita, cada descarga del catálogo se comprueba; si VirusTotal no la conoce, se le envía el paquete (hasta 650 MB) y se te avisa antes de extraerlo si hay detecciones. Los paquetes enviados se comparten con los socios de VirusTotal. Nunca se envían ROMs ni otros archivos tuyos. Un resultado limpio no garantiza que un binario sea seguro.
+- **Descargas y paquetes protegidos:** Solo se descarga de las releases del repositorio registrado. Se rechazan paquetes con enlaces simbólicos, rutas que salgan de la carpeta o nombres típicos de malware, y se avisa si incluyen scripts.
+- **Dos interfaces:** PortCave Clásico y Cinema Modern.
 - **Personalización de Arte y Metadatos:** Carátulas, artes de disco/cartucho y notas técnicas.
 - **Navegación Total con Gamepad:** Soporte integrado para mandos Xbox, PlayStation y mandos genéricos.
 
@@ -26,7 +28,9 @@ Launcher y gestor local de preservación de descompilaciones y ports nativos. La
 
 La carpeta de PortStation debe permitir escritura. Si está en una ubicación protegida o la release no publica un digest verificable, usa el ZIP manual: cierra PortStation, extrae el paquete y reemplaza `PortStation.exe` en la carpeta original. No abras la copia directamente desde Descargas, porque eso deja la versión anterior intacta.
 
-En Linux y macOS, esta release publica un archivo `.tar.gz`: descarga el paquete de tu sistema, cierra PortStation, extrae el ejecutable y reemplaza la copia existente. En Android se descarga el `.apk` y se instala desde el sistema; Android solicitará confirmar la instalación. El botón asistido de reemplazo se limita a Windows en esta versión. El workflow actual distribuye Linux/macOS como ejecutables portables, no como paquetes administrados por una tienda.
+En Linux, descarga el `.tar.gz`, cierra PortStation, extrae el ejecutable y reemplaza la copia existente. En macOS, abre el `.dmg` y arrastra PortStation a Aplicaciones. En Android se descarga el `.apk` y se instala desde el sistema; Android solicitará confirmar la instalación. El botón asistido de reemplazo se limita a Windows en esta versión.
+
+**Android, desde la 0.1.8 o anteriores:** aquellas versiones se firmaron con claves temporales, así que hay que desinstalar PortStation una última vez antes de instalar la 0.1.9. Exporta antes tu respaldo JSON. Las siguientes se actualizarán con normalidad.
 
 Las versiones anteriores no reciben notificaciones push cuando PortStation está cerrada. Las versiones que ya incluyen el chequeo de actualizaciones consultan GitHub al abrirse y muestran la actualización disponible; para instalar el auxiliar hace falta actualizar manualmente a una release que lo incluya una vez.
 
@@ -44,3 +48,11 @@ npm run tauri dev    # Ejecutar en entorno de escritorio Tauri
 npm run build        # Compilar frontend
 cargo test --manifest-path src-tauri/Cargo.toml --lib # Pruebas unitarias
 ```
+
+Para probar la interfaz desde otro dispositivo de una red de confianza, define `PORTSTATION_LAN=1` antes de `npm run dev`. Por defecto el servidor de desarrollo solo es accesible desde este equipo.
+
+### Publicar una release
+
+1. La primera vez, ejecuta `scripts/setupAndroidSigning.ps1` y guarda los tres secretos que indica en GitHub. Conserva una copia del keystore: sin él, Android no podrá actualizar la app.
+2. Sube la misma versión en `package.json`, `src-tauri/Cargo.toml` y `src-tauri/tauri.conf.json`.
+3. Publica el tag `vX.Y.Z`. La release solo se crea si compilan las cuatro plataformas. Para una prueba sin publicar, lanza el workflow a mano desde la pestaña Actions.

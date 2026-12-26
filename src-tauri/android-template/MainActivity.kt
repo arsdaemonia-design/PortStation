@@ -32,15 +32,26 @@ class MainActivity : TauriActivity() {
 }
 
 class PortStationBridge(private val activity: MainActivity) {
+  private fun isHttps(uri: Uri): Boolean =
+    uri.scheme.equals("https", ignoreCase = true) && !uri.host.isNullOrEmpty() && uri.userInfo == null
+
+  private fun isPackageHost(uri: Uri): Boolean =
+    isHttps(uri) && uri.host?.lowercase() in PACKAGE_HOSTS
+
+  private companion object {
+    val PACKAGE_HOSTS = setOf("github.com", "gitlab.com", "git.magicbean.dev", "git.eden-emu.dev")
+  }
+
   @JavascriptInterface
   fun downloadFile(url: String, fileName: String): String {
+    if (!isPackageHost(Uri.parse(url))) return "ERROR:Dominio de descarga no autorizado"
     return try {
       val safeName = fileName.replace(Regex("[^a-zA-Z0-9._-]"), "_").ifEmpty { "portstation-package.apk" }
       val dm = activity.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
       val request = DownloadManager.Request(Uri.parse(url))
         .setTitle(safeName)
         .setDescription("Descargando paquete desde PortStation")
-        .addRequestHeader("User-Agent", "Mozilla/5.0 (Linux; Android 14) PortStation/0.1.1")
+        .addRequestHeader("User-Agent", "Mozilla/5.0 (Linux; Android 14) PortStation")
         .addRequestHeader("Accept", "application/octet-stream, */*")
         .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
         .setAllowedOverMetered(true)
@@ -66,6 +77,7 @@ class PortStationBridge(private val activity: MainActivity) {
 
   @JavascriptInterface
   fun openExternalUrl(url: String): Boolean {
+    if (!isHttps(Uri.parse(url))) return false
     return try {
       val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

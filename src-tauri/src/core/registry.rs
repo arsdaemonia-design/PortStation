@@ -86,6 +86,8 @@ impl EmbeddedSeedRegistry {
         let seed_json = include_str!("../../ports_db.json");
         let json_str = appdata_json
             .map(|user_json| merge_missing_seed_entries(&user_json, seed_json))
+            // A damaged local file must not leave the whole catalog empty.
+            .filter(|merged| serde_json::from_str::<PortsDbFile>(merged).is_ok())
             .unwrap_or_else(|| seed_json.to_string());
 
         match serde_json::from_str::<PortsDbFile>(&json_str) {
@@ -156,6 +158,20 @@ fn merge_missing_seed_entries(user_json: &str, seed_json: &str) -> String {
     let Ok(seed_catalog) = serde_json::from_str::<serde_json::Value>(seed_json) else {
         return user_json.to_string();
     };
+    let seed_is_newer = {
+        let version = |catalog: &serde_json::Value| {
+            catalog
+                .get("catalog_version")
+                .and_then(serde_json::Value::as_str)
+                .map(str::to_string)
+        };
+        match (version(&seed_catalog), version(&user_catalog)) {
+            (Some(seed), Some(user)) => {
+                crate::compare_semver_strings(&seed, &user) == "update_available"
+            }
+            _ => false,
+        }
+    };
     let (Some(user_games), Some(seed_games)) = (
         user_catalog
             .get_mut("games")
@@ -184,6 +200,10 @@ fn merge_missing_seed_entries(user_json: &str, seed_json: &str) -> String {
             merge_merge_group_id(existing, seed_game);
             merge_project_art(existing, seed_game);
             repair_moved_repository(existing, seed_game);
+            migrate_shared_cps_project_id(existing, seed_game);
+            if seed_is_newer {
+                refresh_curated_fields(existing, seed_game);
+            }
         }
         let exists = user_games
             .iter()
@@ -431,8 +451,85 @@ pub(crate) fn repair_moved_repository(existing: &mut serde_json::Value, seed: &s
     }
 }
 
+/// Every CPS-1/CPS-2 game used to share the project id "cps2recomp", so installing one
+/// marked all of them as installed.
+fn migrate_shared_cps_project_id(
+    existing: &mut serde_json::Value,
+    source: &serde_json::Value,
+) -> bool {
+    if existing.pointer("/project/id").and_then(serde_json::Value::as_str) != Some("cps2recomp") {
+        return false;
+    }
+    let Some(new_id) = source.pointer("/project/id").filter(|id| id.is_string()) else {
+        return false;
+    };
+    if new_id.as_str() == Some("cps2recomp") {
+        return false;
+    }
+    existing["project"]["id"] = new_id.clone();
+    true
+}
+
+/// Brings catalog-owned fields up to date with a newer catalog. Titles and artwork are
+/// always kept, and entries edited by the user only receive technical data that the
+/// editor cannot change. Returns whether anything changed.
+pub(crate) fn refresh_curated_fields(
+    existing: &mut serde_json::Value,
+    source: &serde_json::Value,
+) -> bool {
+    let mut changed = migrate_shared_cps_project_id(existing, source);
+    let user_edited =
+        existing.get("user_edited").and_then(serde_json::Value::as_bool) == Some(true);
+    let (Some(project), Some(source_project)) = (
+        existing.get_mut("project").and_then(serde_json::Value::as_object_mut),
+        source.get("project").and_then(serde_json::Value::as_object),
+    ) else {
+        return changed;
+    };
+
+    let mut copy = |key: &str| {
+        if let Some(value) = source_project.get(key).filter(|value| !value.is_null()) {
+            if project.get(key) != Some(value) {
+                project.insert(key.to_string(), value.clone());
+                changed = true;
+            }
+        }
+    };
+    copy("supported_games");
+    copy("supported_platforms");
+    copy("supported_platforms_complete");
+    copy("requires_original_assets");
+    if source_project
+        .get("detection")
+        .and_then(|rule| rule.get("verified"))
+        .and_then(serde_json::Value::as_bool)
+        == Some(true)
+    {
+        copy("detection");
+    }
+    if !user_edited {
+        for key in ["name", "method", "author", "features", "technical_notes", "repository"] {
+            copy(key);
+        }
+        // `repository_url` takes precedence when present, so it must follow the move.
+        let source_url = source_project.get("repository_url").cloned();
+        if source_project.contains_key("repository")
+            && project.get("repository_url").is_some_and(|url| Some(url) != source_url.as_ref())
+        {
+            project.remove("repository_url");
+            if let Some(url) = source_url {
+                project.insert("repository_url".to_string(), url);
+            }
+            changed = true;
+        }
+    }
+    changed
+}
+
 fn merge_merge_group_id(existing: &mut serde_json::Value, seed: &serde_json::Value) {
-    if seed.pointer("/project/id").and_then(serde_json::Value::as_str) == Some("cps2recomp") {
+    if seed.get("merge_group_id").and_then(serde_json::Value::as_str)
+        == Some("cps1-cps2-recomp-collection")
+    {
         if let Some(object) = existing.as_object_mut() {
             object.insert(
                 "merge_group_id".to_string(),
@@ -632,6 +729,21 @@ impl Registry for EmbeddedSeedRegistry {
 #[cfg(test)]
 mod tests {
     use super::{merge_missing_seed_entries, PortsDbFile};
+
+    #[test]
+    fn project_ids_are_unique_and_old_shared_ids_are_migrated() {
+        let seed = include_str!("../../ports_db.json");
+        let catalog: PortsDbFile = serde_json::from_str(seed).unwrap();
+        let mut seen = std::collections::HashSet::new();
+        for game in &catalog.games {
+            assert!(seen.insert(game.project.id.clone()), "duplicate {}", game.project.id);
+        }
+
+        let old = r#"{"catalog_version":"2.24.2","games":[{"id":"cps2-street-fighter-alpha","title":"SFA","original_platforms":["CPS-2"],"project":{"id":"cps2recomp","name":"X","method":"STATIC_RECOMP"}}]}"#;
+        let merged: PortsDbFile =
+            serde_json::from_str(&merge_missing_seed_entries(old, seed)).unwrap();
+        assert_eq!(merged.games[0].project.id, "cps2-street-fighter-alpha");
+    }
 
     #[test]
     fn embedded_catalog_deserializes_and_contains_new_projects() {

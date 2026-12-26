@@ -1,5 +1,5 @@
 {
-  "catalog_version": "2.24.2",
+  "catalog_version": "2.24.3",
   "games": [
     {
       "artwork": {
@@ -9497,7 +9497,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps2-super-street-fighter-ii",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -9599,7 +9599,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps2-super-street-fighter-ii-turbo",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -9701,7 +9701,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps2-hyper-street-fighter-ii",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -9803,7 +9803,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps2-street-fighter-alpha",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -9905,7 +9905,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps2-street-fighter-alpha-2",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -10007,7 +10007,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps2-street-fighter-zero-2-alpha",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -10109,7 +10109,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps2-street-fighter-alpha-3",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -10211,7 +10211,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps2-super-gem-fighter-mini-mix",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -10313,7 +10313,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps2-x-men-children-of-the-atom",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -10415,7 +10415,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps2-marvel-super-heroes",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -10517,7 +10517,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps2-x-men-vs-street-fighter",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -10619,7 +10619,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps2-marvel-super-heroes-vs-street-fighter",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -10721,7 +10721,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps2-marvel-vs-capcom",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -10823,7 +10823,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps2-super-puzzle-fighter-ii-turbo",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -10925,7 +10925,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps2-darkstalkers-the-night-warriors",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -11027,7 +11027,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps2-night-warriors-darkstalkers-revenge",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -11129,7 +11129,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps2-cyberbots-fullmetal-madness",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -11231,7 +11231,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps2-vampire-savior",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -11333,7 +11333,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps2-vampire-savior-2",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -11435,7 +11435,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps2-vampire-hunter-2",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -11537,7 +11537,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps2-vampire-savior-definitive",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -11639,7 +11639,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps2-alien-vs-predator",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -11741,7 +11741,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps1-street-fighter-ii-the-world-warrior",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -11843,7 +11843,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps1-street-fighter-ii-champion-edition",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -11945,7 +11945,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps1-street-fighter-ii-hyper-fighting",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -12047,7 +12047,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps1-ghouls-n-ghosts",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -12149,7 +12149,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps1-cadillacs-and-dinosaurs",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -12251,7 +12251,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps1-the-punisher",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -12353,7 +12353,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps2-giga-wing",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -12455,7 +12455,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps2-progear",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",
@@ -12557,7 +12557,7 @@
           "La persona elige qué juegos instalar o incluir en su colección; cada título requiere su ROM set compatible y los archivos originales propios.",
           "No es emulación: el programa arcade se recompila a C++ y usa un runtime compartido del proyecto."
         ],
-        "id": "cps2recomp",
+        "id": "cps2-dimahoo",
         "method": "STATIC_RECOMP",
         "name": "CPS-2 Recomp",
         "port_art_url": "/games/cps1-cps2-recomp/cover.png",

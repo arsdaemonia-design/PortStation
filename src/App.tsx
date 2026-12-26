@@ -63,6 +63,19 @@ import { CURIOSITIES, getRandomCuriosity, Curiosity } from './data/curiosities';
 import { CuriosityCard, CuriosityToast, playCuriosityChime } from './components/CuriosityCard';
 import { hasCommunityPort, isAbandonware } from './utils/gameClassification';
 import { groupReleaseAssets } from './utils/assetMatcher';
+import {
+  DownloadScan,
+  GameLaunchOptions,
+  describeDownloadScan,
+  getVirusTotalVerdict,
+  isHttpsUrl,
+  isLocalPath,
+  isScanRunning,
+  isTrustedPackageUrl,
+  pickEditableMetadata,
+  sanitizeCustomMetadata,
+  sanitizeLaunchOptions,
+} from './utils/security';
 
 interface GitHubReleaseAsset {
   name: string;
@@ -93,6 +106,17 @@ interface GitHubUpdateCheck {
   current_version?: string | null;
   latest_version?: string | null;
   releases: GitHubReleaseInfo[];
+}
+
+interface VirusTotalAnalysis {
+  status: string;
+  positives: number;
+  total: number;
+}
+
+interface ExtractedPackage {
+  path: string;
+  scripts: string[];
 }
 
 type SettingsTab = 'library' | 'appearance' | 'updates' | 'security';
@@ -561,11 +585,6 @@ const ArrowCarousel: React.FC<ArrowCarouselProps> = ({
   );
 };
 
-interface GameLaunchOptions {
-  args: string;
-  useWine?: boolean;
-  wineBinary?: string;
-}
 
 function splitCliArgs(raw: string): string[] {
   const args: string[] = [];
@@ -708,6 +727,8 @@ export const App: React.FC = () => {
   const [catalogDownloadedPaths, setCatalogDownloadedPaths] = useState<Record<string, string>>({});
   const [catalogDownloadedVersions, setCatalogDownloadedVersions] = useState<Record<string, string>>({});
   const [extractingCatalogId, setExtractingCatalogId] = useState<string | null>(null);
+  const [downloadScans, setDownloadScans] = useState<Record<string, DownloadScan>>({});
+  const downloadScanRuns = useRef<Record<string, number>>({});
   const [coverErrors, setCoverErrors] = useState<Record<string, boolean>>({});
   const [favoriteGameIds, setFavoriteGameIds] = useState<string[]>(() => {
     try {
@@ -853,6 +874,7 @@ export const App: React.FC = () => {
           cardDensity: 'comfortable' as CardDensity,
           cinemaRowsMode: true,
           virusTotalApiKey: '',
+          virusTotalAutoScan: true,
           githubToken: '',
           appRepositoryUrl: 'https://github.com/arsdaemonia-design/PortStation',
           ...parsed
@@ -875,6 +897,7 @@ export const App: React.FC = () => {
       cardDensity: 'comfortable' as CardDensity,
       cinemaRowsMode: true,
       virusTotalApiKey: '',
+      virusTotalAutoScan: true,
       githubToken: '',
       appRepositoryUrl: 'https://github.com/arsdaemonia-design/PortStation'
     };
@@ -1343,7 +1366,7 @@ export const App: React.FC = () => {
             if (customMeta[g.id]) {
               return {
                 ...g,
-                ...customMeta[g.id],
+                ...pickEditableMetadata(customMeta[g.id]),
               };
             }
             return g;
@@ -1982,6 +2005,8 @@ export const App: React.FC = () => {
       }
     } catch (err) {
       console.error('Error changing executable:', err);
+      setLaunchMessage(`No se pudo guardar el ejecutable: ${err}`);
+      setTimeout(() => setLaunchMessage(null), 5000);
     }
   };
 
@@ -2098,11 +2123,17 @@ export const App: React.FC = () => {
 
   const handleOpenBrowser = async (url?: string | null) => {
     if (!url) return;
+    if (!isHttpsUrl(url)) {
+      setLaunchMessage('Enlace bloqueado: solo se abren direcciones HTTPS.');
+      setTimeout(() => setLaunchMessage(null), 4000);
+      return;
+    }
     const androidBridge = getAndroidBridge();
     if (androidBridge) {
       const cleanUrl = url.split('?')[0].toLowerCase();
       if (
         androidBridge.downloadFile &&
+        isTrustedPackageUrl(url) &&
         (cleanUrl.endsWith('.apk') || cleanUrl.endsWith('.zip') || cleanUrl.endsWith('.7z') || cleanUrl.endsWith('.tar.gz'))
       ) {
         const fileName = url.split('/').pop()?.split('?')[0] || 'portstation-package.apk';
@@ -2232,6 +2263,81 @@ export const App: React.FC = () => {
     }
   };
 
+  /**
+   * Checks a downloaded package in VirusTotal and uploads it when it is still unknown.
+   * Runs in the background; the extraction step reads the result.
+   */
+  const scanDownloadedPackage = async (portId: string, filePath: string, sha256: string) => {
+    const apiKey = settings.virusTotalApiKey?.trim();
+    const run = (downloadScanRuns.current[portId] || 0) + 1;
+    downloadScanRuns.current[portId] = run;
+    const permalink = `https://www.virustotal.com/gui/file/${sha256}`;
+    // A newer download of the same port makes this run obsolete.
+    const update = (scan: Omit<DownloadScan, 'filePath' | 'permalink'>) => {
+      if (downloadScanRuns.current[portId] !== run) return false;
+      setDownloadScans((previous) => ({ ...previous, [portId]: { ...scan, filePath, permalink } }));
+      return true;
+    };
+    const finish = (positives: number, total: number) =>
+      update({ state: positives > 0 ? 'flagged' : 'clean', positives, total });
+    const wait = (seconds: number) => new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+
+    if (!apiKey) {
+      update({ state: 'unavailable', detail: 'añade tu clave gratuita en Configuración → Seguridad & API.' });
+      return;
+    }
+    if (!settings.virusTotalAutoScan) {
+      update({ state: 'unavailable', detail: 'el análisis automático está desactivado.' });
+      return;
+    }
+    try {
+      update({ state: 'checking' });
+      const report = await invoke<VirusTotalReport>('check_virustotal_report', { sha256, apiKey });
+      if (report.found) {
+        finish(report.positives ?? 0, report.total ?? 0);
+        return;
+      }
+      if (!update({ state: 'uploading' })) return;
+      const analysisId = await invoke<string>('submit_download_to_virustotal', { filePath, apiKey });
+      if (!update({ state: 'analyzing' })) return;
+      // The free API allows 4 requests per minute.
+      const deadline = Date.now() + 15 * 60 * 1000;
+      while (Date.now() < deadline) {
+        await wait(25);
+        if (downloadScanRuns.current[portId] !== run) return;
+        try {
+          const analysis = await invoke<VirusTotalAnalysis>('check_virustotal_analysis', { analysisId, apiKey });
+          if (analysis.status !== 'completed') continue;
+          if (analysis.total > 0) finish(analysis.positives, analysis.total);
+          else update({ state: 'unavailable', detail: 'el análisis terminó sin resultados de los motores.' });
+          return;
+        } catch (error) {
+          if (!String(error).includes('VT_RATE_LIMITED')) throw error;
+          await wait(35);
+        }
+      }
+      update({ state: 'unavailable', detail: 'el análisis sigue en cola. Ábrelo en la web más tarde.' });
+    } catch (error) {
+      update({ state: 'unavailable', detail: String(error).replace(/^VT_[A-Z_]+:\s*/, '') });
+    }
+  };
+
+  /** Android downloads happen outside the app, so only the published hash can be checked. */
+  const confirmKnownHash = async (asset: GitHubReleaseAsset): Promise<boolean> => {
+    const sha256 = asset.digest?.replace(/^sha256:/, '');
+    const apiKey = settings.virusTotalApiKey?.trim();
+    if (!sha256 || !apiKey || !settings.virusTotalAutoScan) return true;
+    try {
+      const report = await invoke<VirusTotalReport>('check_virustotal_report', { sha256, apiKey });
+      if (!report.found || !report.positives) return true;
+      return window.confirm(
+        `${report.positives}/${report.total} motores de VirusTotal marcaron ${asset.name}.\n\n¿Descargarlo de todos modos?`
+      );
+    } catch {
+      return true;
+    }
+  };
+
   const handleDownloadCatalogZip = async (port: CatalogPort, asset: GitHubReleaseAsset, releaseTag?: string) => {
     const downloadKey = `${port.id}:${asset.name}`;
     if (downloadingCatalogAsset) return;
@@ -2245,6 +2351,7 @@ export const App: React.FC = () => {
           assetDownloadUrl: downloadUrl,
           assetName: asset.name,
         });
+        if (!(await confirmKnownHash(asset))) return;
         const androidBridge = getAndroidBridge();
         if (androidBridge?.downloadFile) {
           const status = androidBridge.downloadFile(downloadUrl, asset.name);
@@ -2284,6 +2391,7 @@ export const App: React.FC = () => {
       setCatalogDownloadMessages((previous) => ({ ...previous, [port.id]: message }));
       setCatalogDownloaded((previous) => ({ ...previous, [port.id]: true }));
       setCatalogDownloadedPaths((previous) => ({ ...previous, [port.id]: result.path }));
+      void scanDownloadedPackage(port.id, result.path, result.sha256);
       if (releaseTag) {
         setCatalogDownloadedVersions((previous) => ({ ...previous, [port.id]: releaseTag }));
       }
@@ -2303,11 +2411,18 @@ export const App: React.FC = () => {
   const handleExtractCatalogPackage = async (port: CatalogPort) => {
     const archivePath = catalogDownloadedPaths[port.id];
     if (!archivePath || extractingCatalogId) return;
+    const scan = downloadScans[port.id];
+    if (scan && (isScanRunning(scan) || scan.state === 'flagged')) {
+      const question = scan.state === 'flagged'
+        ? `${describeDownloadScan(scan)}\n\n¿Extraerlo de todos modos?`
+        : 'El análisis de VirusTotal todavía no termina.\n\n¿Extraer sin esperar el resultado?';
+      if (!window.confirm(question)) return;
+    }
     setExtractingCatalogId(port.id);
     try {
       const targetDir = roots[0]?.path || settings.libraryPath || null;
       const versionTag = catalogDownloadedVersions[port.id] || null;
-      const extractedDir = await invoke<string>('extract_catalog_package', {
+      const extracted = await invoke<ExtractedPackage>('extract_catalog_package', {
         archivePath,
         projectId: port.id,
         targetDir,
@@ -2321,7 +2436,11 @@ export const App: React.FC = () => {
       }
       setCatalogDownloadMessages((previous) => ({
         ...previous,
-        [port.id]: `Instalado y extraído en: ${extractedDir}\nVinculado automáticamente en Biblioteca${versionTag ? ` (${versionTag})` : ''}.`,
+        [port.id]:
+          `Instalado y extraído en: ${extracted.path}\nVinculado automáticamente en Biblioteca${versionTag ? ` (${versionTag})` : ''}.` +
+          (extracted.scripts.length
+            ? `\nIncluye scripts (${extracted.scripts.join(', ')}). PortStation no los ejecuta; revísalos antes de abrirlos.`
+            : ''),
       }));
       await handleScanReal();
       try {
@@ -2384,8 +2503,12 @@ export const App: React.FC = () => {
       if (!parsed || typeof parsed !== 'object') {
         throw new Error('Archivo JSON inválido');
       }
-      if (Array.isArray(parsed.roots) && parsed.roots.length > 0) {
-        setRoots(parsed.roots);
+      const incomingRoots: ScanRoot[] = Array.isArray(parsed.roots)
+        ? parsed.roots.filter((r: unknown): r is ScanRoot => isLocalPath((r as ScanRoot | null)?.path))
+        : [];
+      const skippedRoots = Array.isArray(parsed.roots) ? parsed.roots.length - incomingRoots.length : 0;
+      if (incomingRoots.length > 0) {
+        setRoots(incomingRoots);
       }
       if (parsed.settings && typeof parsed.settings === 'object') {
         const {
@@ -2394,6 +2517,7 @@ export const App: React.FC = () => {
           appRepositoryUrl: _repo,
           ...safeIncoming
         } = parsed.settings;
+        if (!isLocalPath(safeIncoming.libraryPath)) delete safeIncoming.libraryPath;
         setSettings((prev: typeof settings) => ({ ...prev, ...safeIncoming }));
       }
       if (Array.isArray(parsed.favorites)) {
@@ -2414,16 +2538,20 @@ export const App: React.FC = () => {
         setRecentPlayedMap(parsed.recentPlayed);
       }
       if (parsed.launchOptions && typeof parsed.launchOptions === 'object') {
-        setGameLaunchOptions(parsed.launchOptions);
+        setGameLaunchOptions(sanitizeLaunchOptions(parsed.launchOptions));
       }
       if (parsed.customArtwork && typeof parsed.customArtwork === 'object') {
         localStorage.setItem('portstation_custom_artwork', JSON.stringify(parsed.customArtwork));
       }
       if (parsed.customMetadata && typeof parsed.customMetadata === 'object') {
-        localStorage.setItem('portstation_custom_metadata', JSON.stringify(parsed.customMetadata));
+        localStorage.setItem('portstation_custom_metadata', JSON.stringify(sanitizeCustomMetadata(parsed.customMetadata)));
       }
-      await handleScanReal(undefined, Array.isArray(parsed.roots) && parsed.roots.length ? parsed.roots : undefined);
-      setLaunchMessage('Respaldo JSON importado y biblioteca actualizada.');
+      await handleScanReal(undefined, incomingRoots.length ? incomingRoots : undefined);
+      setLaunchMessage(
+        skippedRoots > 0
+          ? `Respaldo importado. Se omitieron ${skippedRoots} carpeta(s) de red; añádelas a mano si son tuyas.`
+          : 'Respaldo JSON importado y biblioteca actualizada.'
+      );
       setTimeout(() => setLaunchMessage(null), 4000);
     } catch (err) {
       alert(`No se pudo importar el respaldo: ${err}`);
@@ -4657,31 +4785,11 @@ export const App: React.FC = () => {
                           );
                         }
 
-                        const positives = report.positives ?? report.malicious ?? 0;
-                        const total = report.total || 71;
-                        const defenderClean = report.microsoft_defender_clean ?? report.defender_clean ?? true;
-                        const kasperskyClean = report.kaspersky_clean ?? report.kasperskyClean ?? true;
-                        const bitdefenderClean = report.bitdefender_clean ?? report.bitdefenderClean ?? true;
-                        const tier1Clean = defenderClean && kasperskyClean && bitdefenderClean;
-
-                        // Low heuristic false positive (common in ports / recompilations)
-                        const isHeuristicFalsePositive = positives > 0 && positives <= 3 && tier1Clean;
-                        const isSafeInGreen = positives === 0 || isHeuristicFalsePositive;
-
+                        const verdict = getVirusTotalVerdict(report);
                         return (
-                          <div
-                            className={`security-vt-badge ${
-                              isSafeInGreen ? 'is-clean' : 'is-warning'
-                            }`}
-                          >
+                          <div className={`security-vt-badge ${verdict.tone}`}>
                             <div className="security-vt-badge-title">
-                              <span>
-                                {positives === 0
-                                  ? `🛡️ 0/${total} Detecciones · Seguro`
-                                  : isHeuristicFalsePositive
-                                  ? `🛡️ ${positives}/${total} Falso Positivo · Seguro (Defender Limpio)`
-                                  : `⚠️ ${positives}/${total} Detecciones · Precaución`}
-                              </span>
+                              <span>{verdict.title}</span>
                               {report.permalink && (
                                 <button
                                   className="btn-vt-link"
@@ -4692,15 +4800,7 @@ export const App: React.FC = () => {
                                 </button>
                               )}
                             </div>
-                            <div className="security-vt-badge-sub">
-                              {positives === 0 ? (
-                                'El ejecutable está verificado y no contiene amenazas registradas en los motores globales.'
-                              ) : isHeuristicFalsePositive ? (
-                                'Microsoft Defender y antivirus principales limpios. La detección es un falso positivo heurístico común en ports recompilados.'
-                              ) : (
-                                report.threat_classification || report.popular_threat_label || 'Se detectaron firmas activas. Revisa el reporte detallado en VirusTotal.'
-                              )}
-                            </div>
+                            <div className="security-vt-badge-sub">{verdict.detail}</div>
                           </div>
                         );
                       }
@@ -5692,6 +5792,27 @@ export const App: React.FC = () => {
                       </div>
                     </div>
                   )}
+
+                  {/* VirusTotal result of the downloaded package */}
+                  {downloadScans[selectedCatalogPort.id] && (() => {
+                    const scan = downloadScans[selectedCatalogPort.id];
+                    const tone = scan.state === 'clean' ? 'is-clean' : scan.state === 'flagged' ? 'is-warning' : 'is-neutral';
+                    return (
+                      <div className={`security-vt-badge ${tone}`} role="status" style={{ marginBottom: '0.75rem' }}>
+                        <div className="security-vt-badge-title" style={{ gap: '0.5rem' }}>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+                            {isScanRunning(scan)
+                              ? <RefreshCw size={13} className="spin" />
+                              : scan.state === 'clean' ? <ShieldCheck size={13} /> : <ShieldAlert size={13} />}
+                            {describeDownloadScan(scan)}
+                          </span>
+                          <button className="btn-vt-link" onClick={() => handleOpenBrowser(scan.permalink)}>
+                            Reporte ↗
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   {/* Releases Content */}
                   {catalogReleaseLoading === selectedCatalogPort.id && !catalogReleaseChecks[selectedCatalogPort.id] ? (
@@ -6692,6 +6813,17 @@ export const App: React.FC = () => {
                         <ExternalLink size={10} />
                       </button>
                     </div>
+                    <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.45rem', marginTop: '0.5rem', fontSize: '0.76rem', color: '#c9d1d9', cursor: 'pointer' }}>
+                      <input
+                        type="checkbox"
+                        checked={settings.virusTotalAutoScan !== false}
+                        onChange={(e) => setSettings({ ...settings, virusTotalAutoScan: e.target.checked })}
+                      />
+                      <span>
+                        Analizar cada descarga del catálogo. Si VirusTotal no la conoce, se le envía el paquete público
+                        (hasta 650 MB) y sus socios podrán verlo. Nunca se envían ROMs ni otros archivos tuyos.
+                      </span>
+                    </label>
                   </div>
 
                   <div>

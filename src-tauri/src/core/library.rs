@@ -80,17 +80,18 @@ impl DatabaseManager {
         Ok(())
     }
 
+    /// Rows are keyed by project id while the interface works with game ids, so both are
+    /// accepted. Returns how many rows changed.
     pub fn update_executable_path(
         &self,
         id: &str,
         executable_path: &str,
         working_dir: &str,
-    ) -> Result<()> {
+    ) -> Result<usize> {
         self.conn.execute(
-            "UPDATE installations SET executable_path = ?1, working_dir = ?2 WHERE id = ?3",
+            "UPDATE installations SET executable_path = ?1, working_dir = ?2 WHERE id = ?3 OR game_id = ?3",
             params![executable_path, working_dir, id],
-        )?;
-        Ok(())
+        )
     }
 
     pub fn list_installations(&self) -> Result<Vec<Installation>> {
@@ -152,5 +153,13 @@ mod tests {
         assert_eq!(list.len(), 1);
         assert_eq!(list[0].id, "fake-1");
         assert_eq!(list[0].status, MatchStatus::VERIFIED);
+
+        // The interface only knows the game id.
+        let changed = db
+            .update_executable_path("twilight-princess", "E:/Other/Dusklight.exe", "E:/Other")
+            .unwrap();
+        assert_eq!(changed, 1);
+        assert_eq!(db.list_installations().unwrap()[0].working_dir, "E:/Other");
+        assert_eq!(db.update_executable_path("missing", "x", "y").unwrap(), 0);
     }
 }

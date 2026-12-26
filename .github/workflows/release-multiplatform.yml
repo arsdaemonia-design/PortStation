@@ -7,10 +7,47 @@ on:
       - 'v*'
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
+  preflight:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Check Version and Signing Key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          PACKAGE=$(jq -r .version package.json)
+          TAURI=$(jq -r .version src-tauri/tauri.conf.json)
+          CARGO=$(sed -n 's/^version = "\(.*\)"/\1/p' src-tauri/Cargo.toml | head -n 1)
+          if [ "$PACKAGE" != "$TAURI" ] || [ "$PACKAGE" != "$CARGO" ]; then
+            echo "::error::Versions differ: package.json $PACKAGE, tauri.conf.json $TAURI, Cargo.toml $CARGO"
+            exit 1
+          fi
+          case "$GITHUB_REF" in
+            refs/tags/v*)
+              if [ "$GITHUB_REF_NAME" != "v$PACKAGE" ]; then
+                echo "::error::Tag $GITHUB_REF_NAME does not match version $PACKAGE"
+                exit 1
+              fi
+              if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ]; then
+                echo "::error::Missing Android signing secrets. Run scripts/setupAndroidSigning.ps1 and add them in Settings > Secrets > Actions."
+                exit 1
+              fi
+              ;;
+          esac
+
   build-desktop:
+    needs: preflight
     strategy:
       fail-fast: false
       matrix:
@@ -35,7 +72,7 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Install Linux System Dependencies (WebKitGTK 4.1)
         if: matrix.os == 'ubuntu-22.04'
@@ -54,16 +91,16 @@ jobs:
             patchelf
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: 'npm'
 
       - name: Setup Rust Toolchain
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
 
       - name: Rust Cache
-        uses: Swatinem/rust-cache@v2
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           workspaces: './src-tauri -> target'
 
@@ -124,38 +161,29 @@ jobs:
           hdiutil create -volname "PortStation" -srcfolder dist-dmg -ov -format UDZO "${{ matrix.archive_name }}"
 
       - name: Upload Build Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ${{ matrix.archive_name }}
-          path: ${{ matrix.archive_name }}
-
-      - name: Attach to GitHub Release (on Tag Push)
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: ${{ matrix.archive_name }}
-          generate_release_notes: true
-
-      - name: Attach Windows updater executable (on Tag Push)
-        if: startsWith(github.ref, 'refs/tags/v') && matrix.os == 'windows-latest'
-        uses: softprops/action-gh-release@v2
-        with:
-          files: PortStation-windows-x64.exe
+          path: |
+            ${{ matrix.archive_name }}
+            ${{ matrix.os == 'windows-latest' && 'PortStation-windows-x64.exe' || matrix.archive_name }}
+          if-no-files-found: error
 
   build-android:
+    needs: preflight
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: 'npm'
 
       - name: Setup Java 17 (Temurin)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -173,12 +201,12 @@ jobs:
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/26.3.11579264" >> $GITHUB_ENV
 
       - name: Setup Rust with Android ARM64 Target
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
 
       - name: Rust Cache (Android)
-        uses: Swatinem/rust-cache@v2
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           workspaces: './src-tauri -> target'
           key: android-arm64
@@ -204,27 +232,64 @@ jobs:
           npx tauri android build --apk --target aarch64 --ci
 
       - name: Sign & Package Installable Android APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
-          UNSIGNED_APK=$(find src-tauri/gen/android/app/build/outputs/apk -name "*.apk" | head -n 1)
-          echo "Found APK: $UNSIGNED_APK"
+          UNSIGNED_APK=$(find src-tauri/gen/android/app/build/outputs/apk -name "*unsigned*.apk" | head -n 1)
+          test -n "$UNSIGNED_APK" || { echo "::error::Unsigned APK not found"; exit 1; }
           BUILD_TOOLS_DIR=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
-          if [[ "$UNSIGNED_APK" == *"unsigned"* ]]; then
-            keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-            "$BUILD_TOOLS_DIR/zipalign" -v -p 4 "$UNSIGNED_APK" aligned.apk
-            "$BUILD_TOOLS_DIR/apksigner" sign --ks debug.keystore --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out PortStation-android-arm64.apk aligned.apk
+          KEYSTORE="$RUNNER_TEMP/portstation.keystore"
+          trap 'rm -f "$KEYSTORE"' EXIT
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
           else
-            cp "$UNSIGNED_APK" PortStation-android-arm64.apk
+            # The preflight job rejects tags without a key, so this is always a test build.
+            echo "::warning::No signing key configured: this APK uses a throwaway key and cannot update an installed app."
+            export KEYSTORE_PASSWORD=android
+            KEY_ALIAS=androiddebugkey
+            keytool -genkeypair -keystore "$KEYSTORE" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" \
+              -keyalg RSA -keysize 2048 -validity 30 -dname "CN=PortStation Test"
           fi
+          "$BUILD_TOOLS_DIR/zipalign" -p 4 "$UNSIGNED_APK" aligned.apk
+          "$BUILD_TOOLS_DIR/apksigner" sign --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD --out PortStation-android-arm64.apk aligned.apk
+          "$BUILD_TOOLS_DIR/apksigner" verify --print-certs PortStation-android-arm64.apk
 
       - name: Upload Android APK Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: PortStation-android-arm64.apk
           path: PortStation-android-arm64.apk
+          if-no-files-found: error
 
-      - name: Attach Android APK to GitHub Release (on Tag Push)
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+  # Runs only when every platform succeeded, so a release is always complete.
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-desktop, build-android]
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download Build Artifacts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          files: PortStation-android-arm64.apk
+          path: release-files
+          merge-multiple: true
+
+      - name: Verify Release Files
+        working-directory: release-files
+        run: |
+          for file in PortStation-windows-x64.zip PortStation-windows-x64.exe \
+            PortStation-linux-x86_64.tar.gz PortStation-macos-arm64.dmg PortStation-android-arm64.apk; do
+            test -s "$file" || { echo "::error::Missing $file"; exit 1; }
+          done
+          sha256sum PortStation-* | tee SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          files: release-files/*
+          fail_on_unmatched_files: true
           generate_release_notes: true

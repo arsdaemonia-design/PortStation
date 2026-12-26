@@ -1,4 +1,5 @@
 pub mod core;
+pub mod virustotal;
 
 use crate::core::launcher::{LaunchRunner, SafeProcessLauncher};
 use crate::core::library::DatabaseManager;
@@ -184,6 +185,15 @@ pub struct CatalogInfoDTO {
 
 static APP_DATA_DIR_OVERRIDE: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
 
+/// Unit tests must never read or write the developer's real library.
+#[cfg(test)]
+pub fn get_portstation_data_dir() -> Result<PathBuf, String> {
+    let p = std::env::temp_dir().join(format!("portstation-tests-{}", std::process::id()));
+    std::fs::create_dir_all(&p).map_err(|e| e.to_string())?;
+    Ok(p)
+}
+
+#[cfg(not(test))]
 pub fn get_portstation_data_dir() -> Result<PathBuf, String> {
     if let Ok(custom) = std::env::var("PORTSTATION_DATA_DIR") {
         let p = PathBuf::from(custom);
@@ -236,23 +246,54 @@ pub fn get_portstation_data_dir() -> Result<PathBuf, String> {
     Ok(p)
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct VirusTotalAuditResult {
-    pub sha256: String,
-    pub found: bool,
-    pub malicious: u32,
-    pub suspicious: u32,
-    pub undetected: u32,
-    pub total: u32,
-    pub popular_threat_label: Option<String>,
-    pub defender_clean: bool,
-    pub kaspersky_clean: bool,
-    pub bitdefender_clean: bool,
-    pub permalink: String,
-    pub positives: u32,
-    pub microsoft_defender_clean: bool,
-    pub threat_classification: Option<String>,
+/// Serializes every read-modify-write of the local catalog.
+static CATALOG_WRITE_LOCK: Mutex<()> = Mutex::new(());
+
+fn lock_catalog() -> std::sync::MutexGuard<'static, ()> {
+    CATALOG_WRITE_LOCK
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
+/// Backs up the current catalog and replaces it atomically, so a crash or a full disk
+/// can never leave a truncated `ports_db.json`.
+fn write_catalog_file(dir: &Path, json: &str) -> Result<(), String> {
+    let file_path = dir.join("ports_db.json");
+    if file_path.exists() {
+        let _ = std::fs::copy(&file_path, dir.join("ports_db.bak"));
+    }
+    let temp_path = dir.join("ports_db.json.tmp");
+    let result = (|| -> std::io::Result<()> {
+        let mut file = std::fs::File::create(&temp_path)?;
+        file.write_all(json.as_bytes())?;
+        file.sync_all()?;
+        drop(file);
+        std::fs::rename(&temp_path, &file_path)
+    })();
+    result.map_err(|e| {
+        let _ = std::fs::remove_file(&temp_path);
+        format!("No se pudo guardar el catálogo local: {}", e)
+    })
+}
+
+/// Helper process that does not flash a console window on Windows.
+fn hidden_command(program: &str) -> std::process::Command {
+    #[allow(unused_mut)]
+    let mut command = std::process::Command::new(program);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x08000000);
+    }
+    command
+}
+
+/// Large transfers are bounded by inactivity, not by total duration.
+fn download_agent() -> ureq::Agent {
+    ureq::AgentBuilder::new()
+        .timeout_connect(std::time::Duration::from_secs(20))
+        .timeout_read(std::time::Duration::from_secs(60))
+        .build()
 }
 
 pub fn compute_sha256_of_file(file_path: &Path) -> Result<String, String> {
@@ -588,6 +629,9 @@ fn list_catalog_ports(state: State<AppState>) -> Result<Vec<CatalogPortDTO>, Str
         .list_installations()
         .map_err(|e| format!("No se pudieron leer las instalaciones: {}", e))?
         .into_iter()
+        .filter(|installation| {
+            cfg!(target_os = "android") || Path::new(&installation.executable_path).exists()
+        })
         .map(|installation| installation.project_id)
         .collect();
 
@@ -754,7 +798,7 @@ fn open_directory_in_os(directory: &Path) -> Result<(), String> {
     Ok(())
 }
 
-fn extract_https_host(url: &str) -> Option<String> {
+pub(crate) fn extract_https_host(url: &str) -> Option<String> {
     let trimmed = url.trim();
     let rest = trimmed.strip_prefix("https://")?;
     if rest.is_empty()
@@ -832,6 +876,33 @@ pub fn is_suspicious_dropper_filename(raw_name: &str, allowed_executables: &[Str
     DROPPER_PATTERNS.iter().any(|pat| base.contains(pat))
 }
 
+/// Scripts are common in legitimate ports (launchers, web assets, build helpers), so
+/// inside a package they only raise a warning. Shortcuts, script-host formats and
+/// known dropper names have no such use and still block the extraction.
+fn is_script_file(raw_name: &str) -> bool {
+    const SCRIPT_EXTENSIONS: &[&str] =
+        &[".bat", ".cmd", ".ps1", ".js", ".reg", ".msi", ".com"];
+    let lower = raw_name.trim().to_ascii_lowercase();
+    SCRIPT_EXTENSIONS.iter().any(|ext| lower.ends_with(ext))
+}
+
+fn is_blocked_archive_entry(entry: &str, allowed_executables: &[String]) -> bool {
+    if is_script_file(entry) {
+        // Judge the name without its extension so "keygen.bat" is still rejected.
+        let stem = entry.trim().rsplit_once('.').map_or(entry, |(stem, _)| stem);
+        return is_suspicious_dropper_filename(stem, allowed_executables);
+    }
+    is_suspicious_dropper_filename(entry, allowed_executables)
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExtractedPackage {
+    pub path: String,
+    /// Script files (at most a few names) the user should know about.
+    pub scripts: Vec<String>,
+}
+
 pub fn is_allowed_download_final_host(url: &str) -> bool {
     let Some(host) = extract_https_host(url) else {
         return false;
@@ -880,7 +951,7 @@ pub fn validate_archive_entry_path(
             ));
         }
     }
-    if is_suspicious_dropper_filename(entry, allowed_executables) {
+    if is_blocked_archive_entry(entry, allowed_executables) {
         return Err(format!(
             "Bloqueado por seguridad (Anti-Dropper): el paquete contiene un archivo sospechoso ({}).",
             entry
@@ -889,22 +960,37 @@ pub fn validate_archive_entry_path(
     Ok(())
 }
 
+fn collect_archive_scripts(
+    listing: &str,
+    allowed_executables: &[String],
+) -> Result<Vec<String>, String> {
+    const MAX_REPORTED: usize = 5;
+    let mut scripts = Vec::new();
+    for line in listing.lines() {
+        validate_archive_entry_path(line, allowed_executables)?;
+        if scripts.len() < MAX_REPORTED && is_script_file(line) {
+            scripts.push(line.trim().to_string());
+        }
+    }
+    Ok(scripts)
+}
+
 fn inspect_archive_safety(
     archive: &Path,
     lower_name: &str,
     allowed_executables: &[String],
-) -> Result<(), String> {
+) -> Result<Vec<String>, String> {
     let tar_bin = if cfg!(target_os = "windows") {
         "tar.exe"
     } else {
         "tar"
     };
 
-    let verbose_res = std::process::Command::new(tar_bin)
+    let verbose_res = hidden_command(tar_bin)
         .arg("-tvf")
         .arg(archive)
         .output();
-    let list_res = std::process::Command::new(tar_bin)
+    let list_res = hidden_command(tar_bin)
         .arg("-tf")
         .arg(archive)
         .output();
@@ -928,20 +1014,17 @@ fn inspect_archive_safety(
                 }
             }
             let list_text = String::from_utf8_lossy(&l_out.stdout);
-            for line in list_text.lines() {
-                validate_archive_entry_path(line, allowed_executables)?;
-            }
-            return Ok(());
+            return collect_archive_scripts(&list_text, allowed_executables);
         }
     }
 
     #[cfg(not(target_os = "windows"))]
     if lower_name.ends_with(".zip") {
-        let z_verbose = std::process::Command::new("unzip")
+        let z_verbose = hidden_command("unzip")
             .arg("-Z")
             .arg(archive)
             .output();
-        let z_list = std::process::Command::new("unzip")
+        let z_list = hidden_command("unzip")
             .arg("-Z1")
             .arg(archive)
             .output();
@@ -957,10 +1040,7 @@ fn inspect_archive_safety(
                     }
                 }
                 let list_text = String::from_utf8_lossy(&l_out.stdout);
-                for line in list_text.lines() {
-                    validate_archive_entry_path(line, allowed_executables)?;
-                }
-                return Ok(());
+                return collect_archive_scripts(&list_text, allowed_executables);
             }
         }
     }
@@ -1038,9 +1118,9 @@ async fn download_catalog_zip(
             validate_catalog_asset_download_internal(&project_id, &asset_download_url, &asset_name)?;
         let download_dir = resolve_catalog_download_dir(&project_id, target_dir.as_deref())?;
 
-        let response = ureq::get(&asset_download_url)
+        let response = download_agent()
+            .get(&asset_download_url)
             .set("User-Agent", "PortStation")
-            .timeout(std::time::Duration::from_secs(120))
             .call()
             .map_err(|e| format!("No se pudo descargar el archivo: {}", e))?;
         if !is_allowed_download_final_host(response.get_url()) {
@@ -1100,6 +1180,7 @@ async fn download_catalog_zip(
             let _ = std::fs::remove_file(&partial_path);
             format!("No se pudo finalizar el archivo descargado: {}", e)
         })?;
+        crate::virustotal::register_download(&final_path, &sha256);
         if final_file_name.to_ascii_lowercase().ends_with(".exe")
             || final_file_name.to_ascii_lowercase().ends_with(".appimage")
         {
@@ -1224,6 +1305,21 @@ fn write_local_exe_link(
         .map_err(|e| format!("No se pudo guardar {}: {}", LOCAL_EXE_LINKS_FILENAME, e))
 }
 
+/// Manifests written before 0.1.9 used one project id for the whole CPS-1/CPS-2
+/// collection; their game id still identifies the right entry.
+fn resolve_manifest_project(
+    registry: &EmbeddedSeedRegistry,
+    manifest: &LocalProjectManifest,
+) -> Option<crate::core::models::Project> {
+    registry.find_project(&manifest.project_id).or_else(|| {
+        let game_id = manifest.game_id.as_deref()?;
+        registry
+            .list_all_projects()
+            .into_iter()
+            .find(|project| project.game_id == game_id)
+    })
+}
+
 fn find_local_project_manifest(
     candidate_path: &Path,
     root: &Path,
@@ -1268,9 +1364,27 @@ fn link_installation_to_project(
     project_id: String,
     game_id: String,
     version: Option<String>,
+    state: State<AppState>,
 ) -> Result<(), String> {
     let exe_path = Path::new(&executable_path);
-    write_local_exe_link(exe_path, &project_id, Some(&game_id), version.as_deref())
+    write_local_exe_link(exe_path, &project_id, Some(&game_id), version.as_deref())?;
+    // The scanner keeps the executable stored in the library, so an explicit link has
+    // to replace it or the previous one would win on the next scan.
+    let db = state.db.lock().map_err(|e| e.to_string())?;
+    db.save_installation(&Installation {
+        id: project_id.clone(),
+        game_id,
+        project_id,
+        executable_path: executable_path.clone(),
+        working_dir: exe_path
+            .parent()
+            .map(|p| p.to_string_lossy().to_string())
+            .unwrap_or_default(),
+        status: MatchStatus::USER_CONFIRMED,
+        sha256: None,
+        detected_version: version,
+    })
+    .map_err(|e| e.to_string())
 }
 
 #[tauri::command(async)]
@@ -1280,7 +1394,7 @@ fn extract_catalog_package(
     target_dir: Option<String>,
     game_id: Option<String>,
     version: Option<String>,
-) -> Result<String, String> {
+) -> Result<ExtractedPackage, String> {
     let archive = Path::new(&archive_path);
     if !archive.is_file() {
         return Err(format!("No se encontró el archivo descargado: {}", archive.display()));
@@ -1306,6 +1420,13 @@ fn extract_catalog_package(
         .map(|p| p.detection.executables)
         .unwrap_or_default();
 
+    let extracted = |scripts: Vec<String>| {
+        Ok(ExtractedPackage {
+            path: dest_dir.to_string_lossy().to_string(),
+            scripts,
+        })
+    };
+
     if lower.ends_with(".appimage") {
         std::fs::create_dir_all(&dest_dir)
             .map_err(|e| format!("No se pudo crear la carpeta de destino: {}", e))?;
@@ -1326,16 +1447,16 @@ fn extract_catalog_package(
                 .map_err(|e| format!("No se pudieron aplicar permisos de ejecución: {}", e))?;
         }
         let _ = write_local_project_manifest(&dest_dir, &project_id, game_id.as_deref(), version.as_deref());
-        return Ok(dest_dir.to_string_lossy().to_string());
+        return extracted(Vec::new());
     }
 
     if lower.ends_with(".zip") {
-        inspect_archive_safety(archive, &lower, &allowed_executables)?;
+        let scripts = inspect_archive_safety(archive, &lower, &allowed_executables)?;
         std::fs::create_dir_all(&dest_dir)
             .map_err(|e| format!("No se pudo crear la carpeta de destino: {}", e))?;
         #[cfg(target_os = "windows")]
         {
-            let tar_res = std::process::Command::new("tar.exe")
+            let tar_res = hidden_command("tar.exe")
                 .arg("-xf")
                 .arg(archive)
                 .arg("-C")
@@ -1344,18 +1465,19 @@ fn extract_catalog_package(
             if let Ok(out) = tar_res {
                 if out.status.success() {
                     let _ = write_local_project_manifest(&dest_dir, &project_id, game_id.as_deref(), version.as_deref());
-                    return Ok(dest_dir.to_string_lossy().to_string());
+                    return extracted(scripts);
                 }
             }
-            let ps_out = std::process::Command::new("powershell.exe")
+            let ps_out = hidden_command("powershell.exe")
                 .args([
                     "-NoProfile",
                     "-NonInteractive",
                     "-Command",
-                    "Expand-Archive -LiteralPath $args[0] -DestinationPath $args[1] -Force",
+                    "Expand-Archive -LiteralPath $env:PORTSTATION_ARCHIVE -DestinationPath $env:PORTSTATION_DEST -Force -ErrorAction Stop",
                 ])
-                .arg(archive)
-                .arg(&dest_dir)
+                // `-Command` never fills $args; the environment also avoids quoting issues.
+                .env("PORTSTATION_ARCHIVE", archive)
+                .env("PORTSTATION_DEST", &dest_dir)
                 .output()
                 .map_err(|e| format!("No se pudo ejecutar PowerShell para extraer el ZIP: {}", e))?;
             if !ps_out.status.success() {
@@ -1363,11 +1485,11 @@ fn extract_catalog_package(
                 return Err(format!("Error extrayendo ZIP: {}", err_msg.trim()));
             }
             let _ = write_local_project_manifest(&dest_dir, &project_id, game_id.as_deref(), version.as_deref());
-            return Ok(dest_dir.to_string_lossy().to_string());
+            return extracted(scripts);
         }
         #[cfg(not(target_os = "windows"))]
         {
-            let unzip_res = std::process::Command::new("unzip")
+            let unzip_res = hidden_command("unzip")
                 .arg("-o")
                 .arg(archive)
                 .arg("-d")
@@ -1376,10 +1498,10 @@ fn extract_catalog_package(
             if let Ok(out) = unzip_res {
                 if out.status.success() {
                     let _ = write_local_project_manifest(&dest_dir, &project_id, game_id.as_deref(), version.as_deref());
-                    return Ok(dest_dir.to_string_lossy().to_string());
+                    return extracted(scripts);
                 }
             }
-            let tar_out = std::process::Command::new("tar")
+            let tar_out = hidden_command("tar")
                 .arg("-xf")
                 .arg(archive)
                 .arg("-C")
@@ -1391,7 +1513,7 @@ fn extract_catalog_package(
                 return Err(format!("Error extrayendo ZIP: {}", err_msg.trim()));
             }
             let _ = write_local_project_manifest(&dest_dir, &project_id, game_id.as_deref(), version.as_deref());
-            return Ok(dest_dir.to_string_lossy().to_string());
+            return extracted(scripts);
         }
     }
 
@@ -1401,11 +1523,11 @@ fn extract_catalog_package(
         || lower.ends_with(".tar.bz2")
         || lower.ends_with(".tar.zst")
     {
-        inspect_archive_safety(archive, &lower, &allowed_executables)?;
+        let scripts = inspect_archive_safety(archive, &lower, &allowed_executables)?;
         std::fs::create_dir_all(&dest_dir)
             .map_err(|e| format!("No se pudo crear la carpeta de destino: {}", e))?;
         let tar_bin = if cfg!(target_os = "windows") { "tar.exe" } else { "tar" };
-        let tar_out = std::process::Command::new(tar_bin)
+        let tar_out = hidden_command(tar_bin)
             .arg("-xf")
             .arg(archive)
             .arg("-C")
@@ -1417,7 +1539,7 @@ fn extract_catalog_package(
             return Err(format!("Error extrayendo paquete tar: {}", err_msg.trim()));
         }
         let _ = write_local_project_manifest(&dest_dir, &project_id, game_id.as_deref(), version.as_deref());
-        return Ok(dest_dir.to_string_lossy().to_string());
+        return extracted(scripts);
     }
 
     Err("Formato no compatible para extracción automática (.7z, .rar o instaladores). Usa «Abrir carpeta» para extraerlo o instalarlo manualmente.".to_string())
@@ -1700,7 +1822,7 @@ fn scan_and_match(
     for cand in &candidates {
         let cand_path = Path::new(&cand.path);
         let mut eval = if let Some((manifest, manifest_dir)) = find_local_project_manifest(cand_path, root) {
-            if let Some(proj) = registry.find_project(&manifest.project_id) {
+            if let Some(proj) = resolve_manifest_project(&registry, &manifest) {
                 if manifest.version.is_some() {
                     manifest_versions.insert(proj.id.clone(), manifest.version.clone());
                 }
@@ -1762,6 +1884,7 @@ fn scan_and_match(
                 .map(|p| p.to_string_lossy().to_string())
                 .unwrap_or_else(|| root_path.clone());
             let mut final_status = eval.status.clone();
+            let mut saved_version: Option<String> = None;
 
             // If an existing installation is saved with a valid executable, preserve it
             if let Ok(db) = state.db.lock() {
@@ -1771,12 +1894,17 @@ fn scan_and_match(
                             final_exec_path = existing.executable_path;
                             final_working_dir = existing.working_dir;
                             final_status = existing.status;
+                            saved_version = existing.detected_version;
                         }
                     }
                 }
             }
 
-            let detected_ver = manifest_versions.get(proj_id).cloned().flatten();
+            let detected_ver = manifest_versions
+                .get(proj_id)
+                .cloned()
+                .flatten()
+                .or(saved_version);
 
             let inst = Installation {
                 id: proj_id.clone(),
@@ -1845,6 +1973,17 @@ fn scan_and_match(
         }
     }
 
+    let saved_unmatched: HashMap<String, Installation> = state
+        .db
+        .lock()
+        .ok()
+        .and_then(|db| db.list_installations().ok())
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|inst| inst.id.starts_with("unidentified-") && Path::new(&inst.executable_path).exists())
+        .map(|inst| (inst.id.clone(), inst))
+        .collect();
+
     for (folder, cands) in unmatched_by_folder {
         let folder_name = folder
             .file_name()
@@ -1880,7 +2019,12 @@ fn scan_and_match(
                 .map(|c| if c.is_alphanumeric() { c } else { '-' })
                 .collect();
             let unverified_id = format!("unidentified-{}", slug);
-            let chosen_path = PathBuf::from(&chosen.path);
+            // Honor the executable the user picked by hand for this folder.
+            let chosen_exe = saved_unmatched
+                .get(&unverified_id)
+                .map(|inst| inst.executable_path.clone())
+                .unwrap_or_else(|| chosen.path.clone());
+            let chosen_path = PathBuf::from(&chosen_exe);
             let working_dir = chosen_path
                 .parent()
                 .map(|p| p.to_string_lossy().to_string())
@@ -1907,8 +2051,8 @@ fn scan_and_match(
                     "Detectado por escaneo de binario".to_string(),
                     "Listo para vincular o registrar".to_string(),
                 ],
-                technical_notes: Some(format!("Ruta del ejecutable: {}", chosen.path)),
-                executable_path: chosen.path.clone(),
+                technical_notes: Some(format!("Ruta del ejecutable: {}", chosen_exe)),
+                executable_path: chosen_exe,
                 install_path: working_dir,
                 sha256: None,
                 version: None,
@@ -1938,8 +2082,24 @@ fn update_game_executable(
         .unwrap_or_default();
 
     let db = state.db.lock().map_err(|e| e.to_string())?;
-    db.update_executable_path(&id, &executable_path, &working_dir)
-        .map_err(|e| e.to_string())
+    let updated = db
+        .update_executable_path(&id, &executable_path, &working_dir)
+        .map_err(|e| e.to_string())?;
+    if updated > 0 {
+        return Ok(());
+    }
+    // Games the scanner could not identify have no library row until now.
+    db.save_installation(&Installation {
+        id: id.clone(),
+        game_id: id.clone(),
+        project_id: id,
+        executable_path,
+        working_dir,
+        status: MatchStatus::UNKNOWN,
+        sha256: None,
+        detected_version: None,
+    })
+    .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -2098,9 +2258,44 @@ fn pick_image_file(
     }
     #[cfg(mobile)]
     let _ = default_path;
-    let res = builder.blocking_pick_file();
-    Ok(res.map(|p| p.to_string()))
+    let Some(picked) = builder.blocking_pick_file() else {
+        return Ok(None);
+    };
+    match picked.as_path() {
+        Some(path) => import_artwork(path).map(Some),
+        None => Ok(Some(picked.to_string())),
+    }
 }
+
+fn artwork_dir() -> Result<PathBuf, String> {
+    let dir = get_portstation_data_dir()?.join("artwork");
+    std::fs::create_dir_all(&dir)
+        .map_err(|e| format!("No se pudo crear la carpeta de carátulas: {}", e))?;
+    Ok(dir)
+}
+
+/// Copies a picked image into PortStation's own folder, the only one the web view is
+/// allowed to read. The cover also survives if the original file is moved.
+fn import_artwork(source: &Path) -> Result<String, String> {
+    const MAX_ARTWORK_BYTES: u64 = 25 * 1024 * 1024;
+    let ext = source
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(str::to_ascii_lowercase)
+        .filter(|e| matches!(e.as_str(), "png" | "jpg" | "jpeg" | "webp"))
+        .ok_or_else(|| "Formato de imagen no compatible.".to_string())?;
+    let size = std::fs::metadata(source).map_err(|e| e.to_string())?.len();
+    if size > MAX_ARTWORK_BYTES {
+        return Err("La imagen supera el límite de 25 MB.".to_string());
+    }
+    let target = artwork_dir()?.join(format!("{}.{}", compute_sha256_of_file(source)?, ext));
+    if !target.exists() {
+        std::fs::copy(source, &target)
+            .map_err(|e| format!("No se pudo copiar la carátula: {}", e))?;
+    }
+    Ok(target.to_string_lossy().to_string())
+}
+
 
 #[tauri::command]
 fn update_game_artwork(
@@ -2109,6 +2304,7 @@ fn update_game_artwork(
     disc_art_url: Option<String>,
     port_art_url: Option<String>,
 ) -> Result<(), String> {
+    let _catalog_guard = lock_catalog();
     let dir = get_portstation_data_dir()?;
     let file_path = dir.join("ports_db.json");
 
@@ -2154,12 +2350,7 @@ fn update_game_artwork(
     }
 
     let updated_json = serde_json::to_string_pretty(&parsed).map_err(|e| e.to_string())?;
-    if file_path.exists() {
-        let _ = std::fs::copy(&file_path, dir.join("ports_db.bak"));
-    }
-    std::fs::write(&file_path, &updated_json).map_err(|e| e.to_string())?;
-
-    Ok(())
+    write_catalog_file(&dir, &updated_json)
 }
 
 #[tauri::command]
@@ -2189,6 +2380,7 @@ fn update_game_metadata(
         return Ok(());
     }
 
+    let _catalog_guard = lock_catalog();
     let dir = get_portstation_data_dir()?;
     let file_path = dir.join("ports_db.json");
 
@@ -2207,6 +2399,7 @@ fn update_game_metadata(
         for entry in games.iter_mut() {
             if entry.get("id").and_then(|i| i.as_str()) == Some(&game_id) {
                 found = true;
+                entry["user_edited"] = serde_json::Value::Bool(true);
                 entry["title"] = serde_json::Value::String(title.clone());
                 entry["original_platforms"] = serde_json::json!([original_platform]);
                 entry["release_year"] = match release_year {
@@ -2275,6 +2468,7 @@ fn update_game_metadata(
             };
             let new_entry = serde_json::json!({
                 "id": game_id,
+                "user_edited": true,
                 "title": title,
                 "original_platforms": [original_platform],
                 "release_year": release_year,
@@ -2312,12 +2506,7 @@ fn update_game_metadata(
     }
 
     let updated_json = serde_json::to_string_pretty(&parsed).map_err(|e| e.to_string())?;
-    if file_path.exists() {
-        let _ = std::fs::copy(&file_path, dir.join("ports_db.bak"));
-    }
-    std::fs::write(&file_path, &updated_json).map_err(|e| e.to_string())?;
-
-    Ok(())
+    write_catalog_file(&dir, &updated_json)
 }
 
 #[tauri::command]
@@ -2389,126 +2578,6 @@ fn get_executable_sha256(executable_path: String) -> Result<String, String> {
         return Err(format!("El archivo no existe: {}", executable_path));
     }
     compute_sha256_of_file(path)
-}
-
-#[tauri::command(async)]
-fn check_virustotal_report(
-    sha256: String,
-    api_key: Option<String>,
-) -> Result<VirusTotalAuditResult, String> {
-    let permalink = format!("https://www.virustotal.com/gui/file/{}", sha256);
-    let key = api_key.filter(|k| !k.trim().is_empty());
-
-    let Some(api_key) = key else {
-        return Ok(VirusTotalAuditResult {
-            sha256: sha256.clone(),
-            found: false,
-            malicious: 0,
-            suspicious: 0,
-            undetected: 0,
-            total: 0,
-            popular_threat_label: None,
-            defender_clean: true,
-            kaspersky_clean: true,
-            bitdefender_clean: true,
-            permalink,
-            positives: 0,
-            microsoft_defender_clean: true,
-            threat_classification: None,
-        });
-    };
-
-    let url = format!("https://www.virustotal.com/api/v3/files/{}", sha256);
-    let response = ureq::get(&url)
-        .set("x-apikey", &api_key)
-        .set("User-Agent", "PortStation")
-        .timeout(std::time::Duration::from_secs(12))
-        .call();
-
-    match response {
-        Ok(res) => {
-            let body = res
-                .into_string()
-                .map_err(|e| format!("Error leyendo respuesta de VirusTotal: {}", e))?;
-            let json: serde_json::Value = serde_json::from_str(&body)
-                .map_err(|e| format!("JSON inválido de VirusTotal: {}", e))?;
-
-            let attributes = json.pointer("/data/attributes");
-            let stats = attributes.and_then(|a: &serde_json::Value| a.get("last_analysis_stats"));
-            let malicious = stats
-                .and_then(|s: &serde_json::Value| s.get("malicious"))
-                .and_then(|v: &serde_json::Value| v.as_u64())
-                .unwrap_or(0) as u32;
-            let suspicious = stats
-                .and_then(|s: &serde_json::Value| s.get("suspicious"))
-                .and_then(|v: &serde_json::Value| v.as_u64())
-                .unwrap_or(0) as u32;
-            let undetected = stats
-                .and_then(|s: &serde_json::Value| s.get("undetected"))
-                .and_then(|v: &serde_json::Value| v.as_u64())
-                .unwrap_or(0) as u32;
-            let harmless = stats
-                .and_then(|s: &serde_json::Value| s.get("harmless"))
-                .and_then(|v: &serde_json::Value| v.as_u64())
-                .unwrap_or(0) as u32;
-            let total = malicious + suspicious + undetected + harmless;
-
-            let popular_threat = attributes
-                .and_then(|a: &serde_json::Value| a.get("popular_threat_classification"))
-                .and_then(|p: &serde_json::Value| p.get("suggested_threat_label"))
-                .and_then(|s: &serde_json::Value| s.as_str())
-                .map(|s: &str| s.to_string());
-
-            let results = attributes.and_then(|a: &serde_json::Value| a.get("last_analysis_results"));
-            let is_clean = |engine: &str| -> bool {
-                if let Some(engine_result) = results.and_then(|r: &serde_json::Value| r.get(engine)) {
-                    let cat = engine_result.get("category").and_then(|c: &serde_json::Value| c.as_str());
-                    cat != Some("malicious") && cat != Some("suspicious")
-                } else {
-                    true
-                }
-            };
-
-            let defender_clean = is_clean("Microsoft");
-            let kaspersky_clean = is_clean("Kaspersky");
-            let bitdefender_clean = is_clean("BitDefender");
-
-            let positives = malicious + suspicious;
-            Ok(VirusTotalAuditResult {
-                sha256,
-                found: true,
-                malicious,
-                suspicious,
-                undetected,
-                total,
-                popular_threat_label: popular_threat.clone(),
-                defender_clean,
-                kaspersky_clean,
-                bitdefender_clean,
-                permalink,
-                positives,
-                microsoft_defender_clean: defender_clean,
-                threat_classification: popular_threat,
-            })
-        }
-        Err(ureq::Error::Status(404, _)) => Ok(VirusTotalAuditResult {
-            sha256,
-            found: false,
-            malicious: 0,
-            suspicious: 0,
-            undetected: 0,
-            total: 0,
-            popular_threat_label: None,
-            defender_clean: true,
-            kaspersky_clean: true,
-            bitdefender_clean: true,
-            permalink,
-            positives: 0,
-            microsoft_defender_clean: true,
-            threat_classification: None,
-        }),
-        Err(e) => Err(format!("Error consultando VirusTotal: {}", e)),
-    }
 }
 
 pub fn get_platform_info_internal() -> PlatformInfo {
@@ -2770,6 +2839,14 @@ fn parse_release_version(raw: &str) -> Option<semver::Version> {
 /// Compares two release versions following SemVer precedence, so a
 /// pre-release (`0.2.0-rc1`) is older than its final release (`0.2.0`).
 /// Returns `comparison_unavailable` when either side is not a version.
+/// Unparseable versions are never considered older.
+fn is_older_version(candidate: &str, reference: &str) -> bool {
+    match (parse_release_version(candidate), parse_release_version(reference)) {
+        (Some(candidate), Some(reference)) => candidate < reference,
+        _ => false,
+    }
+}
+
 pub fn compare_semver_strings(latest: &str, current: &str) -> &'static str {
     match (parse_release_version(latest), parse_release_version(current)) {
         (Some(l), Some(c)) if l > c => "update_available",
@@ -3074,11 +3151,14 @@ fn install_app_update(
         ));
 
         let download_result = (|| -> Result<(), String> {
-            let response = ureq::get(&download_url)
+            let response = download_agent()
+                .get(&download_url)
                 .set("User-Agent", "PortStation")
-                .timeout(std::time::Duration::from_secs(180))
                 .call()
                 .map_err(|e| format!("No se pudo descargar la actualización: {}", e))?;
+            if !is_allowed_download_final_host(response.get_url()) {
+                return Err("La actualización redirige a un dominio no autorizado.".to_string());
+            }
             if response
                 .header("Content-Length")
                 .and_then(|length| length.parse::<u64>().ok())
@@ -3232,6 +3312,8 @@ pub fn merge_remote_catalog_json(
     let mut new_games_count = 0;
     let mut updated_games_count = 0;
     let total_projects;
+    // Never let an older catalog roll back entries that are already newer.
+    let remote_is_current = !is_older_version(&remote_version, &local_version);
 
     {
         let local_games = local_val
@@ -3309,6 +3391,12 @@ pub fn merge_remote_catalog_json(
                     l_game.get("box_art_url").cloned(),
                     l_game.pointer("/project/port_art_url").cloned(),
                 ) != before_cover
+                {
+                    game_updated = true;
+                }
+
+                if remote_is_current
+                    && crate::core::registry::refresh_curated_fields(l_game, r_game)
                 {
                     game_updated = true;
                 }
@@ -3500,6 +3588,7 @@ fn sync_remote_catalog(
         .into_string()
         .map_err(|e| format!("Error leyendo respuesta del catálogo remoto: {}", e))?;
 
+    let _catalog_guard = lock_catalog();
     let dir = get_portstation_data_dir()?;
     let file_path = dir.join("ports_db.json");
 
@@ -3520,11 +3609,7 @@ fn sync_remote_catalog(
         "already_up_to_date"
     };
 
-    if file_path.exists() {
-        let _ = std::fs::copy(&file_path, dir.join("ports_db.bak"));
-    }
-    std::fs::write(&file_path, &merged_json)
-        .map_err(|e| format!("Error guardando catálogo actualizado: {}", e))?;
+    write_catalog_file(&dir, &merged_json)?;
 
     let message = if status == "updated" {
         format!(
@@ -3582,6 +3667,12 @@ pub fn run() {
             });
 
             app.manage(AppState { db: Mutex::new(db) });
+
+            if let Ok(dir) = artwork_dir() {
+                if let Err(e) = app.asset_protocol_scope().allow_directory(&dir, false) {
+                    eprintln!("Aviso: las carátulas locales no estarán disponibles ({}).", e);
+                }
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -3605,7 +3696,9 @@ pub fn run() {
             fetch_external_api,
             check_github_updates,
             get_executable_sha256,
-            check_virustotal_report,
+            virustotal::check_virustotal_report,
+            virustotal::submit_download_to_virustotal,
+            virustotal::check_virustotal_analysis,
             get_platform_info,
             check_app_update,
             install_app_update,
@@ -4071,6 +4164,106 @@ mod tests {
         assert!(validate_archive_entry_path(r"C:\Windows\evil.exe", &allowed).is_err());
         assert!(validate_archive_entry_path("folder/Installer-setup.exe", &allowed).is_err());
         assert!(validate_archive_entry_path("folder/soh.exe", &allowed).is_ok());
+
+        // Scripts are reported instead of blocked, unless the name itself is suspicious.
+        let listing = "port/install.bat\nport/web/app.js\nport/game.exe\n";
+        assert_eq!(
+            collect_archive_scripts(listing, &allowed).unwrap(),
+            vec!["port/install.bat", "port/web/app.js"]
+        );
+        for blocked in ["keygen.bat", "a/run.lnk", "a/x.scr", "a/x.vbs", "a/x.hta"] {
+            assert!(collect_archive_scripts(blocked, &allowed).is_err(), "{blocked}");
+        }
+    }
+
+    #[test]
+    fn extracts_zip_and_reports_scripts() {
+        let dir = tempfile::tempdir().unwrap();
+        let src = dir.path().join("src");
+        std::fs::create_dir_all(&src).unwrap();
+        std::fs::write(src.join("game.txt"), b"x").unwrap();
+        std::fs::write(src.join("install.bat"), b"echo hi").unwrap();
+        let archive = dir.path().join("port.tar.gz");
+        let status = hidden_command(if cfg!(windows) { "tar.exe" } else { "tar" })
+            .current_dir(&src)
+            .args(["-czf", "../port.tar.gz", "game.txt", "install.bat"])
+            .status()
+            .unwrap();
+        assert!(status.success());
+        let library = dir.path().join("library");
+        let result = extract_catalog_package(
+            archive.to_string_lossy().to_string(),
+            "some-port".to_string(),
+            Some(library.to_string_lossy().to_string()),
+            Some("some-game".to_string()),
+            Some("v1".to_string()),
+        )
+        .unwrap();
+        assert_eq!(result.scripts, vec!["install.bat"]);
+        assert!(library.join("some-port").join("game.txt").is_file());
+    }
+
+    #[test]
+    fn catalog_file_is_replaced_and_backed_up() {
+        let dir = tempfile::tempdir().unwrap();
+        write_catalog_file(dir.path(), "one").unwrap();
+        write_catalog_file(dir.path(), "two").unwrap();
+        let read = |name: &str| std::fs::read_to_string(dir.path().join(name)).unwrap();
+        assert_eq!(read("ports_db.json"), "two");
+        assert_eq!(read("ports_db.bak"), "one");
+        assert!(!dir.path().join("ports_db.json.tmp").exists());
+    }
+
+    #[test]
+    fn legacy_cps_manifest_resolves_by_game_id() {
+        let registry = EmbeddedSeedRegistry::new();
+        let manifest = LocalProjectManifest {
+            project_id: "cps2recomp".to_string(),
+            game_id: Some("cps2-street-fighter-alpha".to_string()),
+            version: None,
+        };
+        assert_eq!(
+            resolve_manifest_project(&registry, &manifest).unwrap().game_id,
+            "cps2-street-fighter-alpha"
+        );
+    }
+
+    #[test]
+    fn sync_refreshes_curated_fields_but_respects_user_edits_and_newer_catalogs() {
+        let local = |version: &str, edited: bool| {
+            serde_json::json!({"catalog_version": version, "games": [{
+                "id": "g", "title": "Mine", "original_platforms": ["PC"], "user_edited": edited,
+                "project": {"id": "p", "name": "P", "method": "PORT", "technical_notes": "old",
+                    "repository": {"url": "https://github.com/a/old"},
+                    "detection": {"executables": ["old.exe"], "verified": true}}
+            }]})
+            .to_string()
+        };
+        let remote = serde_json::json!({"catalog_version": "2.0.0", "games": [{
+            "id": "g", "title": "Remote", "original_platforms": ["PC"],
+            "project": {"id": "p", "name": "P", "method": "PORT", "technical_notes": "new",
+                "repository": {"url": "https://github.com/a/new"},
+                "detection": {"executables": ["old.exe", "new.exe"], "verified": true}}
+        }]})
+        .to_string();
+        let merge = |local: String| {
+            let merged = merge_remote_catalog_json(&local, &remote).unwrap().0;
+            serde_json::from_str::<serde_json::Value>(&merged).unwrap()["games"][0].clone()
+        };
+
+        let fresh = merge(local("1.0.0", false));
+        assert_eq!(fresh["title"], "Mine");
+        assert_eq!(fresh["project"]["technical_notes"], "new");
+        assert_eq!(fresh["project"]["repository"]["url"], "https://github.com/a/new");
+        assert_eq!(fresh["project"]["detection"]["executables"][1], "new.exe");
+
+        let edited = merge(local("1.0.0", true));
+        assert_eq!(edited["project"]["technical_notes"], "old");
+        assert_eq!(edited["project"]["repository"]["url"], "https://github.com/a/old");
+        assert_eq!(edited["project"]["detection"]["executables"][1], "new.exe");
+
+        let newer = merge(local("3.0.0", false));
+        assert_eq!(newer["project"]["technical_notes"], "old");
     }
 
     #[test]
