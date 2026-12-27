@@ -1,5 +1,5 @@
 {
-  "catalog_version": "2.24.3",
+  "catalog_version": "2.25.0",
   "games": [
     {
       "artwork": {
@@ -15645,13 +15645,13 @@
       "release_year": 2006,
       "developer": "EA Black Box",
       "synopsis": "Compite por el control de Palmont City en carreras nocturnas de cañón con tu equipo y autos tuner, muscle o exóticos.",
-      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
       "disc_art_url": null,
       "artwork": {
         "local": {
-          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
           "disc": null,
-          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png"
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png"
         },
         "preferred_order": [
           "local"
@@ -15673,7 +15673,7 @@
         "requires_original_assets": true,
         "author": "codepdbh y colaboradores",
         "author_avatar_url": "https://github.com/codepdbh.png",
-        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
         "features": [
           "Recompilación estática de Xbox 360 usando ReXGlue",
           "Renderizado Vulkan con soporte para Windows x64 y Android ARM64",
@@ -15705,13 +15705,13 @@
       "release_year": 2006,
       "developer": "EA Black Box",
       "synopsis": "Port nativo recompilado a C++ desde la edición de Xbox 360 con duelos en los cañones y personalización Autosculpt.",
-      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
       "disc_art_url": null,
       "artwork": {
         "local": {
-          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
           "disc": null,
-          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png"
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png"
         },
         "preferred_order": [
           "local"
@@ -15733,7 +15733,7 @@
         "requires_original_assets": true,
         "author": "Sampreeth004 y colaboradores",
         "author_avatar_url": "https://github.com/Sampreeth004.png",
-        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
         "features": [
           "Recompilación estática Xbox 360 a C++ mediante ReXGlue SDK",
           "Soporte de compilación para Windows y Android",
@@ -15765,13 +15765,13 @@
       "release_year": 2006,
       "developer": "EA Black Box",
       "synopsis": "Port nativo recompilado específicamente para Apple Silicon (macOS) con ReCarbon.",
-      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
       "disc_art_url": null,
       "artwork": {
         "local": {
-          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
           "disc": null,
-          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png"
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png"
         },
         "preferred_order": [
           "local"
@@ -15793,7 +15793,7 @@
         "requires_original_assets": true,
         "author": "retronative y colaboradores",
         "author_avatar_url": "https://github.com/retronative.png",
-        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
         "features": [
           "Recompilación nativa para macOS Apple Silicon (Metal/ARM64)",
           "Distribuido en .dmg listo para extraer assets propios",
@@ -15825,13 +15825,13 @@
       "release_year": 2006,
       "developer": "EA Black Box",
       "synopsis": "Recompilación estática del ejecutable original de PC (v1.4) para Android con multijugador NFSCO.",
-      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
       "disc_art_url": null,
       "artwork": {
         "local": {
-          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
           "disc": null,
-          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png"
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png"
         },
         "preferred_order": [
           "local"
@@ -15853,7 +15853,7 @@
         "requires_original_assets": true,
         "author": "codepdbh y colaboradores",
         "author_avatar_url": "https://github.com/codepdbh.png",
-        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
         "features": [
           "Recompilación del ejecutable x86 de PC a Android ARM64",
           "Integración con el mod online NFSCO",
@@ -17563,13 +17563,13 @@
       "release_year": 2004,
       "developer": "EA Black Box",
       "synopsis": "Explora Bayview de noche, personaliza tu auto con el tuning más completo de la saga y domina el circuito clandestino.",
-      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Underground%202%20%28USA%29.png",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Need%20for%20Speed%20-%20Underground%202%20%28USA%29.png",
       "disc_art_url": null,
       "artwork": {
         "local": {
-          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Underground%202%20%28USA%29.png",
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Need%20for%20Speed%20-%20Underground%202%20%28USA%29.png",
           "disc": null,
-          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Underground%202%20%28USA%29.png"
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Need%20for%20Speed%20-%20Underground%202%20%28USA%29.png"
         },
         "preferred_order": [
           "local"
@@ -17591,7 +17591,7 @@
         "requires_original_assets": true,
         "author": "PotatoRecomp y colaboradores",
         "author_avatar_url": "https://github.com/PotatoRecomp.png",
-        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Need%20for%20Speed%20-%20Underground%202%20%28USA%29.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Need%20for%20Speed%20-%20Underground%202%20%28USA%29.png",
         "features": [
           "Port nativo ARM64 para Android por recompilación estática",
           "Controles táctiles y soporte para mandos Bluetooth/USB",
@@ -19066,6 +19066,2561 @@
         ],
         "supported_platforms_complete": true
       }
+    },
+    {
+      "id": "saint-seiya-the-hades",
+      "title": "Saint Seiya: The Hades",
+      "original_platforms": [
+        "PlayStation 2"
+      ],
+      "release_year": 2006,
+      "developer": "Dimps",
+      "synopsis": "Seiya y los Caballeros de Bronce se enfrentan a los espectros de Hades y recorren de nuevo las Doce Casas en este juego de lucha 3D.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Saint%20Seiya%20-%20The%20Hades%20%28Europe%29%20%28En%2CFr%2CEs%2CIt%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Saint%20Seiya%20-%20The%20Hades%20%28Europe%29%20%28En%2CFr%2CEs%2CIt%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Saint%20Seiya%20-%20The%20Hades%20%28Europe%29%20%28En%2CFr%2CEs%2CIt%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "saint-seiya-the-hades-port",
+        "name": "SaintSeiyaRecomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/matpdev/SaintSeiyaRecomp",
+          "owner": "matpdev",
+          "name": "SaintSeiyaRecomp"
+        },
+        "repository_url": "https://github.com/matpdev/SaintSeiyaRecomp",
+        "requires_original_assets": true,
+        "author": "matpdev",
+        "author_avatar_url": "https://github.com/matpdev.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Saint%20Seiya%20-%20The%20Hades%20%28Europe%29%20%28En%2CFr%2CEs%2CIt%29.png",
+        "features": [
+          "60 Hz y panorámico 16:9 con Vulkan",
+          "Modo historia y combates jugables con voces y música",
+          "Paquetes de texturas"
+        ],
+        "technical_notes": "Requiere tu propio disco europeo (SLES-54162) o japonés (SLPS-25744).",
+        "detection": {
+          "executables": [
+            "sstheh.exe",
+            "SaintSeiyaDecomp-setup.exe"
+          ],
+          "folder_patterns": [
+            "SaintSeiyaDecomp",
+            "SaintSeiyaRecomp"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "saint-seiya-the-sanctuary",
+      "title": "Saint Seiya: The Sanctuary",
+      "original_platforms": [
+        "PlayStation 2"
+      ],
+      "release_year": 2005,
+      "developer": "Dimps",
+      "synopsis": "La batalla de las Doce Casas: los Caballeros de Bronce contra los Caballeros de Oro para salvar a Atenea.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Saint%20Seiya%20-%20The%20Sanctuary%20%28Europe%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Saint%20Seiya%20-%20The%20Sanctuary%20%28Europe%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Saint%20Seiya%20-%20The%20Sanctuary%20%28Europe%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "saint-seiya-the-sanctuary-port",
+        "name": "Saint Seiya: The Sanctuary PC",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/Nicolasalucin/saint-seiya-sanctuary-decomp",
+          "owner": "Nicolasalucin",
+          "name": "saint-seiya-sanctuary-decomp"
+        },
+        "repository_url": "https://github.com/Nicolasalucin/saint-seiya-sanctuary-decomp",
+        "requires_original_assets": true,
+        "author": "Nicolasalucin",
+        "author_avatar_url": "https://github.com/Nicolasalucin.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Saint%20Seiya%20-%20The%20Sanctuary%20%28Europe%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.png",
+        "features": [
+          "Modo historia, versus y equipos 3 contra 3",
+          "Juego en línea por sala con código",
+          "Documentación en español"
+        ],
+        "technical_notes": "Requiere tu propio disco europeo (SLES-53201). Versión preliminar.",
+        "detection": {
+          "executables": [
+            "saintseiya.exe",
+            "saintseiya_sse41.exe"
+          ],
+          "folder_patterns": [
+            "SaintSeiya_Recomp",
+            "saint-seiya-sanctuary"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "tekken-1-recomp",
+      "title": "Tekken",
+      "original_platforms": [
+        "PlayStation"
+      ],
+      "release_year": 1995,
+      "developer": "Namco",
+      "synopsis": "El primer torneo del Rey del Puño de Hierro, con Kazuya, Heihachi, Nina y compañía.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Tekken%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Tekken%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Tekken%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "tekken-1-recomp",
+        "name": "Tekken Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/frknue/tekken-recomp",
+          "owner": "frknue",
+          "name": "tekken-recomp"
+        },
+        "repository_url": "https://github.com/frknue/tekken-recomp",
+        "requires_original_assets": true,
+        "author": "frknue",
+        "author_avatar_url": "https://github.com/frknue.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Tekken%20%28USA%29.png",
+        "features": [
+          "Juego en línea con rollback",
+          "Compila el juego en tu PC desde tu disco"
+        ],
+        "technical_notes": "Requiere tu propio disco de EE. UU. en .cue/.bin con sus 28 pistas.",
+        "detection": {
+          "executables": [
+            "Tekken1Recompiled.exe"
+          ],
+          "folder_patterns": [
+            "Tekken1Recompiled"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "tekken-2-recomp",
+      "title": "Tekken 2",
+      "original_platforms": [
+        "PlayStation"
+      ],
+      "release_year": 1996,
+      "developer": "Namco",
+      "synopsis": "Segundo torneo de la saga, con Kazuya al frente de la Mishima Zaibatsu y una plantilla ampliada.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Tekken%202%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Tekken%202%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Tekken%202%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "tekken-2-recomp",
+        "name": "Tekken 2 Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/alexbeavs-ps1-ports/tekken-2-recomp",
+          "owner": "alexbeavs-ps1-ports",
+          "name": "tekken-2-recomp"
+        },
+        "repository_url": "https://github.com/alexbeavs-ps1-ports/tekken-2-recomp",
+        "requires_original_assets": true,
+        "author": "alexbeavs-ps1-ports",
+        "author_avatar_url": "https://github.com/alexbeavs-ps1-ports.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Tekken%202%20%28USA%29.png",
+        "features": [
+          "Basado en PSXRecomp",
+          "Genera y compila el juego en tu equipo"
+        ],
+        "technical_notes": "Requiere tu propio disco y tu propia BIOS de PlayStation. Proyecto muy reciente.",
+        "detection": {
+          "executables": [
+            "tekken_2.exe"
+          ],
+          "folder_patterns": [
+            "tekken-2"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "tekken-3-recompiled",
+      "title": "Tekken 3",
+      "original_platforms": [
+        "PlayStation"
+      ],
+      "release_year": 1998,
+      "developer": "Namco",
+      "synopsis": "Jin Kazama debuta en uno de los juegos de lucha más queridos de PlayStation, junto a Hwoarang, Eddy y Ogre.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Tekken%203%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Tekken%203%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Tekken%203%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "tekken-3-recompiled-port",
+        "name": "Tekken 3 Recompiled",
+        "method": "HYBRID",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/FishB0nes98/Tekken3Recompiled",
+          "owner": "FishB0nes98",
+          "name": "Tekken3Recompiled"
+        },
+        "repository_url": "https://github.com/FishB0nes98/Tekken3Recompiled",
+        "requires_original_assets": true,
+        "author": "FishB0nes98",
+        "author_avatar_url": "https://github.com/FishB0nes98.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Tekken%203%20%28USA%29.png",
+        "features": [
+          "Panorámico, aspectos personalizados y mods",
+          "Jun Kazama como personaje adicional",
+          "Instalador guiado con actualizaciones"
+        ],
+        "technical_notes": "Requiere tu propio disco de EE. UU. (SLUS-00402). Jun necesita además tus ROMs arcade tektagt y tekken3.",
+        "detection": {
+          "executables": [
+            "Play Tekken 3.exe",
+            "Tekken_3_Recompiled.exe",
+            "Tekken_3_PC_Port.exe"
+          ],
+          "folder_patterns": [
+            "Tekken3Recompiled"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "tekken-tag-tournament",
+      "title": "Tekken Tag Tournament",
+      "original_platforms": [
+        "PlayStation 2"
+      ],
+      "release_year": 2000,
+      "developer": "Namco",
+      "synopsis": "Combates por parejas con casi todos los luchadores de la saga y relevos en cualquier momento.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Tekken%20Tag%20Tournament%20%28USA%29%20%28v1.00%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Tekken%20Tag%20Tournament%20%28USA%29%20%28v1.00%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Tekken%20Tag%20Tournament%20%28USA%29%20%28v1.00%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "tekken-tag-tournament-port",
+        "name": "Tekken Tag Tournament PC port",
+        "method": "DECOMP_NATIVE",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/adanft/TekkenTagDecomp",
+          "owner": "adanft",
+          "name": "TekkenTagDecomp"
+        },
+        "repository_url": "https://github.com/adanft/TekkenTagDecomp",
+        "requires_original_assets": true,
+        "author": "adanft",
+        "author_avatar_url": "https://github.com/adanft.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Tekken%20Tag%20Tournament%20%28USA%29%20%28v1.00%29.png",
+        "features": [
+          "Escalado de resolución hasta 8x y formato 16:9 o 21:9",
+          "Juego en línea con rollback",
+          "Hasta cuatro mandos, mods y texturas"
+        ],
+        "technical_notes": "Requiere tu propia copia de PlayStation 2.",
+        "detection": {
+          "executables": [
+            "ttt.exe"
+          ],
+          "folder_patterns": [
+            "ttt-v",
+            "TekkenTagDecomp"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "tekken-4-native-recomp",
+      "title": "Tekken 4",
+      "original_platforms": [
+        "PlayStation 2"
+      ],
+      "release_year": 2002,
+      "developer": "Namco",
+      "synopsis": "Escenarios con paredes y desniveles, historia narrada por cada personaje y el regreso de Kazuya.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Tekken%204%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Tekken%204%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Tekken%204%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "tekken-4-native-recomp",
+        "name": "Tekken 4 Native Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/Isaaki87/Tekken4NativeRecomp",
+          "owner": "Isaaki87",
+          "name": "Tekken4NativeRecomp"
+        },
+        "repository_url": "https://github.com/Isaaki87/Tekken4NativeRecomp",
+        "requires_original_assets": true,
+        "author": "Isaaki87",
+        "author_avatar_url": "https://github.com/Isaaki87.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Tekken%204%20%28USA%29.png",
+        "features": [
+          "60 FPS y 16:9 experimental con Vulkan",
+          "El motor se genera en tu PC desde tu disco"
+        ],
+        "technical_notes": "Requiere tu propio disco PAL (SCES-50878).",
+        "detection": {
+          "executables": [
+            "Tekken4Launcher.exe"
+          ],
+          "folder_patterns": [
+            "Tekken4NativeRecomp"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "tekken-5-native-recomp",
+      "title": "Tekken 5",
+      "original_platforms": [
+        "PlayStation 2"
+      ],
+      "release_year": 2005,
+      "developer": "Namco",
+      "synopsis": "Jinpachi Mishima despierta y convoca el quinto torneo; incluye personalización de luchadores.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Tekken%205%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Tekken%205%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Tekken%205%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "tekken-5-native-recomp",
+        "name": "Tekken 5 Native Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/Isaaki87/Tekken5NativeRecomp",
+          "owner": "Isaaki87",
+          "name": "Tekken5NativeRecomp"
+        },
+        "repository_url": "https://github.com/Isaaki87/Tekken5NativeRecomp",
+        "requires_original_assets": true,
+        "author": "Isaaki87",
+        "author_avatar_url": "https://github.com/Isaaki87.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Tekken%205%20%28USA%29.png",
+        "features": [
+          "Vulkan, DirectX 12 o DirectX 11",
+          "Lanzador con actualizaciones"
+        ],
+        "technical_notes": "Requiere tu propio disco PAL (SCES-53202). Vista previa técnica: puede tener errores.",
+        "detection": {
+          "executables": [
+            "Tekken5Launcher.exe",
+            "tekken5.exe"
+          ],
+          "folder_patterns": [
+            "Tekken5NativeRecomp"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "tekken-5-dark-resurrection-online",
+      "title": "Tekken 5: Dark Resurrection",
+      "original_platforms": [
+        "PlayStation 3"
+      ],
+      "release_year": 2006,
+      "developer": "Bandai Namco",
+      "synopsis": "La revisión de Tekken 5 con Lili, Dragunov y Armor King, muy valorada por su equilibrio.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/d/d0/PSP-TekkenDarkRessurectionUSversion-FrontCover.jpg",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/d/d0/PSP-TekkenDarkRessurectionUSversion-FrontCover.jpg",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/d/d0/PSP-TekkenDarkRessurectionUSversion-FrontCover.jpg"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "tekken-5-dark-resurrection-online-port",
+        "name": "T5DR Online",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/TheWishin/T5DROnline",
+          "owner": "TheWishin",
+          "name": "T5DROnline"
+        },
+        "repository_url": "https://github.com/TheWishin/T5DROnline",
+        "requires_original_assets": true,
+        "author": "TheWishin",
+        "author_avatar_url": "https://github.com/TheWishin.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/d/d0/PSP-TekkenDarkRessurectionUSversion-FrontCover.jpg",
+        "features": [
+          "Todos los modos a 60 FPS",
+          "Juego en línea con sala propia",
+          "Lanzador en español"
+        ],
+        "technical_notes": "Requiere tu propio paquete (.pkg) y licencia (.rap) de PlayStation Network.",
+        "detection": {
+          "executables": [
+            "T5DR Online.exe",
+            "t5dr.exe"
+          ],
+          "folder_patterns": [
+            "T5DR-Online"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "tekken-tag-tournament-2-recomp",
+      "title": "Tekken Tag Tournament 2",
+      "original_platforms": [
+        "Xbox 360"
+      ],
+      "release_year": 2012,
+      "developer": "Bandai Namco",
+      "synopsis": "La mayor plantilla de la saga en combates por parejas, con combos y lanzamientos en equipo.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/5/5c/Tekken_TT2_console.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/5/5c/Tekken_TT2_console.png",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/5/5c/Tekken_TT2_console.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "tekken-tag-tournament-2-recomp",
+        "name": "TTT2 Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/760hdz-creator/TTT2-Recomp",
+          "owner": "760hdz-creator",
+          "name": "TTT2-Recomp"
+        },
+        "repository_url": "https://github.com/760hdz-creator/TTT2-Recomp",
+        "requires_original_assets": true,
+        "author": "760hdz-creator",
+        "author_avatar_url": "https://github.com/760hdz-creator.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/5/5c/Tekken_TT2_console.png",
+        "features": [
+          "Juego en línea con salas",
+          "Sala recreativa 3D en línea (beta)",
+          "Linux en fase beta"
+        ],
+        "technical_notes": "Requiere tu propio disco de Xbox 360. El instalador no está firmado y Windows puede avisar.",
+        "detection": {
+          "executables": [
+            "ttt2_setup.exe",
+            "ttt2.exe"
+          ],
+          "folder_patterns": [
+            "TTT2-Recomp"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "street-fighter-x-tekken-recomp",
+      "title": "Street Fighter X Tekken",
+      "original_platforms": [
+        "Xbox 360"
+      ],
+      "release_year": 2012,
+      "developer": "Capcom",
+      "synopsis": "Los luchadores de Capcom y Namco se enfrentan por parejas en busca de la Caja de Pandora.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/f/fb/SF-X-Tekken_box_art.jpg",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/f/fb/SF-X-Tekken_box_art.jpg",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/f/fb/SF-X-Tekken_box_art.jpg"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "street-fighter-x-tekken-recomp",
+        "name": "Street Fighter X Tekken Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/danny199012/StreetFighter-X-Tekken-Recomp",
+          "owner": "danny199012",
+          "name": "StreetFighter-X-Tekken-Recomp"
+        },
+        "repository_url": "https://github.com/danny199012/StreetFighter-X-Tekken-Recomp",
+        "requires_original_assets": true,
+        "author": "danny199012",
+        "author_avatar_url": "https://github.com/danny199012.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/f/fb/SF-X-Tekken_box_art.jpg",
+        "features": [
+          "Menús y combates completos jugables",
+          "DirectX 12"
+        ],
+        "technical_notes": "Requiere tu propio disco de Xbox 360 y la herramienta extract-xiso.",
+        "detection": {
+          "executables": [
+            "SFxTLauncher.exe"
+          ],
+          "folder_patterns": [
+            "StreetFighter-X-Tekken",
+            "SFxT"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "street-fighter-iii-3rd-strike-3sx",
+      "title": "Street Fighter III: 3rd Strike",
+      "original_platforms": [
+        "PlayStation 2"
+      ],
+      "release_year": 1999,
+      "developer": "Capcom",
+      "synopsis": "La cumbre técnica de la saga, famosa por su sistema de parry y su animación 2D.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Dreamcast/master/Named_Boxarts/Street%20Fighter%20III%20-%203rd%20Strike%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Dreamcast/master/Named_Boxarts/Street%20Fighter%20III%20-%203rd%20Strike%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Dreamcast/master/Named_Boxarts/Street%20Fighter%20III%20-%203rd%20Strike%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "street-fighter-iii-3rd-strike-3sx-port",
+        "name": "3SX",
+        "method": "DECOMP_NATIVE",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/crowded-street/3sx",
+          "owner": "crowded-street",
+          "name": "3sx"
+        },
+        "repository_url": "https://github.com/crowded-street/3sx",
+        "requires_original_assets": true,
+        "author": "crowded-street",
+        "author_avatar_url": "https://github.com/crowded-street.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Dreamcast/master/Named_Boxarts/Street%20Fighter%20III%20-%203rd%20Strike%20%28USA%29.png",
+        "features": [
+          "Código C nativo: ni recompilación ni emulación",
+          "Asistente para importar tus archivos"
+        ],
+        "technical_notes": "Requiere tu propia copia de PlayStation 2 (3rd Strike o Street Fighter Anniversary Collection).",
+        "detection": {
+          "executables": [
+            "3sx.exe",
+            "3sx"
+          ],
+          "folder_patterns": [
+            "3SX"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows",
+          "linux",
+          "macos"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "street-fighter-iii-sf3comp",
+      "title": "Street Fighter III (trilogía arcade)",
+      "original_platforms": [
+        "Arcade (CPS-3)"
+      ],
+      "release_year": 1997,
+      "developer": "Capcom",
+      "synopsis": "New Generation, 2nd Impact y 3rd Strike en una sola aplicación, con las placas CPS-3 recompiladas.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Street%20Fighter%20III_%20New%20Generation%20%28Japan%20970204%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Street%20Fighter%20III_%20New%20Generation%20%28Japan%20970204%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Street%20Fighter%20III_%20New%20Generation%20%28Japan%20970204%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "street-fighter-iii-sf3comp-port",
+        "name": "SF3comp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/tmcleroy/sf3comp",
+          "owner": "tmcleroy",
+          "name": "sf3comp"
+        },
+        "repository_url": "https://github.com/tmcleroy/sf3comp",
+        "requires_original_assets": true,
+        "author": "tmcleroy",
+        "author_avatar_url": "https://github.com/tmcleroy.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Street%20Fighter%20III_%20New%20Generation%20%28Japan%20970204%29.png",
+        "features": [
+          "Modo entrenamiento completo",
+          "Juego en línea con rollback y panorámico",
+          "También admite Red Earth y los dos JoJo de CPS-3"
+        ],
+        "technical_notes": "Requiere tus propias ROMs arcade (sfiiin, sfiii2n, sfiii3nr1).",
+        "detection": {
+          "executables": [
+            "sf3comp-launcher.exe",
+            "sfiii3.exe",
+            "sfiii3n.exe",
+            "sfiii2n.exe",
+            "sfiii4n.exe"
+          ],
+          "folder_patterns": [
+            "SF3comp"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows",
+          "linux",
+          "macos",
+          "android"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "street-fighter-alpha-3-psx-recomp",
+      "title": "Street Fighter Alpha 3 (PlayStation)",
+      "original_platforms": [
+        "PlayStation"
+      ],
+      "release_year": 1998,
+      "developer": "Capcom",
+      "synopsis": "La versión de PlayStation añade a Juli, Juni, Balrog, Dee Jay, Fei Long, T. Hawk y el modo World Tour.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Street%20Fighter%20Alpha%203%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Street%20Fighter%20Alpha%203%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Street%20Fighter%20Alpha%203%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "street-fighter-alpha-3-psx-recomp",
+        "name": "Street Fighter Alpha 3 Recompiled",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/TechnicallyComputers/Street-Fighter-Alpha-3-Recomp",
+          "owner": "TechnicallyComputers",
+          "name": "Street-Fighter-Alpha-3-Recomp"
+        },
+        "repository_url": "https://github.com/TechnicallyComputers/Street-Fighter-Alpha-3-Recomp",
+        "requires_original_assets": true,
+        "author": "TechnicallyComputers",
+        "author_avatar_url": "https://github.com/TechnicallyComputers.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Street%20Fighter%20Alpha%203%20%28USA%29.png",
+        "features": [
+          "Personajes y modos exclusivos de consola",
+          "Basado en PSXRecomp"
+        ],
+        "technical_notes": "Requiere tu propio disco de EE. UU.",
+        "detection": {
+          "executables": [
+            "Street_Fighter_Alpha_3__Recompiled.exe"
+          ],
+          "folder_patterns": [
+            "Street-Fighter-Alpha-3-Recomp",
+            "sfa-0"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows",
+          "linux",
+          "macos"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "street-fighter-ex-plus-alpha-recomp",
+      "title": "Street Fighter EX Plus α",
+      "original_platforms": [
+        "PlayStation"
+      ],
+      "release_year": 1997,
+      "developer": "Arika",
+      "synopsis": "El salto de Street Fighter al 3D de la mano de Arika, con Skullomania y otros personajes propios.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Street%20Fighter%20EX%20Plus%20Alpha%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Street%20Fighter%20EX%20Plus%20Alpha%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Street%20Fighter%20EX%20Plus%20Alpha%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "street-fighter-ex-plus-alpha-recomp",
+        "name": "Street Fighter EX Plus Alpha Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/alexbeavs-ps1-ports/street-fighter-ex-plus-alpha-recomp",
+          "owner": "alexbeavs-ps1-ports",
+          "name": "street-fighter-ex-plus-alpha-recomp"
+        },
+        "repository_url": "https://github.com/alexbeavs-ps1-ports/street-fighter-ex-plus-alpha-recomp",
+        "requires_original_assets": true,
+        "author": "alexbeavs-ps1-ports",
+        "author_avatar_url": "https://github.com/alexbeavs-ps1-ports.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Street%20Fighter%20EX%20Plus%20Alpha%20%28USA%29.png",
+        "features": [
+          "Basado en PSXRecomp",
+          "Genera y compila el juego en tu equipo"
+        ],
+        "technical_notes": "Requiere tu propio disco y tu propia BIOS de PlayStation. Proyecto muy reciente.",
+        "detection": {
+          "executables": [
+            "street_fighter_ex_plus_alpha.exe"
+          ],
+          "folder_patterns": [
+            "street-fighter-ex-plus-alpha"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "super-street-fighter-ii-turbo-dos",
+      "title": "Super Street Fighter II Turbo (DOS)",
+      "original_platforms": [
+        "DOS"
+      ],
+      "release_year": 1995,
+      "developer": "Eurocom",
+      "synopsis": "La olvidada edición en CD-ROM para PC, con su banda sonora exclusiva, sin necesidad de DOSBox.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/DOS/master/Named_Boxarts/Super%20Street%20Fighter%20II%20Turbo%20%281995%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/DOS/master/Named_Boxarts/Super%20Street%20Fighter%20II%20Turbo%20%281995%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/DOS/master/Named_Boxarts/Super%20Street%20Fighter%20II%20Turbo%20%281995%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "super-street-fighter-ii-turbo-dos-port",
+        "name": "SSF2T DOS Edition Remastered",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/kingpinzero/SSF2T-DOS-Edition-Remastered",
+          "owner": "kingpinzero",
+          "name": "SSF2T-DOS-Edition-Remastered"
+        },
+        "repository_url": "https://github.com/kingpinzero/SSF2T-DOS-Edition-Remastered",
+        "requires_original_assets": true,
+        "author": "kingpinzero",
+        "author_avatar_url": "https://github.com/kingpinzero.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/DOS/master/Named_Boxarts/Super%20Street%20Fighter%20II%20Turbo%20%281995%29.png",
+        "features": [
+          "16:9 real en los combates y guardado rápido",
+          "Akuma seleccionable y modo entrenamiento",
+          "Filtros CRT y marcos"
+        ],
+        "technical_notes": "Requiere tu propia copia de la edición de GameTek para DOS.",
+        "detection": {
+          "executables": [
+            "ssf2t.exe"
+          ],
+          "folder_patterns": [
+            "SSF2T-DOS",
+            "ssf2t"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "soulcalibur-voldorium",
+      "title": "Soulcalibur",
+      "original_platforms": [
+        "Dreamcast"
+      ],
+      "release_year": 1999,
+      "developer": "Namco",
+      "synopsis": "Combate con armas en 3D y movimiento en ocho direcciones: uno de los grandes clásicos de Dreamcast.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Dreamcast/master/Named_Boxarts/Soulcalibur%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Dreamcast/master/Named_Boxarts/Soulcalibur%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Dreamcast/master/Named_Boxarts/Soulcalibur%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "soulcalibur-voldorium-port",
+        "name": "Voldorium",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/enrique363/voldorium",
+          "owner": "enrique363",
+          "name": "voldorium"
+        },
+        "repository_url": "https://github.com/enrique363/voldorium",
+        "requires_original_assets": true,
+        "author": "enrique363",
+        "author_avatar_url": "https://github.com/enrique363.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Dreamcast/master/Named_Boxarts/Soulcalibur%20%28USA%29.png",
+        "features": [
+          "16:9 sin deformar la interfaz",
+          "Versus en línea con rollback",
+          "Texto y retratos en alta resolución"
+        ],
+        "technical_notes": "Requiere tu propio disco de EE. UU. (T-1401N).",
+        "detection": {
+          "executables": [
+            "Voldorium.exe"
+          ],
+          "folder_patterns": [
+            "Voldorium"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "soulcalibur-2-xbox-recomp",
+      "title": "Soulcalibur II (Xbox)",
+      "original_platforms": [
+        "Xbox"
+      ],
+      "release_year": 2003,
+      "developer": "Namco",
+      "synopsis": "La versión de Xbox con Spawn, a la que puedes sumar a Link y Heihachi desde tus otros discos.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Soulcalibur%20II%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Soulcalibur%20II%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Soulcalibur%20II%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "soulcalibur-2-xbox-recomp",
+        "name": "Soulcalibur II Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/tmcleroy/soulcalibur2-recomp",
+          "owner": "tmcleroy",
+          "name": "soulcalibur2-recomp"
+        },
+        "repository_url": "https://github.com/tmcleroy/soulcalibur2-recomp",
+        "requires_original_assets": true,
+        "author": "tmcleroy",
+        "author_avatar_url": "https://github.com/tmcleroy.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Soulcalibur%20II%20%28USA%29.png",
+        "features": [
+          "Spawn, Link y Heihachi en la misma partida",
+          "Entrenamiento y juego en línea con rollback",
+          "Panorámico, cámara libre y filtros"
+        ],
+        "technical_notes": "Requiere tu propio disco de Xbox. Link y Heihachi piden además tus discos de GameCube y PlayStation 2.",
+        "detection": {
+          "executables": [
+            "soulcalibur2-launcher.exe",
+            "soulcalibur2.exe",
+            "soulcalibur2-pal.exe"
+          ],
+          "folder_patterns": [
+            "Soulcalibur2Recomp"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows",
+          "linux",
+          "macos",
+          "android"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "soulcalibur-3-recomp",
+      "title": "Soulcalibur III",
+      "original_platforms": [
+        "PlayStation 2"
+      ],
+      "release_year": 2005,
+      "developer": "Namco",
+      "synopsis": "Creador de personajes, modo Chronicles of the Sword y una enorme lista de estilos de combate.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Soulcalibur%20III%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Soulcalibur%20III%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Soulcalibur%20III%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "soulcalibur-3-recomp",
+        "name": "SoulCaliburIII Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/TheBozos/SoulCaliburIII_Recomp",
+          "owner": "TheBozos",
+          "name": "SoulCaliburIII_Recomp"
+        },
+        "repository_url": "https://github.com/TheBozos/SoulCaliburIII_Recomp",
+        "requires_original_assets": true,
+        "author": "TheBozos",
+        "author_avatar_url": "https://github.com/TheBozos.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Soulcalibur%20III%20%28USA%29.png",
+        "features": [
+          "Compatible con el mod Arcade Edition",
+          "Gráficos y sonido mediante servicios nativos de PC"
+        ],
+        "technical_notes": "Requiere tu propio disco de EE. UU., Europa o Corea.",
+        "detection": {
+          "executables": [
+            "SC3 Launcher.exe",
+            "sc3.exe"
+          ],
+          "folder_patterns": [
+            "SoulCaliburIII_Recomp"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "virtua-fighter-recomp",
+      "title": "Virtua Fighter",
+      "original_platforms": [
+        "Arcade"
+      ],
+      "release_year": 1993,
+      "developer": "Sega AM2",
+      "synopsis": "El juego que inauguró la lucha en 3D, desde la placa Sega Model 1.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Saturn/master/Named_Boxarts/Virtua%20Fighter%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Saturn/master/Named_Boxarts/Virtua%20Fighter%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Saturn/master/Named_Boxarts/Virtua%20Fighter%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "virtua-fighter-recomp",
+        "name": "Virtua Fighter Recomp",
+        "method": "HYBRID",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/mr-finster/vf1-recomp",
+          "owner": "mr-finster",
+          "name": "vf1-recomp"
+        },
+        "repository_url": "https://github.com/mr-finster/vf1-recomp",
+        "requires_original_assets": true,
+        "author": "mr-finster",
+        "author_avatar_url": "https://github.com/mr-finster.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Saturn/master/Named_Boxarts/Virtua%20Fighter%20%28USA%29.png",
+        "features": [
+          "Resolución hasta 6x y panorámico",
+          "Juego en línea",
+          "Licencia MIT"
+        ],
+        "technical_notes": "Requiere tu propia ROM arcade (vf.zip de MAME).",
+        "detection": {
+          "executables": [
+            "VirtuaFighter.exe"
+          ],
+          "folder_patterns": [
+            "VirtuaFighterRecomp"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows",
+          "linux",
+          "macos"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "virtua-fighter-2-recomp",
+      "title": "Virtua Fighter 2",
+      "original_platforms": [
+        "Arcade"
+      ],
+      "release_year": 1994,
+      "developer": "Sega AM2",
+      "synopsis": "La secuela para Model 2 que marcó época con sus gráficos texturizados a 60 imágenes por segundo.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Saturn/master/Named_Boxarts/Virtua%20Fighter%202%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Saturn/master/Named_Boxarts/Virtua%20Fighter%202%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Saturn/master/Named_Boxarts/Virtua%20Fighter%202%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "virtua-fighter-2-recomp",
+        "name": "Virtua Fighter 2 Recomp",
+        "method": "HYBRID",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/mr-finster/vf2-recomp",
+          "owner": "mr-finster",
+          "name": "vf2-recomp"
+        },
+        "repository_url": "https://github.com/mr-finster/vf2-recomp",
+        "requires_original_assets": true,
+        "author": "mr-finster",
+        "author_avatar_url": "https://github.com/mr-finster.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Saturn/master/Named_Boxarts/Virtua%20Fighter%202%20%28USA%29.png",
+        "features": [
+          "Resolución hasta 6x y panorámico",
+          "Movimiento suave a cualquier frecuencia",
+          "Licencia MIT"
+        ],
+        "technical_notes": "Requiere tu propia ROM arcade (vf2.zip, versión 2.1).",
+        "detection": {
+          "executables": [
+            "VirtuaFighter2.exe"
+          ],
+          "folder_patterns": [
+            "VirtuaFighter2Recomp"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows",
+          "linux",
+          "macos"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "virtua-fighter-3-recomp",
+      "title": "Virtua Fighter 3",
+      "original_platforms": [
+        "Arcade"
+      ],
+      "release_year": 1996,
+      "developer": "Sega AM2",
+      "synopsis": "Escenarios con desniveles y botón de evasión en la potente placa Sega Model 3.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Dreamcast/master/Named_Boxarts/Virtua%20Fighter%203tb%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Dreamcast/master/Named_Boxarts/Virtua%20Fighter%203tb%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Dreamcast/master/Named_Boxarts/Virtua%20Fighter%203tb%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "virtua-fighter-3-recomp",
+        "name": "Virtua Fighter 3 Recomp",
+        "method": "HYBRID",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/mr-finster/vf3-recomp",
+          "owner": "mr-finster",
+          "name": "vf3-recomp"
+        },
+        "repository_url": "https://github.com/mr-finster/vf3-recomp",
+        "requires_original_assets": true,
+        "author": "mr-finster",
+        "author_avatar_url": "https://github.com/mr-finster.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Dreamcast/master/Named_Boxarts/Virtua%20Fighter%203tb%20%28USA%29.png",
+        "features": [
+          "Panorámico y ultrapanorámico hasta 6x",
+          "Hasta 120 imágenes por segundo",
+          "Licencia MIT"
+        ],
+        "technical_notes": "Requiere tu propia ROM arcade (vf3.zip, revisión D).",
+        "detection": {
+          "executables": [
+            "VirtuaFighter3.exe"
+          ],
+          "folder_patterns": [
+            "VirtuaFighter3Recomp"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows",
+          "linux",
+          "macos"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "virtua-fighter-4-recomp",
+      "title": "Virtua Fighter 4",
+      "original_platforms": [
+        "Arcade"
+      ],
+      "release_year": 2001,
+      "developer": "Sega AM2",
+      "synopsis": "Las versiones arcade de NAOMI 2, desde la original hasta Final Tuned, en un solo programa.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Virtua%20Fighter%204%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Virtua%20Fighter%204%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Virtua%20Fighter%204%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "virtua-fighter-4-recomp",
+        "name": "Virtua Fighter 4 Recomp",
+        "method": "HYBRID",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/mr-finster/vf4-recomp",
+          "owner": "mr-finster",
+          "name": "vf4-recomp"
+        },
+        "repository_url": "https://github.com/mr-finster/vf4-recomp",
+        "requires_original_assets": true,
+        "author": "mr-finster",
+        "author_avatar_url": "https://github.com/mr-finster.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Virtua%20Fighter%204%20%28USA%29.png",
+        "features": [
+          "Cinco versiones arcade",
+          "Personalización, tarjetas y rangos",
+          "Juego en línea con rollback"
+        ],
+        "technical_notes": "Requiere tus propias ROMs arcade de NAOMI 2.",
+        "detection": {
+          "executables": [
+            "VirtuaFighter4.exe"
+          ],
+          "folder_patterns": [
+            "VirtuaFighter4Recomp"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows",
+          "linux",
+          "macos"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "ultimate-mortal-kombat-3-ios-port",
+      "title": "Ultimate Mortal Kombat 3 (iOS)",
+      "original_platforms": [
+        "iOS"
+      ],
+      "release_year": 2011,
+      "developer": "EA Mobile",
+      "synopsis": "La versión 3D de iPhone del clásico de Midway, descompilada por completo y llevada a PC.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Ultimate%20Mortal%20Kombat%203%20%28rev%201.2%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Ultimate%20Mortal%20Kombat%203%20%28rev%201.2%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Ultimate%20Mortal%20Kombat%203%20%28rev%201.2%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "ultimate-mortal-kombat-3-ios-port",
+        "name": "UMK3 PC",
+        "method": "DECOMP_NATIVE",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/MaryNCRT/Ultimate-Mortal-Kombat-3-iOS-Decompiled",
+          "owner": "MaryNCRT",
+          "name": "Ultimate-Mortal-Kombat-3-iOS-Decompiled"
+        },
+        "repository_url": "https://github.com/MaryNCRT/Ultimate-Mortal-Kombat-3-iOS-Decompiled",
+        "requires_original_assets": true,
+        "author": "MaryNCRT",
+        "author_avatar_url": "https://github.com/MaryNCRT.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Ultimate%20Mortal%20Kombat%203%20%28rev%201.2%29.png",
+        "features": [
+          "Descompilación completa de sus 2572 funciones",
+          "OpenGL, Vulkan y DirectX 12",
+          "En línea con rollback, repeticiones y mods"
+        ],
+        "technical_notes": "Requiere tu propia copia de iOS (.ipa, versión 1.2.59).",
+        "detection": {
+          "executables": [
+            "UMK3-Launcher.exe"
+          ],
+          "folder_patterns": [
+            "UMK3-PC"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "killer-instinct-gold-recompiled",
+      "title": "Killer Instinct Gold",
+      "original_platforms": [
+        "Nintendo 64"
+      ],
+      "release_year": 1996,
+      "developer": "Rare",
+      "synopsis": "Los combos interminables y los Ultra de Rare en la versión de Nintendo 64.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/master/Named_Boxarts/Killer%20Instinct%20Gold%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/master/Named_Boxarts/Killer%20Instinct%20Gold%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/master/Named_Boxarts/Killer%20Instinct%20Gold%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "killer-instinct-gold-recompiled-port",
+        "name": "Killer Instinct Gold: Recompiled",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/geno55/kigold-recomp",
+          "owner": "geno55",
+          "name": "kigold-recomp"
+        },
+        "repository_url": "https://github.com/geno55/kigold-recomp",
+        "requires_original_assets": true,
+        "author": "geno55",
+        "author_avatar_url": "https://github.com/geno55.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/master/Named_Boxarts/Killer%20Instinct%20Gold%20%28USA%29.png",
+        "features": [
+          "Basado en N64Recomp",
+          "Renderizador RT64"
+        ],
+        "technical_notes": "Requiere tu propia ROM de Nintendo 64.",
+        "detection": {
+          "executables": [
+            "kig.exe"
+          ],
+          "folder_patterns": [
+            "kigold-recomp"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "dragon-ball-z-burst-limit-recomp",
+      "title": "Dragon Ball Z: Burst Limit",
+      "original_platforms": [
+        "Xbox 360"
+      ],
+      "release_year": 2008,
+      "developer": "Dimps",
+      "synopsis": "Las sagas de los Saiyans, Freezer y Célula con combates 2.5D y escenas dramáticas en alta definición.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/5/55/Dragon_Ball_Z_Burst_Limit.jpg",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/5/55/Dragon_Ball_Z_Burst_Limit.jpg",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/5/55/Dragon_Ball_Z_Burst_Limit.jpg"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "dragon-ball-z-burst-limit-recomp",
+        "name": "DBZ Burst Limit Recompiled",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/iExplosiveRage/DBZ-Burst-Limit-Recompiled",
+          "owner": "iExplosiveRage",
+          "name": "DBZ-Burst-Limit-Recompiled"
+        },
+        "repository_url": "https://github.com/iExplosiveRage/DBZ-Burst-Limit-Recompiled",
+        "requires_original_assets": true,
+        "author": "iExplosiveRage",
+        "author_avatar_url": "https://github.com/iExplosiveRage.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/5/55/Dragon_Ball_Z_Burst_Limit.jpg",
+        "features": [
+          "Basado en ReXGlue",
+          "Logros y opciones gráficas ampliadas"
+        ],
+        "technical_notes": "Requiere tu propia copia de EE. UU. para Xbox 360.",
+        "detection": {
+          "executables": [
+            "burstlimit.exe"
+          ],
+          "folder_patterns": [
+            "DBZ-Burst-Limit-Recompiled"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "dragon-ball-gt-final-bout-recomp",
+      "title": "Dragon Ball GT: Final Bout",
+      "original_platforms": [
+        "PlayStation"
+      ],
+      "release_year": 1997,
+      "developer": "TOSE",
+      "synopsis": "El primer Dragon Ball de lucha totalmente en 3D, con personajes de Z y GT.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Dragon%20Ball%20GT%20-%20Final%20Bout%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Dragon%20Ball%20GT%20-%20Final%20Bout%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Dragon%20Ball%20GT%20-%20Final%20Bout%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "dragon-ball-gt-final-bout-recomp",
+        "name": "Dragon Ball GT: Final Bout Recompiled",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/novapowers0/DB-Final-Bout-Recomp",
+          "owner": "novapowers0",
+          "name": "DB-Final-Bout-Recomp"
+        },
+        "repository_url": "https://github.com/novapowers0/DB-Final-Bout-Recomp",
+        "requires_original_assets": true,
+        "author": "novapowers0",
+        "author_avatar_url": "https://github.com/novapowers0.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Dragon%20Ball%20GT%20-%20Final%20Bout%20%28USA%29.png",
+        "features": [
+          "Listo para jugar: no hay que compilar nada",
+          "Mods y corrección geométrica PGXP",
+          "Documentación en español"
+        ],
+        "technical_notes": "Requiere tu propio disco de EE. UU. (SLUS-00493).",
+        "detection": {
+          "executables": [
+            "DBFinalBout_Recompiled.exe",
+            "DBFinalBout_Recompiled_pgxp.exe"
+          ],
+          "folder_patterns": [
+            "dbfb-",
+            "DB-Final-Bout-Recomp"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "dragon-ball-z-ultimate-battle-22-recomp",
+      "title": "Dragon Ball Z: Ultimate Battle 22",
+      "original_platforms": [
+        "PlayStation"
+      ],
+      "release_year": 1995,
+      "developer": "TOSE",
+      "synopsis": "Lucha 2D con 22 personajes animados a partir de dibujos de la serie.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Dragon%20Ball%20Z%20-%20Ultimate%20Battle%2022%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Dragon%20Ball%20Z%20-%20Ultimate%20Battle%2022%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Dragon%20Ball%20Z%20-%20Ultimate%20Battle%2022%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "dragon-ball-z-ultimate-battle-22-recomp",
+        "name": "DBZ Ultimate Battle 22 Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/alexbeavs-ps1-ports/dragon-ball-z-ultimate-battle-22-recomp",
+          "owner": "alexbeavs-ps1-ports",
+          "name": "dragon-ball-z-ultimate-battle-22-recomp"
+        },
+        "repository_url": "https://github.com/alexbeavs-ps1-ports/dragon-ball-z-ultimate-battle-22-recomp",
+        "requires_original_assets": true,
+        "author": "alexbeavs-ps1-ports",
+        "author_avatar_url": "https://github.com/alexbeavs-ps1-ports.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Dragon%20Ball%20Z%20-%20Ultimate%20Battle%2022%20%28USA%29.png",
+        "features": [
+          "Basado en PSXRecomp",
+          "Genera y compila el juego en tu equipo"
+        ],
+        "technical_notes": "Requiere tu propio disco europeo (SLES-03736) y tu BIOS SCPH-5552.",
+        "detection": {
+          "executables": [
+            "Dragon_Ball_Z_Ultimate_Battle_22.exe"
+          ],
+          "folder_patterns": [
+            "dragonballzultimatebattle22"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows",
+          "linux",
+          "macos"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "naruto-rise-of-a-ninja-recomp",
+      "title": "Naruto: Rise of a Ninja",
+      "original_platforms": [
+        "Xbox 360"
+      ],
+      "release_year": 2007,
+      "developer": "Ubisoft Montreal",
+      "synopsis": "Explora la Aldea de la Hoja y combate en duelos 3D siguiendo los primeros arcos de la serie.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/f/fa/Naruto_ROANfront.jpg",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/f/fa/Naruto_ROANfront.jpg",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/f/fa/Naruto_ROANfront.jpg"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "naruto-rise-of-a-ninja-recomp",
+        "name": "Naruto Rise Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/jorjbarbosa/naruto-rise-recomp",
+          "owner": "jorjbarbosa",
+          "name": "naruto-rise-recomp"
+        },
+        "repository_url": "https://github.com/jorjbarbosa/naruto-rise-recomp",
+        "requires_original_assets": true,
+        "author": "jorjbarbosa",
+        "author_avatar_url": "https://github.com/jorjbarbosa.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/f/fa/Naruto_ROANfront.jpg",
+        "features": [
+          "Instalador para Windows y AppImage para Linux"
+        ],
+        "technical_notes": "Requiere tu propia copia de Xbox 360.",
+        "detection": {
+          "executables": [
+            "narutorise.exe"
+          ],
+          "folder_patterns": [
+            "naruto-rise-recomp",
+            "NarutoRise"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "naruto-the-broken-bond-recomp",
+      "title": "Naruto: The Broken Bond",
+      "original_platforms": [
+        "Xbox 360"
+      ],
+      "release_year": 2008,
+      "developer": "Ubisoft Montreal",
+      "synopsis": "La secuela de Rise of a Ninja: la búsqueda de Tsunade y la marcha de Sasuke.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/b/b3/Naruto_The_Broken_Bond.jpg",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/b/b3/Naruto_The_Broken_Bond.jpg",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/b/b3/Naruto_The_Broken_Bond.jpg"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "naruto-the-broken-bond-recomp",
+        "name": "Broken Bond Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/jorjbarbosa/broken-bond-recomp",
+          "owner": "jorjbarbosa",
+          "name": "broken-bond-recomp"
+        },
+        "repository_url": "https://github.com/jorjbarbosa/broken-bond-recomp",
+        "requires_original_assets": true,
+        "author": "jorjbarbosa",
+        "author_avatar_url": "https://github.com/jorjbarbosa.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/b/b3/Naruto_The_Broken_Bond.jpg",
+        "features": [
+          "Del mismo autor que Naruto Rise Recomp"
+        ],
+        "technical_notes": "Requiere tu propia copia de Xbox 360.",
+        "detection": {
+          "executables": [
+            "broken_bond.exe"
+          ],
+          "folder_patterns": [
+            "broken-bond-recomp"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "naruto-clash-of-ninja-recomp",
+      "title": "Naruto: Clash of Ninja (colección)",
+      "original_platforms": [
+        "GameCube"
+      ],
+      "release_year": 2003,
+      "developer": "Eighting",
+      "synopsis": "Clash of Ninja 1 y 2, su edición europea y Gekitou Ninja Taisen! 3 y 4 desde un mismo lanzador.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/master/Named_Boxarts/Naruto%20-%20Clash%20of%20Ninja%202%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/master/Named_Boxarts/Naruto%20-%20Clash%20of%20Ninja%202%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/master/Named_Boxarts/Naruto%20-%20Clash%20of%20Ninja%202%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "naruto-clash-of-ninja-recomp",
+        "name": "Clash of Ninja Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/mapleleafjack/ClashOfNinja-recomp",
+          "owner": "mapleleafjack",
+          "name": "ClashOfNinja-recomp"
+        },
+        "repository_url": "https://github.com/mapleleafjack/ClashOfNinja-recomp",
+        "requires_original_assets": true,
+        "author": "mapleleafjack",
+        "author_avatar_url": "https://github.com/mapleleafjack.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/master/Named_Boxarts/Naruto%20-%20Clash%20of%20Ninja%202%20%28USA%29.png",
+        "features": [
+          "Cinco juegos de GameCube",
+          "Compatible con mods, códigos Gecko y SCON4"
+        ],
+        "technical_notes": "Requiere tu propio disco de cada juego.",
+        "detection": {
+          "executables": [
+            "NarutoLauncher.exe"
+          ],
+          "folder_patterns": [
+            "NarutoLauncher",
+            "ClashOfNinja"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows",
+          "linux",
+          "macos"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "naruto-ultimate-ninja-5-recomp",
+      "title": "Naruto Shippuden: Ultimate Ninja 5",
+      "original_platforms": [
+        "PlayStation 2"
+      ],
+      "release_year": 2007,
+      "developer": "CyberConnect2",
+      "synopsis": "Combates acrobáticos en varios planos con ayudantes y la plantilla del comienzo de Shippuden.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Naruto%20Shippuden%20-%20Ultimate%20Ninja%205%20%28Europe%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Naruto%20Shippuden%20-%20Ultimate%20Ninja%205%20%28Europe%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Naruto%20Shippuden%20-%20Ultimate%20Ninja%205%20%28Europe%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "naruto-ultimate-ninja-5-recomp",
+        "name": "NUN5 Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/gmmelo127/NUN5-Recomp",
+          "owner": "gmmelo127",
+          "name": "NUN5-Recomp"
+        },
+        "repository_url": "https://github.com/gmmelo127/NUN5-Recomp",
+        "requires_original_assets": true,
+        "author": "gmmelo127",
+        "author_avatar_url": "https://github.com/gmmelo127.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Naruto%20Shippuden%20-%20Ultimate%20Ninja%205%20%28Europe%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.png",
+        "features": [
+          "Instalador para Windows y APK para Android"
+        ],
+        "technical_notes": "Requiere tu propio disco europeo (SLES-55605).",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "naruto5-recomp",
+            "NUN5-Recomp"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "android"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "naruto-ultimate-ninja-5-hiddenleaf-android",
+      "title": "Naruto Shippuden: Ultimate Ninja 5 (Android)",
+      "original_platforms": [
+        "PlayStation 2"
+      ],
+      "release_year": 2007,
+      "developer": "CyberConnect2",
+      "synopsis": "Ultimate Ninja 5 recompilado para jugar de forma nativa en el móvil.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Naruto%20Shippuden%20-%20Ultimate%20Ninja%205%20%28Europe%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Naruto%20Shippuden%20-%20Ultimate%20Ninja%205%20%28Europe%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Naruto%20Shippuden%20-%20Ultimate%20Ninja%205%20%28Europe%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "naruto-ultimate-ninja-5-hiddenleaf-android",
+        "name": "Hidden Leaf",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/dfdx047/HiddenLeaf",
+          "owner": "dfdx047",
+          "name": "HiddenLeaf"
+        },
+        "repository_url": "https://github.com/dfdx047/HiddenLeaf",
+        "requires_original_assets": true,
+        "author": "dfdx047",
+        "author_avatar_url": "https://github.com/dfdx047.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Naruto%20Shippuden%20-%20Ultimate%20Ninja%205%20%28Europe%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.png",
+        "features": [
+          "Android 10 o posterior, ARM64",
+          "Partidas en línea por salas y Wi-Fi"
+        ],
+        "technical_notes": "Requiere tu propio disco europeo.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "HiddenLeaf"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "android"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "dead-or-alive-1-ultimate-recomp",
+      "title": "Dead or Alive 1 Ultimate",
+      "original_platforms": [
+        "Xbox"
+      ],
+      "release_year": 2004,
+      "developer": "Team Ninja",
+      "synopsis": "La primera entrega remozada para Xbox, con su sistema de contraataques y zonas de peligro.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Dead%20or%20Alive%201%20Ultimate%20%28USA%2C%20Asia%29%20%28En%2CJa%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Dead%20or%20Alive%201%20Ultimate%20%28USA%2C%20Asia%29%20%28En%2CJa%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Dead%20or%20Alive%201%20Ultimate%20%28USA%2C%20Asia%29%20%28En%2CJa%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "dead-or-alive-1-ultimate-recomp",
+        "name": "DOA1U XBE Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/vini1264/DOA1U-XBERecomp",
+          "owner": "vini1264",
+          "name": "DOA1U-XBERecomp"
+        },
+        "repository_url": "https://github.com/vini1264/DOA1U-XBERecomp",
+        "requires_original_assets": true,
+        "author": "vini1264",
+        "author_avatar_url": "https://github.com/vini1264.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Dead%20or%20Alive%201%20Ultimate%20%28USA%2C%20Asia%29%20%28En%2CJa%29.png",
+        "features": [
+          "Opciones gráficas ampliadas"
+        ],
+        "technical_notes": "Requiere tu propio disco de Xbox.",
+        "detection": {
+          "executables": [
+            "DOA1U.exe"
+          ],
+          "folder_patterns": [
+            "DOA1U-XBERecomp"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "dead-or-alive-2-ultimate-recomp",
+      "title": "Dead or Alive 2 Ultimate",
+      "original_platforms": [
+        "Xbox"
+      ],
+      "release_year": 2004,
+      "developer": "Team Ninja",
+      "synopsis": "Escenarios de varios niveles, combates por parejas y decenas de trajes en la edición definitiva.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Dead%20or%20Alive%202%20Ultimate%20%28USA%2C%20Asia%29%20%28En%2CJa%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Dead%20or%20Alive%202%20Ultimate%20%28USA%2C%20Asia%29%20%28En%2CJa%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Dead%20or%20Alive%202%20Ultimate%20%28USA%2C%20Asia%29%20%28En%2CJa%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "dead-or-alive-2-ultimate-recomp",
+        "name": "DOA2U XBE Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/vini1264/DOA2U-XBERecomp",
+          "owner": "vini1264",
+          "name": "DOA2U-XBERecomp"
+        },
+        "repository_url": "https://github.com/vini1264/DOA2U-XBERecomp",
+        "requires_original_assets": true,
+        "author": "vini1264",
+        "author_avatar_url": "https://github.com/vini1264.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Dead%20or%20Alive%202%20Ultimate%20%28USA%2C%20Asia%29%20%28En%2CJa%29.png",
+        "features": [
+          "Opciones gráficas ampliadas"
+        ],
+        "technical_notes": "Requiere tu propio disco de Xbox.",
+        "detection": {
+          "executables": [
+            "DOA2U.exe"
+          ],
+          "folder_patterns": [
+            "DOA2U-XBERecomp"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "bloody-roar-extreme-recomp",
+      "title": "Bloody Roar Extreme",
+      "original_platforms": [
+        "Xbox"
+      ],
+      "release_year": 2003,
+      "developer": "Eighting",
+      "synopsis": "Luchadores que se transforman en bestias, en la edición ampliada de Primal Fury para Xbox.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Bloody%20Roar%20-%20Extreme%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Bloody%20Roar%20-%20Extreme%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Bloody%20Roar%20-%20Extreme%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "bloody-roar-extreme-recomp",
+        "name": "Bloody Roar Extreme Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/bromurok/BloodyRoarExtremeRecomp",
+          "owner": "bromurok",
+          "name": "BloodyRoarExtremeRecomp"
+        },
+        "repository_url": "https://github.com/bromurok/BloodyRoarExtremeRecomp",
+        "requires_original_assets": true,
+        "author": "bromurok",
+        "author_avatar_url": "https://github.com/bromurok.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Bloody%20Roar%20-%20Extreme%20%28USA%29.png",
+        "features": [
+          "Vulkan y alta resolución",
+          "Compatible con las tres regiones"
+        ],
+        "technical_notes": "Requiere tu propio disco de Xbox. Se descarga en .rar: hay que extraerlo a mano.",
+        "detection": {
+          "executables": [
+            "BloodyRoarExtreme.exe",
+            "BloodyRoarExtreme_EUR.exe",
+            "BloodyRoarExtreme_JPN.exe"
+          ],
+          "folder_patterns": [
+            "bloodyextreme",
+            "BloodyRoarExtremeRecomp"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "bloody-roar-4-recomp",
+      "title": "Bloody Roar 4",
+      "original_platforms": [
+        "PlayStation 2"
+      ],
+      "release_year": 2003,
+      "developer": "Eighting",
+      "synopsis": "La última entrega de la saga, con combates en el aire y modo carrera.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Bloody%20Roar%204%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Bloody%20Roar%204%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Bloody%20Roar%204%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "bloody-roar-4-recomp",
+        "name": "Bloody Roar 4 PC",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/recomp-code/bloody-roar4-recomp",
+          "owner": "recomp-code",
+          "name": "bloody-roar4-recomp"
+        },
+        "repository_url": "https://github.com/recomp-code/bloody-roar4-recomp",
+        "requires_original_assets": true,
+        "author": "recomp-code",
+        "author_avatar_url": "https://github.com/recomp-code.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Bloody%20Roar%204%20%28USA%29.png",
+        "features": [
+          "60 FPS, 16:9 y NVIDIA DLSS",
+          "Usa el renderizador de PCSX2"
+        ],
+        "technical_notes": "Requiere tu propio disco PAL (SLES-51877) con el mod Analog Stick.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [
+            "BR4_Windows",
+            "bloody-roar4-recomp"
+          ],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "tatsunoko-vs-capcom-tvc-stars",
+      "title": "Tatsunoko vs. Capcom: Ultimate All-Stars",
+      "original_platforms": [
+        "Nintendo Wii"
+      ],
+      "release_year": 2010,
+      "developer": "Eighting",
+      "synopsis": "Ryu, Morrigan y Viewtiful Joe contra Ken el Águila, Casshan y otros héroes de Tatsunoko.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/master/Named_Boxarts/Tatsunoko%20vs.%20Capcom%20-%20Ultimate%20All-Stars%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/master/Named_Boxarts/Tatsunoko%20vs.%20Capcom%20-%20Ultimate%20All-Stars%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/master/Named_Boxarts/Tatsunoko%20vs.%20Capcom%20-%20Ultimate%20All-Stars%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "tatsunoko-vs-capcom-tvc-stars-port",
+        "name": "TvC Stars",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/kensaiken/TvC-Stars",
+          "owner": "kensaiken",
+          "name": "TvC-Stars"
+        },
+        "repository_url": "https://github.com/kensaiken/TvC-Stars",
+        "requires_original_assets": true,
+        "author": "kensaiken",
+        "author_avatar_url": "https://github.com/kensaiken.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/master/Named_Boxarts/Tatsunoko%20vs.%20Capcom%20-%20Ultimate%20All-Stars%20%28USA%29.png",
+        "features": [
+          "Vulkan, DirectX 11 u OpenGL",
+          "Proyecto en español"
+        ],
+        "technical_notes": "Requiere tu propio disco PAL (STKP08).",
+        "detection": {
+          "executables": [
+            "tvc.exe"
+          ],
+          "folder_patterns": [
+            "TvC_Stars",
+            "TvC-Stars"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "capcom-vs-snk-2-native",
+      "title": "Capcom vs. SNK 2",
+      "original_platforms": [
+        "Arcade",
+        "Dreamcast"
+      ],
+      "release_year": 2001,
+      "developer": "Capcom",
+      "synopsis": "El gran cruce entre Capcom y SNK, con seis Grooves y equipos por puntos.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Capcom%20vs.%20SNK%202%20-%20Mark%20of%20the%20Millennium%202001%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Capcom%20vs.%20SNK%202%20-%20Mark%20of%20the%20Millennium%202001%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Capcom%20vs.%20SNK%202%20-%20Mark%20of%20the%20Millennium%202001%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "capcom-vs-snk-2-native",
+        "name": "Capcom vs. SNK 2 (NAOMI/Dreamcast)",
+        "method": "DECOMP_NATIVE",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/gibletto/cvs2-naomi-dc",
+          "owner": "gibletto",
+          "name": "cvs2-naomi-dc"
+        },
+        "repository_url": "https://github.com/gibletto/cvs2-naomi-dc",
+        "requires_original_assets": true,
+        "author": "gibletto",
+        "author_avatar_url": "https://github.com/gibletto.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Capcom%20vs.%20SNK%202%20-%20Mark%20of%20the%20Millennium%202001%20%28USA%29.png",
+        "features": [
+          "Descompilación fiel byte a byte",
+          "También existe para 3DS, PSP y MiSTer"
+        ],
+        "technical_notes": "Requiere tu propio disco y sus datos originales.",
+        "detection": {
+          "executables": [
+            "cvs2.exe",
+            "cvs2dc.exe"
+          ],
+          "folder_patterns": [
+            "cvs2-windows",
+            "cvs2-naomi"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "king-of-fighters-xi-port",
+      "title": "The King of Fighters XI",
+      "original_platforms": [
+        "Arcade"
+      ],
+      "release_year": 2005,
+      "developer": "SNK Playmore",
+      "synopsis": "Equipos de tres con relevos rápidos en la última entrega de la saga para Atomiswave.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/King%20of%20Fighters%20XI%2C%20The%20%28USA%2C%20Canada%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/King%20of%20Fighters%20XI%2C%20The%20%28USA%2C%20Canada%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/King%20of%20Fighters%20XI%2C%20The%20%28USA%2C%20Canada%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "king-of-fighters-xi-port",
+        "name": "KOF XI PC port",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/LetramChi/kofxi-port",
+          "owner": "LetramChi",
+          "name": "kofxi-port"
+        },
+        "repository_url": "https://github.com/LetramChi/kofxi-port",
+        "requires_original_assets": true,
+        "author": "LetramChi",
+        "author_avatar_url": "https://github.com/LetramChi.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/King%20of%20Fighters%20XI%2C%20The%20%28USA%2C%20Canada%29.png",
+        "features": [
+          "Juego en línea con rollback",
+          "Entrenamiento y repeticiones"
+        ],
+        "technical_notes": "Requiere tu propia ROM arcade (kofxi.zip).",
+        "detection": {
+          "executables": [
+            "KOFXI.exe"
+          ],
+          "folder_patterns": [
+            "KOFXI_"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows",
+          "linux",
+          "macos"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "rival-schools-recomp",
+      "title": "Rival Schools: United by Fate",
+      "original_platforms": [
+        "PlayStation"
+      ],
+      "release_year": 1998,
+      "developer": "Capcom",
+      "synopsis": "Lucha por parejas entre institutos rivales, con ataques combinados y mucho humor.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Rival%20Schools%20-%20United%20by%20Fate%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Rival%20Schools%20-%20United%20by%20Fate%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Rival%20Schools%20-%20United%20by%20Fate%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "rival-schools-recomp",
+        "name": "Rival Schools Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/alexbeavs-ps1-ports/rival-schools-recomp",
+          "owner": "alexbeavs-ps1-ports",
+          "name": "rival-schools-recomp"
+        },
+        "repository_url": "https://github.com/alexbeavs-ps1-ports/rival-schools-recomp",
+        "requires_original_assets": true,
+        "author": "alexbeavs-ps1-ports",
+        "author_avatar_url": "https://github.com/alexbeavs-ps1-ports.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Rival%20Schools%20-%20United%20by%20Fate%20%28USA%29.png",
+        "features": [
+          "Basado en PSXRecomp",
+          "Genera y compila el juego en tu equipo"
+        ],
+        "technical_notes": "Requiere tu propio disco y tu propia BIOS de PlayStation.",
+        "detection": {
+          "executables": [
+            "Rival_Schools.exe"
+          ],
+          "folder_patterns": [
+            "rivalschools-",
+            "rival-schools-recomp"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows",
+          "linux",
+          "macos"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "rival-schools-2-nekketsu-seishun-nikki-2",
+      "title": "Shiritsu Justice Gakuen: Nekketsu Seishun Nikki 2",
+      "original_platforms": [
+        "PlayStation"
+      ],
+      "release_year": 1999,
+      "developer": "Capcom",
+      "synopsis": "La continuación de Rival Schools que solo salió en Japón, con modo de vida escolar.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Shiritsu%20Justice%20Gakuen%20-%20Nekketsu%20Seishun%20Nikki%202%20%28Japan%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Shiritsu%20Justice%20Gakuen%20-%20Nekketsu%20Seishun%20Nikki%202%20%28Japan%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Shiritsu%20Justice%20Gakuen%20-%20Nekketsu%20Seishun%20Nikki%202%20%28Japan%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "rival-schools-2-nekketsu-seishun-nikki-2-port",
+        "name": "Nekketsu Seishun Nikki 2 Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/tolotratlt/rival-schools-nekketsu-seishun-nikki-2-recomp",
+          "owner": "tolotratlt",
+          "name": "rival-schools-nekketsu-seishun-nikki-2-recomp"
+        },
+        "repository_url": "https://github.com/tolotratlt/rival-schools-nekketsu-seishun-nikki-2-recomp",
+        "requires_original_assets": true,
+        "author": "tolotratlt",
+        "author_avatar_url": "https://github.com/tolotratlt.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Shiritsu%20Justice%20Gakuen%20-%20Nekketsu%20Seishun%20Nikki%202%20%28Japan%29.png",
+        "features": [
+          "Instalador de la traducción al inglés",
+          "Basado en PSXRecomp"
+        ],
+        "technical_notes": "Requiere tu propio disco japonés (SLPS-02120) y tu BIOS SCPH-1001.",
+        "detection": {
+          "executables": [
+            "Shiritsu_Justice_Gakuen__Nekketsu_Seishun_Nikki_2.exe"
+          ],
+          "folder_patterns": [
+            "rival-schools-sjgnsn"
+          ],
+          "known_hashes": [],
+          "verified": true
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
     }
   ],
   "schema_version": 2,
@@ -19130,5 +21685,5 @@
       }
     ]
   },
-  "updated_at": "2026-12-24"
+  "updated_at": "2026-12-26"
 }
