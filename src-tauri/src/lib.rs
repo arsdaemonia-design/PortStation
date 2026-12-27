@@ -1,4 +1,9 @@
 pub mod core;
+pub mod covers;
+pub mod engine;
+pub mod padplus;
+pub mod port_scan;
+pub mod station;
 pub mod virustotal;
 
 use crate::core::launcher::{LaunchRunner, SafeProcessLauncher};
@@ -277,7 +282,7 @@ fn write_catalog_file(dir: &Path, json: &str) -> Result<(), String> {
 }
 
 /// Helper process that does not flash a console window on Windows.
-fn hidden_command(program: &str) -> std::process::Command {
+pub(crate) fn hidden_command(program: &str) -> std::process::Command {
     #[allow(unused_mut)]
     let mut command = std::process::Command::new(program);
     #[cfg(windows)]
@@ -750,7 +755,7 @@ fn resolve_catalog_download_dir(
     Ok(fallback_dir)
 }
 
-fn open_directory_in_os(directory: &Path) -> Result<(), String> {
+pub(crate) fn open_directory_in_os(directory: &Path) -> Result<(), String> {
     #[cfg(target_os = "windows")]
     {
         std::process::Command::new("explorer.exe")
@@ -1804,6 +1809,9 @@ fn scan_and_match(
         .scan_directory(root)?
         .into_iter()
         .filter(|cand| {
+            if !port_scan::runs_here(&cand.filename) {
+                return false;
+            }
             if let Some(ref self_exe) = self_exe_canon {
                 if let Ok(c) = std::fs::canonicalize(&cand.path) {
                     if c == *self_exe {
@@ -1847,7 +1855,10 @@ fn scan_and_match(
         if eval.status != MatchStatus::UNKNOWN {
             if let Some(proj_id) = &eval.matched_project_id {
                 let should_replace = match best_matches.get(proj_id) {
-                    Some((existing_eval, _)) => eval.score > existing_eval.score,
+                    Some((existing_eval, existing)) => {
+                        (eval.score, port_scan::launch_rank(&cand.path))
+                            > (existing_eval.score, port_scan::launch_rank(&existing.path))
+                    }
                     None => true,
                 };
                 if should_replace {
@@ -1856,6 +1867,17 @@ fn scan_and_match(
             }
         }
     }
+
+    // Mods and tools inside a recognized game match other projects by folder name alone.
+    let game_dirs: Vec<PathBuf> = best_matches
+        .values()
+        .filter(|(eval, _)| eval.score >= 70)
+        .filter_map(|(_, cand)| Path::new(&cand.path).parent().map(Path::to_path_buf))
+        .filter(|dir| dir != root)
+        .collect();
+    best_matches.retain(|_, (eval, cand)| {
+        eval.score >= 70 || !game_dirs.iter().any(|dir| Path::new(&cand.path).starts_with(dir))
+    });
 
     let mut detected = Vec::new();
 
@@ -1890,7 +1912,11 @@ fn scan_and_match(
             if let Ok(db) = state.db.lock() {
                 if let Ok(saved_list) = db.list_installations() {
                     if let Some(existing) = saved_list.into_iter().find(|i| &i.id == proj_id) {
-                        if Path::new(&existing.executable_path).exists() {
+                        // An installer picked by an older scan gives way to the game itself.
+                        let keep = existing.status == MatchStatus::USER_CONFIRMED
+                            || port_scan::launch_rank(&existing.executable_path) > 0
+                            || port_scan::launch_rank(&cand.path) == 0;
+                        if keep && Path::new(&existing.executable_path).exists() {
                             final_exec_path = existing.executable_path;
                             final_working_dir = existing.working_dir;
                             final_status = existing.status;
@@ -1950,26 +1976,13 @@ fn scan_and_match(
     }
 
     // Identify unmatched folders containing candidate executables
-    let mut verified_folders: std::collections::HashSet<PathBuf> = std::collections::HashSet::new();
-    for (_, (_, cand)) in &best_matches {
-        let p = Path::new(&cand.path);
-        if let Ok(rel) = p.strip_prefix(root) {
-            if let Some(first) = rel.components().next() {
-                verified_folders.insert(root.join(first));
-            }
-        }
-    }
-
-    let mut unmatched_by_folder: HashMap<PathBuf, Vec<CandidateFile>> = HashMap::new();
+    let recognized: Vec<PathBuf> =
+        best_matches.values().map(|(_, cand)| PathBuf::from(&cand.path)).collect();
+    let mut unmatched_by_folder: std::collections::BTreeMap<PathBuf, Vec<CandidateFile>> =
+        Default::default();
     for cand in candidates {
-        let p = Path::new(&cand.path);
-        if let Ok(rel) = p.strip_prefix(root) {
-            if let Some(first) = rel.components().next() {
-                let folder = root.join(first);
-                if !verified_folders.contains(&folder) {
-                    unmatched_by_folder.entry(folder).or_default().push(cand);
-                }
-            }
+        if let Some(folder) = port_scan::unrecognized_game(Path::new(&cand.path), root, &recognized) {
+            unmatched_by_folder.entry(folder).or_default().push(cand);
         }
     }
 
@@ -1984,6 +1997,8 @@ fn scan_and_match(
         .map(|inst| (inst.id.clone(), inst))
         .collect();
 
+    let mut used_ids = std::collections::HashSet::new();
+    let all_projects = registry.list_all_projects();
     for (folder, cands) in unmatched_by_folder {
         let folder_name = folder
             .file_name()
@@ -1995,7 +2010,7 @@ fn scan_and_match(
         let mut best_cand_score = 0;
 
         for c in &cands {
-            let mut score = 10;
+            let mut score = 10 + 25 * i32::from(port_scan::launch_rank(&c.path));
             let c_path = Path::new(&c.path);
             if c_path.parent() == Some(&folder) {
                 score += 50; // Direct child of the game folder
@@ -2018,7 +2033,24 @@ fn scan_and_match(
                 .chars()
                 .map(|c| if c.is_alphanumeric() { c } else { '-' })
                 .collect();
-            let unverified_id = format!("unidentified-{}", slug);
+            let mut unverified_id = format!("unidentified-{}", slug);
+            let mut copy = 2;
+            while !used_ids.insert(unverified_id.clone()) {
+                unverified_id = format!("unidentified-{slug}-{copy}");
+                copy += 1;
+            }
+            let title = if folder.is_file() {
+                folder.file_stem().map(|n| n.to_string_lossy().to_string())
+            } else {
+                None
+            }
+            .unwrap_or_else(|| folder_name.clone());
+            // The name of a catalogued game is enough for its cover, not to identify the port.
+            let key = covers::title_key(&covers::clean_port_name(&title));
+            let namesake = all_projects
+                .iter()
+                .filter_map(|project| registry.find_game(&project.game_id))
+                .find(|game| key.len() >= 4 && covers::title_key(&game.title) == key);
             // Honor the executable the user picked by hand for this folder.
             let chosen_exe = saved_unmatched
                 .get(&unverified_id)
@@ -2032,12 +2064,15 @@ fn scan_and_match(
 
             detected.push(DetectedGameDTO {
                 id: unverified_id,
-                title: folder_name.clone(),
+                title,
                 original_platform: "Sin Catalogar".to_string(),
                 release_year: None,
                 developer: None,
-                synopsis: Some("Puerto nativo o ejecutable detectado en la carpeta de ports. Puedes vincularlo a un proyecto oficial o registrarlo en GitHub.".to_string()),
-                box_art_url: None,
+                synopsis: Some(match &namesake {
+                    Some(game) => format!("Parece ser «{}», pero no se sabe qué port es. Puedes vincularlo a su ficha del catálogo.", game.title),
+                    None => "Puerto nativo o ejecutable detectado en la carpeta de ports. Puedes vincularlo a un proyecto oficial o registrarlo en GitHub.".to_string(),
+                }),
+                box_art_url: namesake.and_then(|game| game.box_art_url),
                 disc_art_url: None,
                 sub_games: None,
                 project_title: "Proyecto no catalogado".to_string(),
@@ -2102,7 +2137,7 @@ fn update_game_executable(
     .map_err(|e| e.to_string())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn launch_game(
     app: tauri::AppHandle,
     executable_path: String,
@@ -2111,8 +2146,6 @@ fn launch_game(
     use_wine: Option<bool>,
     wine_binary: Option<String>,
 ) -> Result<u32, String> {
-    use tauri::Emitter;
-
     if cfg!(target_os = "android") {
         let pkg = executable_path
             .trim()
@@ -2137,6 +2170,7 @@ fn launch_game(
         let pid = child.id();
         let app_handle = app.clone();
         std::thread::spawn(move || {
+            use tauri::Emitter;
             std::thread::sleep(std::time::Duration::from_secs(3));
             let _ = app_handle.emit("game-exited", pid);
         });
@@ -2159,19 +2193,36 @@ fn launch_game(
     };
     let args = launch_args.unwrap_or_default();
 
-    let launcher = SafeProcessLauncher::new();
-    let mut child = launcher.launch_child(
+    padplus::start_before_game(&app);
+    launch_and_watch(
+        &app,
         Path::new(&executable_path),
         Path::new(&working_dir),
         &args,
         &runner,
-    )?;
+    )
+}
 
+/// Starts a game, tells the interface when it closes and brings PortStation back.
+pub(crate) fn launch_and_watch(
+    app: &tauri::AppHandle,
+    executable: &Path,
+    working_dir: &Path,
+    args: &[String],
+    runner: &LaunchRunner,
+) -> Result<u32, String> {
+    use tauri::Emitter;
+
+    let mut child = SafeProcessLauncher::new().launch_child(executable, working_dir, args, runner)?;
     let pid = child.id();
     let app_handle = app.clone();
 
     std::thread::spawn(move || {
-        let _ = child.wait();
+        let started = std::time::Instant::now();
+        let failed = child.wait().map_or(true, |status| !status.success());
+        if failed && started.elapsed() < std::time::Duration::from_secs(8) {
+            let _ = app_handle.emit("game-start-failed", pid);
+        }
         let _ = app_handle.emit("game-exited", pid);
         #[cfg(desktop)]
         {
@@ -2507,6 +2558,16 @@ fn update_game_metadata(
 
     let updated_json = serde_json::to_string_pretty(&parsed).map_err(|e| e.to_string())?;
     write_catalog_file(&dir, &updated_json)
+}
+
+/// Big Picture fills the screen. On Android the app already does.
+#[tauri::command]
+fn set_window_fullscreen(window: tauri::WebviewWindow, enabled: bool) -> Result<(), String> {
+    #[cfg(desktop)]
+    window.set_fullscreen(enabled).map_err(|e| e.to_string())?;
+    #[cfg(not(desktop))]
+    let _ = (window, enabled);
+    Ok(())
 }
 
 #[tauri::command]
@@ -3521,35 +3582,40 @@ pub fn merge_remote_catalog_json(
     ))
 }
 
-#[tauri::command]
-fn get_catalog_info() -> Result<CatalogInfoDTO, String> {
-    let dir = get_portstation_data_dir()?;
-    let file_path = dir.join("ports_db.json");
-    let content = if file_path.exists() {
-        std::fs::read_to_string(&file_path)
-            .unwrap_or_else(|_| include_str!("../ports_db.json").to_string())
-    } else {
-        include_str!("../ports_db.json").to_string()
+/// The catalog in use: the saved file plus whatever this version of the app brings.
+/// Its version is the newer of the two, not the one written in the file.
+fn describe_catalog(saved_json: Option<&str>, embedded_json: &str) -> (String, usize) {
+    let version_of = |json: &str| {
+        serde_json::from_str::<serde_json::Value>(json)
+            .ok()?
+            .get("catalog_version")?
+            .as_str()
+            .map(str::to_string)
     };
-
-    let parsed: serde_json::Value = serde_json::from_str(&content)
-        .unwrap_or_else(|_| serde_json::json!({ "catalog_version": "2.5.2", "games": [] }));
-
-    let catalog_version = parsed
-        .get("catalog_version")
-        .and_then(|v| v.as_str())
-        .unwrap_or("2.5.2")
-        .to_string();
-
-    let total_projects = parsed
-        .get("games")
-        .and_then(|g| g.as_array())
-        .map(|arr| {
-            arr.iter()
-                .filter(|game| is_explorable_catalog_entry(game))
-                .count()
+    let embedded_version = version_of(embedded_json).unwrap_or_default();
+    let saved = saved_json.and_then(|json| Some((json, version_of(json)?)));
+    let (version, catalog) = match saved {
+        Some((json, saved_version)) => (
+            if is_older_version(&saved_version, &embedded_version) { embedded_version } else { saved_version },
+            crate::core::registry::merge_missing_seed_entries(json, embedded_json),
+        ),
+        None => (embedded_version, embedded_json.to_string()),
+    };
+    let total = serde_json::from_str::<serde_json::Value>(&catalog)
+        .ok()
+        .and_then(|parsed| {
+            let games = parsed.get("games")?.as_array()?;
+            Some(games.iter().filter(|game| is_explorable_catalog_entry(game)).count())
         })
         .unwrap_or(0);
+    (version, total)
+}
+
+#[tauri::command]
+fn get_catalog_info() -> Result<CatalogInfoDTO, String> {
+    let saved = std::fs::read_to_string(get_portstation_data_dir()?.join("ports_db.json")).ok();
+    let (catalog_version, total_projects) =
+        describe_catalog(saved.as_deref(), include_str!("../ports_db.json"));
 
     Ok(CatalogInfoDTO {
         catalog_version,
@@ -3703,7 +3769,31 @@ pub fn run() {
             check_app_update,
             install_app_update,
             get_catalog_info,
-            sync_remote_catalog
+            sync_remote_catalog,
+            station::get_station,
+            station::set_retroarch,
+            station::add_rom_collection,
+            station::set_system_folder,
+            station::rescan_system,
+            station::remove_system_folder,
+            station::set_system_core,
+            station::prepare_system,
+            station::download_android_core,
+            station::confirm_core,
+            station::set_system_emulator,
+            station::set_station_fullscreen,
+            station::set_system_visible,
+            station::detect_emulators,
+            set_window_fullscreen,
+            station::open_emulator,
+            station::open_bios_folder,
+            station::launch_emulated_game,
+            covers::get_station_covers,
+            covers::find_port_covers,
+            padplus::get_padplus_status,
+            padplus::set_padplus_path,
+            padplus::set_padplus_auto_start,
+            padplus::open_padplus
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
@@ -3723,6 +3813,20 @@ mod tests {
             body: None,
             assets: Vec::new(),
         }
+    }
+
+    #[test]
+    fn catalog_info_reports_the_version_in_use() {
+        let game = |id: &str| serde_json::json!({"id": id, "title": id, "project": {"id": id, "method": "PORT",
+            "repository_url": format!("https://github.com/owner/{id}")}});
+        let catalog = |version: &str, ids: &[&str]| {
+            serde_json::json!({"catalog_version": version, "games": ids.iter().map(|id| game(id)).collect::<Vec<_>>()}).to_string()
+        };
+        let embedded = catalog("2.25.0", &["a", "b"]);
+        assert_eq!(describe_catalog(Some(&catalog("2.22.1", &["a"])), &embedded), ("2.25.0".to_string(), 2));
+        assert_eq!(describe_catalog(Some(&catalog("2.26.0", &["a", "b", "c"])), &embedded), ("2.26.0".to_string(), 3));
+        assert_eq!(describe_catalog(Some("roto"), &embedded), ("2.25.0".to_string(), 2));
+        assert_eq!(describe_catalog(None, &embedded), ("2.25.0".to_string(), 2));
     }
 
     #[test]

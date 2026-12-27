@@ -7,6 +7,7 @@ import {
   FolderOpen,
   Trash2,
   Gamepad2,
+  Tv,
   Disc,
   Save,
   ExternalLink,
@@ -57,12 +58,23 @@ import { useGamepadNavigation, PadAction } from './hooks/useGamepadNavigation';
 import { MOCK_GAMES } from './mockData';
 import { PhysicalMediaCard } from './components/PhysicalMedia';
 import { ArtworkManagerModal } from './components/ArtworkManagerModal';
+import { handleModalPad } from './features/gamepad/modalNavigation';
+import { currentArea, enterArea, focusNewContent, handleMainPad, playFocusedGame, syncFocusWithModal, trackFocus } from './features/gamepad/mainNavigation';
+import { handleSelectMenu } from './features/gamepad/selectMenu';
+import { useAutoCovers } from './features/library/useAutoCovers';
+import { AppearanceControls } from './features/settings/AppearanceControls';
+import type { BigPictureStyle, CardDensity, UiAccent, UiSkin } from './features/settings/appearance';
 import { EditGameModal } from './components/EditGameModal';
 import { getDeveloperHistory } from './data/developerHistory';
 import { CURIOSITIES, getRandomCuriosity, Curiosity } from './data/curiosities';
 import { CuriosityCard, CuriosityToast, playCuriosityChime } from './components/CuriosityCard';
 import { hasCommunityPort, isAbandonware } from './utils/gameClassification';
 import { groupReleaseAssets } from './utils/assetMatcher';
+import { StudioMemorial } from './components/StudioMemorial';
+import { consoleIconByName } from './features/station/consoleIcons';
+import { GameStation, GameStationHandle } from './features/station/GameStation';
+import { ConsoleSettings } from './features/station/ConsoleSettings';
+import { BigPicture, BigPictureHandle } from './features/bigpicture/BigPicture';
 import {
   DownloadScan,
   GameLaunchOptions,
@@ -119,7 +131,7 @@ interface ExtractedPackage {
   scripts: string[];
 }
 
-type SettingsTab = 'library' | 'appearance' | 'updates' | 'security';
+type SettingsTab = 'library' | 'consoles' | 'covers' | 'appearance' | 'updates' | 'security';
 
 interface DeadRepoEntry {
   id: string;
@@ -422,6 +434,8 @@ const HLTB_DATA: Record<string, { main: string; extra: string; comp: string; siz
 interface ConsoleDefinition {
   name: string;
   logo: string;
+  /** Only appears in Game Station: there are no ports for it. */
+  stationOnly?: boolean;
 }
 
 interface BrandDefinition {
@@ -436,9 +450,8 @@ interface BrandDefinition {
 
 type LibraryQuickFilter = 'all' | 'favorites' | 'recent' | 'hidden';
 type LibrarySortOption = 'alpha-asc' | 'alpha-desc' | 'recent' | 'year-desc' | 'platform';
-type UiSkin = 'portcave' | 'cinema';
-type UiAccent = 'crimson' | 'cyan' | 'emerald' | 'violet';
-type CardDensity = 'comfortable' | 'compact';
+/** Used until the user picks a folder. */
+const DEFAULT_ROOT_PATH = '~/Games/Ports';
 
 interface UserCollection {
   id: string;
@@ -585,7 +598,6 @@ const ArrowCarousel: React.FC<ArrowCarouselProps> = ({
   );
 };
 
-
 function splitCliArgs(raw: string): string[] {
   const args: string[] = [];
   const regex = /"([^"]*)"|'([^']*)'|(\S+)/g;
@@ -630,9 +642,11 @@ const BRANDS: BrandDefinition[] = [
       { name: 'Nintendo Switch', logo: '/assets/logos/nintendo.svg' },
       { name: 'Nintendo Switch 2', logo: '/assets/logos/nintendo.svg' },
       { name: 'Game Boy', logo: '/assets/logos/gameboy.svg' },
+      { name: 'Game Boy Color', logo: '/assets/logos/gameboy.svg', stationOnly: true },
       { name: 'GBA', logo: '/assets/logos/gameboy.svg' },
       { name: 'Nintendo DS', logo: '/assets/logos/nintendo.svg' },
-      { name: 'Nintendo 3DS', logo: '/assets/logos/nintendo.svg' }
+      { name: 'Nintendo 3DS', logo: '/assets/logos/nintendo.svg' },
+      { name: 'Virtual Boy', logo: '/assets/logos/nintendo.svg', stationOnly: true }
     ]
   },
   {
@@ -657,7 +671,12 @@ const BRANDS: BrandDefinition[] = [
     consoles: [
       { name: 'Sega Genesis', logo: '/assets/logos/pc.svg' },
       { name: 'Dreamcast', logo: '/assets/logos/pc.svg' },
-      { name: 'Sega Saturn', logo: '/assets/logos/pc.svg' }
+      { name: 'Sega Saturn', logo: '/assets/logos/pc.svg' },
+      { name: 'Master System', logo: '/assets/logos/pc.svg', stationOnly: true },
+      { name: 'Game Gear', logo: '/assets/logos/pc.svg', stationOnly: true },
+      { name: 'Sega CD', logo: '/assets/logos/pc.svg', stationOnly: true },
+      { name: 'Sega 32X', logo: '/assets/logos/pc.svg', stationOnly: true },
+      { name: 'SG-1000', logo: '/assets/logos/pc.svg', stationOnly: true }
     ]
   },
   {
@@ -671,7 +690,53 @@ const BRANDS: BrandDefinition[] = [
       { name: 'PC / Windows', logo: '/assets/logos/pc.svg' },
       { name: 'Arcade', logo: '/assets/logos/pc.svg' },
       { name: 'DOS', logo: '/assets/logos/pc.svg' },
-      { name: 'Amiga', logo: '/assets/logos/pc.svg' }
+      { name: 'Amiga', logo: '/assets/logos/pc.svg' },
+      { name: 'Commodore 64', logo: '/assets/logos/pc.svg', stationOnly: true },
+      { name: 'MSX', logo: '/assets/logos/pc.svg', stationOnly: true },
+      { name: 'ScummVM', logo: '/assets/logos/pc.svg', stationOnly: true }
+    ]
+  },
+  {
+    id: 'atari',
+    name: 'Atari',
+    companyLogo: '/assets/logos/pc.svg',
+    brandLogo: '/assets/logos/pc.svg',
+    accentColor: '#d9534f',
+    glowColor: 'transparent',
+    consoles: [
+      { name: 'Atari 2600', logo: '/assets/logos/pc.svg', stationOnly: true },
+      { name: 'Atari 5200', logo: '/assets/logos/pc.svg', stationOnly: true },
+      { name: 'Atari 7800', logo: '/assets/logos/pc.svg', stationOnly: true },
+      { name: 'Atari Lynx', logo: '/assets/logos/pc.svg', stationOnly: true },
+      { name: 'Atari Jaguar', logo: '/assets/logos/pc.svg', stationOnly: true }
+    ]
+  },
+  {
+    id: 'nec-snk',
+    name: 'NEC y SNK',
+    companyLogo: '/assets/logos/pc.svg',
+    brandLogo: '/assets/logos/pc.svg',
+    accentColor: '#e2803a',
+    glowColor: 'transparent',
+    consoles: [
+      { name: 'PC Engine', logo: '/assets/logos/pc.svg', stationOnly: true },
+      { name: 'Neo Geo Pocket', logo: '/assets/logos/pc.svg', stationOnly: true },
+      { name: 'Neo Geo CD', logo: '/assets/logos/pc.svg', stationOnly: true }
+    ]
+  },
+  {
+    id: 'others',
+    name: 'Otras consolas',
+    companyLogo: '/assets/logos/pc.svg',
+    brandLogo: '/assets/logos/pc.svg',
+    accentColor: '#58b7c7',
+    glowColor: 'transparent',
+    consoles: [
+      { name: 'WonderSwan', logo: '/assets/logos/pc.svg', stationOnly: true },
+      { name: '3DO', logo: '/assets/logos/pc.svg', stationOnly: true },
+      { name: 'ColecoVision', logo: '/assets/logos/pc.svg', stationOnly: true },
+      { name: 'Intellivision', logo: '/assets/logos/pc.svg', stationOnly: true },
+      { name: 'Vectrex', logo: '/assets/logos/pc.svg', stationOnly: true }
     ]
   }
 ];
@@ -708,9 +773,19 @@ function formatMethodName(method: string): string {
   }
 }
 
+/** Cards are not real buttons because they contain others. */
+const clickWithKeyboard = (event: React.KeyboardEvent<HTMLElement>) => {
+  if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
+  event.preventDefault();
+  event.currentTarget.click();
+};
+
 export const App: React.FC = () => {
+  const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
   const [games, setGames] = useState<GameItem[]>([]);
-  const [activeView, setActiveView] = useState<'library' | 'explore'>('library');
+  const [activeView, setActiveView] = useState<'library' | 'explore' | 'station'>('library');
+  const stationRef = useRef<GameStationHandle>(null);
+  const [stationCounts, setStationCounts] = useState<Record<string, number>>({});
   const [activeCuriosity, setActiveCuriosity] = useState<Curiosity | null>(null);
   const [curiosityToast, setCuriosityToast] = useState<Curiosity | null>(null);
   const curiosityOpenCount = useRef(0);
@@ -774,6 +849,7 @@ export const App: React.FC = () => {
       return [];
     }
   });
+  const [showExploreFilters, setShowExploreFilters] = useState(false);
   const [showInterfaceMenu, setShowInterfaceMenu] = useState<boolean>(false);
   const [showNewCollectionForm, setShowNewCollectionForm] = useState<boolean>(false);
   const [newCollectionName, setNewCollectionName] = useState<string>('');
@@ -811,20 +887,16 @@ export const App: React.FC = () => {
       const parsed = saved ? JSON.parse(saved) as ScanRoot[] : null;
       if (Array.isArray(parsed) && parsed.length) return parsed;
     } catch { /* use the legacy/default root */ }
-    return [{ id: 'default-root', path: 'E:\\Games\\Ports', totalFound: 0 }];
+    return [{ id: 'default-root', path: DEFAULT_ROOT_PATH, totalFound: 0 }];
   });
   const [scanning, setScanning] = useState<boolean>(false);
   const [launchMessage, setLaunchMessage] = useState<string | null>(null);
 
   // Gamepad Console Navigation State
   const [isGameRunning, setIsGameRunning] = useState<boolean>(false);
-  const [focusZone, setFocusZone] = useState<'grid' | 'sidebar' | 'search'>('grid');
-  const [focusedIndex, setFocusedIndex] = useState<number>(0);
-  const [sidebarIndex, setSidebarIndex] = useState<number>(0);
-  const [catalogFocusedIndex, setCatalogFocusedIndex] = useState<number>(0);
-  const [modalActionIndex, setModalActionIndex] = useState<number>(0);
+
   const [gameToolsOpen, setGameToolsOpen] = useState<boolean>(false);
-  const [gameToolsIndex, setGameToolsIndex] = useState<number>(0);
+
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   // PortCave Filter & Search
@@ -861,10 +933,11 @@ export const App: React.FC = () => {
           parsed.appRepositoryUrl = 'https://github.com/arsdaemonia-design/PortStation';
         }
         return {
-          libraryPath: 'E:\\Games\\Ports',
+          libraryPath: DEFAULT_ROOT_PATH,
           enable3dHover: true,
           autoArtwork: true,
           hideDividersOnHover: false,
+          curiosityEnabled: true,
           curiosityDurationSeconds: 40,
           curiositySize: 'medium' as 'small' | 'medium' | 'large',
           curiosityAnimationMs: 400,
@@ -873,6 +946,8 @@ export const App: React.FC = () => {
           uiAccent: 'crimson' as UiAccent,
           cardDensity: 'comfortable' as CardDensity,
           cinemaRowsMode: true,
+          bigPictureOnStart: false,
+          bigPictureStyle: 'boxes' as BigPictureStyle,
           virusTotalApiKey: '',
           virusTotalAutoScan: true,
           githubToken: '',
@@ -884,11 +959,12 @@ export const App: React.FC = () => {
       // ignore
     }
     return {
-      libraryPath: 'E:\\Games\\Ports',
+      libraryPath: DEFAULT_ROOT_PATH,
       enable3dHover: true,
       autoArtwork: true,
       hideDividersOnHover: false,
-      curiosityDurationSeconds: 40,
+      curiosityEnabled: true,
+          curiosityDurationSeconds: 40,
       curiositySize: 'medium' as 'small' | 'medium' | 'large',
       curiosityAnimationMs: 400,
       wallpaperTheme: 'treasure' as 'treasure' | 'clean',
@@ -896,6 +972,8 @@ export const App: React.FC = () => {
       uiAccent: 'crimson' as UiAccent,
       cardDensity: 'comfortable' as CardDensity,
       cinemaRowsMode: true,
+      bigPictureOnStart: false,
+      bigPictureStyle: 'boxes' as BigPictureStyle,
       virusTotalApiKey: '',
       virusTotalAutoScan: true,
       githubToken: '',
@@ -1156,6 +1234,29 @@ export const App: React.FC = () => {
   const [batchCheckingUpdates, setBatchCheckingUpdates] = useState<boolean>(false);
   const [batchProgress, setBatchProgress] = useState<{ current: number; total: number; currentTitle?: string } | null>(null);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('library');
+  const [stationVersion, setStationVersion] = useState(0);
+  const [bigPicture, setBigPicture] = useState<boolean>(() => settings.bigPictureOnStart === true);
+  const bigPictureRef = useRef<BigPictureHandle>(null);
+  const wasBigPicture = useRef(false);
+  useEffect(() => {
+    document.documentElement.classList.toggle('big-picture-on', bigPicture);
+    if (isTauri && bigPicture !== wasBigPicture.current) {
+      invoke('set_window_fullscreen', { enabled: bigPicture }).catch(console.error);
+    }
+    wasBigPicture.current = bigPicture;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'F11') return;
+      event.preventDefault();
+      setBigPicture(!bigPicture);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [bigPicture, isTauri]);
+  // Settings apply as they change; closing only rescans when the folders did.
+  const rootsOnOpen = useRef('');
+  useEffect(() => {
+    if (showSettingsModal) rootsOnOpen.current = roots.map((root) => root.path).join('|');
+  }, [showSettingsModal]);
   const [batchHealthReport, setBatchHealthReport] = useState<BatchHealthReport | null>(null);
   const [showOtherPlatformAssets, setShowOtherPlatformAssets] = useState<boolean>(false);
   const [showAuxiliaryAssets, setShowAuxiliaryAssets] = useState<boolean>(false);
@@ -1187,6 +1288,12 @@ export const App: React.FC = () => {
     setRepoReleaseSummaries(summaries);
   }, [games]);
 
+  useAutoCovers(games, setGames, isTauri && settings.autoArtwork !== false, settings.githubToken?.trim() || null);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('no-media-3d', settings.enable3dHover === false);
+  }, [settings.enable3dHover]);
+
   // Artwork Manager Dedicated Modal
   const [artworkModalGame, setArtworkModalGame] = useState<GameItem | null>(null);
   // Edit Game Metadata Modal
@@ -1213,6 +1320,7 @@ export const App: React.FC = () => {
   };
 
   const triggerAutoCuriosity = () => {
+    if (settings.curiosityEnabled === false) return;
     const next = getRandomCuriosity(lastCuriosityId.current);
     lastCuriosityId.current = next.id;
     setCuriosityToast(next);
@@ -1228,7 +1336,6 @@ export const App: React.FC = () => {
   const openGameDetails = (game: GameItem) => {
     setSelectedGameForModal(game);
     setActiveModalTab('original');
-    setModalActionIndex(0);
     curiosityOpenCount.current += 1;
     if (curiosityOpenCount.current % 6 === 0) {
       triggerAutoCuriosity();
@@ -1266,8 +1373,6 @@ export const App: React.FC = () => {
   useEffect(() => {
     handleScanReal();
   }, []);
-
-  const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 
   const getAndroidBridge = () => {
     if (typeof window === 'undefined') return undefined;
@@ -1327,6 +1432,8 @@ export const App: React.FC = () => {
           }
         }
         detectedGames = [...uniqueGames.values()];
+        const onlyDefaultRoot = rootsToScan.every((root) => root.path === DEFAULT_ROOT_PATH);
+        if (onlyDefaultRoot) scanErrors.length = 0;
         if (!detectedGames.length && scanErrors.length) {
           throw new Error(`No se pudieron escanear las carpetas: ${scanErrors.join(', ')}`);
         }
@@ -1435,7 +1542,7 @@ export const App: React.FC = () => {
 
   const handleAddFolder = async () => {
     if (!isTauri) {
-      alert('En modo web remoto, la ruta local activa es E:\\Games\\Ports. Para añadir carpetas en tu sistema de archivos de Windows se ejecuta la app de escritorio nativa.');
+      alert('En modo web remoto, no hay carpetas locales. Para añadir carpetas en tu sistema de archivos de Windows se ejecuta la app de escritorio nativa.');
       return;
     }
     if (platformInfo.os === 'android') {
@@ -1444,7 +1551,7 @@ export const App: React.FC = () => {
       return;
     }
     try {
-      const defaultDir = roots[0]?.path || (platformInfo.os === 'windows' ? 'E:\\Games\\Ports' : '~/Games/Ports');
+      const defaultDir = roots[0]?.path || DEFAULT_ROOT_PATH;
       const selected = await invoke<string | null>('pick_folder', {
         defaultPath: defaultDir,
       });
@@ -1452,7 +1559,11 @@ export const App: React.FC = () => {
       if (selected) {
         const nextRoots = roots.some((r) => r.path.toLowerCase() === selected.toLowerCase())
           ? roots
-          : [...roots, { id: `root-${Date.now()}`, path: selected, totalFound: 0 }];
+          : [
+              // The starting folder is only a suggestion: the first real choice replaces it.
+              ...roots.filter((r) => r.path !== DEFAULT_ROOT_PATH || r.totalFound > 0),
+              { id: `root-${Date.now()}`, path: selected, totalFound: 0 },
+            ];
         setRoots(nextRoots);
         await handleScanReal(undefined, nextRoots);
       }
@@ -1495,26 +1606,48 @@ export const App: React.FC = () => {
       }
       setTimeout(() => setLaunchMessage(null), 4000);
     } catch (err) {
-      alert(`Error al lanzar ${game.title}: ${err}`);
-      setLaunchMessage(null);
+      // Not a system dialog: a controller could not close it.
+      setLaunchMessage(`No se pudo abrir ${game.title}: ${err}`);
+      setTimeout(() => setLaunchMessage(null), 9000);
       setIsGameRunning(false);
     }
+  };
+
+  const handleEmulatorStarted = (title: string) => {
+    setIsGameRunning(true);
+    setLaunchMessage(`${title} se está abriendo. El mando ahora lo controla ese programa.`);
+    // Android does not say when the other app closes, and PortStation is paused meanwhile.
+    if (platformInfo.os === 'android') setTimeout(() => setIsGameRunning(false), 3000);
+    setTimeout(() => setLaunchMessage(null), 4000);
   };
 
   // Listen for game process termination from Tauri backend
   useEffect(() => {
     if (!isTauri) return;
     let unlisten: (() => void) | undefined;
+    let unlistenFailed: (() => void) | undefined;
+    let startFailed = false;
+    listen<number>('game-start-failed', () => {
+      startFailed = true;
+    }).then((fn) => {
+      unlistenFailed = fn;
+    });
     listen<{ pid: number }>('game-exited', (event) => {
       console.log('Proceso de juego finalizado:', event.payload);
       setIsGameRunning(false);
-      setLaunchMessage('Juego cerrado. Control restaurado en PortStation.');
-      setTimeout(() => setLaunchMessage(null), 3500);
+      setLaunchMessage(
+        startFailed
+          ? 'El programa se cerró con un error nada más abrirse. Revisa el juego, el emulador y la BIOS si la necesita.'
+          : 'Juego cerrado. Control restaurado en PortStation.'
+      );
+      setTimeout(() => setLaunchMessage(null), startFailed ? 9000 : 3500);
+      startFailed = false;
     }).then((fn) => {
       unlisten = fn;
     });
     return () => {
       if (unlisten) unlisten();
+      if (unlistenFailed) unlistenFailed();
     };
   }, [isTauri]);
 
@@ -1670,10 +1803,9 @@ export const App: React.FC = () => {
           setCatalogTargetFilter(info.os as CatalogTargetFilter);
         }
         if (info.os && info.os !== 'windows' && info.os !== 'android') {
-          const osDefaultPath = '~/Games/Ports';
           setRoots((prev) => {
             if (prev.length === 1 && prev[0].id === 'default-root' && prev[0].path === 'E:\\Games\\Ports') {
-              return [{ ...prev[0], path: osDefaultPath }];
+              return [{ ...prev[0], path: DEFAULT_ROOT_PATH }];
             }
             return prev;
           });
@@ -2667,13 +2799,43 @@ export const App: React.FC = () => {
     return p.includes(c);
   };
 
+  // Recently played first. The order is set on opening: moving a card would drop its focus.
+  const bigPicturePorts = React.useMemo(
+    () => [...visibleGames].sort((a, b) => (recentPlayedMap[b.id] ?? 0) - (recentPlayedMap[a.id] ?? 0) || a.title.localeCompare(b.title)),
+    [visibleGames, bigPicture]
+  );
+  // In Game Station the console filters act on the emulated games instead of the ports.
+  const inStation = activeView === 'station';
+  const hasStation = true;
+  const exploreFilterCount = [catalogPlatformFilter, catalogTargetFilter, exploreCollectionFilter].filter(
+    (value) => value !== 'all'
+  ).length;
+  const sidebarBrands = inStation
+    ? BRANDS.filter((brand) => brand.consoles.some((c) => c.name in stationCounts))
+    : BRANDS.filter((brand) => brand.consoles.some((c) => !c.stationOnly));
+  const stationConsoles =
+    activeFilter.type === 'console'
+      ? [activeFilter.name]
+      : activeFilter.type === 'brand'
+        ? (BRANDS.find((b) => b.id === activeFilter.id)?.consoles.map((c) => c.name) ?? [])
+        : null;
+  const openStation = () => {
+    setActiveView('station');
+    // A pending search would show its results instead of the consoles.
+    setSearchQuery('');
+    window.scrollTo({ top: 0 });
+    setActiveFilter({ type: 'all', id: 'all', name: 'Todos los Juegos' });
+  };
+
   const getBrandGamesCount = (brand: BrandDefinition) => {
+    if (inStation) return brand.consoles.reduce((sum, c) => sum + (stationCounts[c.name] ?? 0), 0);
     return visibleGames.filter((g) =>
       brand.consoles.some((c) => checkConsoleMatch(g.originalPlatform, c.name))
     ).length;
   };
 
   const getConsoleGamesCount = (consoleName: string) => {
+    if (inStation) return stationCounts[consoleName] ?? 0;
     return visibleGames.filter((g) => checkConsoleMatch(g.originalPlatform, consoleName)).length;
   };
 
@@ -2936,43 +3098,38 @@ export const App: React.FC = () => {
   const bannerInfo = getActiveBannerInfo();
 
   // Dedicated helper to measure real visual grid columns from the DOM
-  const getGridColumns = useCallback(() => {
-    const cards = document.querySelectorAll<HTMLElement>('.games-grid > .game-card');
-    if (cards.length < 2) return 1;
-    const firstTop = cards[0].offsetTop;
-    let cols = 0;
-    for (let i = 0; i < cards.length; i++) {
-      if (Math.abs(cards[i].offsetTop - firstTop) < 15) {
-        cols++;
-      } else {
-        break;
-      }
-    }
-    return Math.max(1, cols);
-  }, []);
-
   // Gamepad Action Dispatcher
   const handleGamepadAction = useCallback(
     (action: PadAction) => {
+      if (handleSelectMenu(action)) return;
+      if (bigPicture) {
+        bigPictureRef.current?.handlePad(action);
+        return;
+      }
       // 1. Secondary Modals (highest priority)
       if (editingGame) {
         if (action === 'back') setEditingGame(null);
+        else handleModalPad(action);
         return;
       }
       if (artworkModalGame) {
         if (action === 'back') setArtworkModalGame(null);
+        else handleModalPad(action);
         return;
       }
       if (showLegalModal) {
         if (action === 'back') setShowLegalModal(false);
+        else handleModalPad(action);
         return;
       }
       if (showSettingsModal) {
         if (action === 'back') setShowSettingsModal(false);
+        else handleModalPad(action);
         return;
       }
       if (selectedCatalogPort) {
         if (action === 'back') setSelectedCatalogPort(null);
+        else handleModalPad(action);
         return;
       }
       if (activeCuriosity) {
@@ -2980,254 +3137,83 @@ export const App: React.FC = () => {
         else if (action === 'confirm' || action === 'action_x') showRandomCuriosity();
         return;
       }
-      if (curiosityToast) {
-        if (action === 'back') setCuriosityToast(null);
-        else if (action === 'confirm' || action === 'action_x') showAnotherAutoCuriosity();
-        return;
-      }
-
       // 2. Ficha Técnica Modal
       if (selectedGameForModal) {
         if (action === 'back') {
-          setSelectedGameForModal(null);
+          if (gameToolsOpen) {
+            document.querySelector<HTMLElement>('.game-tools-trigger')?.focus();
+            setGameToolsOpen(false);
+          } else setSelectedGameForModal(null);
           return;
         }
         if (action === 'lb' || action === 'rb') {
           setActiveModalTab((prev) => (prev === 'original' && hasCommunityPort(selectedGameForModal) ? 'port' : 'original'));
           return;
         }
-        if (action === 'up') {
-          if (gameToolsOpen) setGameToolsIndex((prev) => (prev > 0 ? prev - 1 : 3));
-          else setModalActionIndex((prev) => (prev > 0 ? prev - 1 : 1));
-          return;
-        }
-        if (action === 'down') {
-          if (gameToolsOpen) setGameToolsIndex((prev) => (prev < 3 ? prev + 1 : 0));
-          else setModalActionIndex((prev) => (prev < 1 ? prev + 1 : 0));
-          return;
-        }
-        if (action === 'action_x') {
-          if (gameToolsOpen) {
-            setGameToolsOpen(false);
-            return;
-          }
+        if (action === 'action_x' || action === 'menu') {
           handleLaunch(selectedGameForModal);
           return;
         }
-        if (action === 'confirm') {
-          if (gameToolsOpen) {
-            setGameToolsOpen(false);
-            if (gameToolsIndex === 0) setArtworkModalGame(selectedGameForModal);
-            else if (gameToolsIndex === 1) setEditingGame(selectedGameForModal);
-            else if (gameToolsIndex === 2) handleChangeExe(selectedGameForModal);
-            else handleOpenGameFolder(selectedGameForModal);
-            return;
-          }
-          if (modalActionIndex === 0) {
-            handleLaunch(selectedGameForModal);
-          } else {
-            setGameToolsOpen(true);
-            setGameToolsIndex(0);
-          }
-          return;
-        }
+        handleModalPad(action);
         return;
       }
 
+      if (activeView === 'station' && stationRef.current?.handleSheet(action)) return;
+
       // 3. Global Trigger & Face Button Shortcuts
       if (action === 'action_y') {
-        // Y / Triangle -> Jump to Search
-        setFocusZone('search');
-        setTimeout(() => searchInputRef.current?.focus(), 60);
+        searchInputRef.current?.focus();
+        searchInputRef.current?.select();
         return;
       }
-      if (action === 'lt') {
-        // LT -> Jump to Sidebar
-        setFocusZone('sidebar');
-        return;
-      }
-      if (action === 'rt') {
-        // RT -> Jump back to Grid
-        setFocusZone('grid');
-        searchInputRef.current?.blur();
+      if (action === 'lt' || action === 'rt') {
+        enterArea(action === 'lt' ? 'sidebar' : 'content');
         return;
       }
       if (action === 'lb') {
-        if (activeView === 'explore') setActiveView('library');
+        if (activeView === 'station') handleLoadPortCatalog();
+        else if (activeView === 'explore') setActiveView('library');
         return;
       }
       if (action === 'rb') {
         if (activeView === 'library') handleLoadPortCatalog();
+        else if (activeView === 'explore' && hasStation) openStation();
         return;
       }
+      if ((action === 'menu' || action === 'action_x') && playFocusedGame()) return;
       if (action === 'menu') {
         setShowSettingsModal(true);
         return;
       }
 
-      // 4. Zone: SEARCH BAR
-      if (focusZone === 'search') {
-        if (action === 'down') {
-          setFocusZone('grid');
-          searchInputRef.current?.blur();
-          return;
-        }
-        if (action === 'left') {
-          setFocusZone('sidebar');
-          searchInputRef.current?.blur();
-          return;
-        }
-        if (action === 'back') {
-          if (searchQuery) setSearchQuery('');
-          setFocusZone('grid');
-          searchInputRef.current?.blur();
-          return;
-        }
-        if (action === 'confirm') {
-          searchInputRef.current?.focus();
-          return;
-        }
+      if (action === 'back') {
+        if (showInterfaceMenu) {
+          interfaceMenuRef.current?.querySelector('button')?.focus();
+          setShowInterfaceMenu(false);
+        } else if (searchQuery && document.activeElement === searchInputRef.current) setSearchQuery('');
+        else if (currentArea() !== 'content') enterArea('content');
+        else if (activeView !== 'station' || !stationRef.current?.goBack()) enterArea('sidebar');
         return;
       }
-
-      // 5. Zone: SIDEBAR MENU
-      if (focusZone === 'sidebar') {
-        if (action === 'right' || action === 'back') {
-          setFocusZone('grid');
-          return;
-        }
-        if (action === 'up') {
-          setSidebarIndex((prev) => Math.max(0, prev - 1));
-          return;
-        }
-        if (action === 'down') {
-          setSidebarIndex((prev) => Math.min(4 + BRANDS.length, prev + 1));
-          return;
-        }
-        if (action === 'confirm') {
-          const settingsIdx = 3 + BRANDS.length;
-          const legalIdx = 4 + BRANDS.length;
-          if (sidebarIndex === 0) {
-            setActiveFilter({ type: 'all', id: 'all', name: 'Todos los Juegos' });
-            setActiveView('library');
-            setFocusZone('grid');
-          } else if (sidebarIndex === 1) {
-            void handleLoadPortCatalog();
-            setFocusZone('grid');
-          } else if (sidebarIndex === 2) {
-            showRandomCuriosity();
-            setFocusZone('grid');
-          } else if (sidebarIndex >= 3 && sidebarIndex < settingsIdx) {
-            const brand = BRANDS[sidebarIndex - 3];
-            if (brand) {
-              setActiveFilter({ type: 'brand', id: brand.id, name: brand.name });
-              setActiveView('library');
-              setFocusZone('grid');
-            }
-          } else if (sidebarIndex === settingsIdx) {
-            setShowSettingsModal(true);
-          } else if (sidebarIndex === legalIdx) {
-            setShowLegalModal(true);
-          }
-          return;
-        }
-        return;
-      }
-
-      // 6. Zone: GRID (Main Content Navigation)
-      if (activeView === 'library') {
-        if (filteredGames.length === 0) {
-          if (action === 'left') setFocusZone('sidebar');
-          if (action === 'up') {
-            setFocusZone('search');
-            setTimeout(() => searchInputRef.current?.focus(), 60);
-          }
-          return;
-        }
-
-        const cols = getGridColumns();
-
-        if (action === 'left') {
-          if (focusedIndex % cols === 0) {
-            // Left edge -> Enter sidebar!
-            setFocusZone('sidebar');
-          } else {
-            setFocusedIndex((prev) => Math.max(0, prev - 1));
-          }
-        } else if (action === 'right') {
-          setFocusedIndex((prev) => Math.min(filteredGames.length - 1, prev + 1));
-        } else if (action === 'up') {
-          if (focusedIndex < cols) {
-            // Top row -> Enter search bar!
-            setFocusZone('search');
-            setTimeout(() => searchInputRef.current?.focus(), 60);
-          } else {
-            setFocusedIndex((prev) => Math.max(0, prev - cols));
-          }
-        } else if (action === 'down') {
-          setFocusedIndex((prev) => Math.min(filteredGames.length - 1, prev + cols));
-        } else if (action === 'confirm') {
-          const game = filteredGames[focusedIndex];
-          if (game) {
-            openGameDetails(game);
-          }
-        } else if (action === 'action_x') {
-          const game = filteredGames[focusedIndex];
-          if (game) {
-            handleLaunch(game);
-          }
-        }
-      } else if (activeView === 'explore') {
-        if (filteredCatalogPorts.length === 0) {
-          if (action === 'left') setFocusZone('sidebar');
-          return;
-        }
-
-        if (action === 'left') {
-          setFocusZone('sidebar');
-        } else if (action === 'up') {
-          if (catalogFocusedIndex === 0) {
-            setFocusZone('search');
-            setTimeout(() => searchInputRef.current?.focus(), 60);
-          } else {
-            setCatalogFocusedIndex((prev) => Math.max(0, prev - 1));
-          }
-        } else if (action === 'down' || action === 'right') {
-          setCatalogFocusedIndex((prev) => Math.min(filteredCatalogPorts.length - 1, prev + 1));
-        } else if (action === 'confirm') {
-          const port = filteredCatalogPorts[catalogFocusedIndex];
-          if (port) {
-            handleOpenCatalogPortModal(port);
-          }
-        }
-      }
+      handleMainPad(action);
     },
     [
+      bigPicture,
+      activeFilter,
       editingGame,
       artworkModalGame,
       showLegalModal,
       showSettingsModal,
       activeCuriosity,
-      curiosityToast,
       selectedGameForModal,
-      modalActionIndex,
       gameToolsOpen,
-      gameToolsIndex,
       activeView,
       filteredGames,
-      focusedIndex,
-      filteredCatalogPorts,
-      catalogFocusedIndex,
-      focusZone,
-      sidebarIndex,
       searchQuery,
-      getGridColumns,
+      showInterfaceMenu,
+      selectedCatalogPort,
       handleLoadPortCatalog,
       handleLaunch,
-      handleChangeExe,
-      handleOpenGameFolder,
-      handleLoadCatalogReleases,
-      showAnotherAutoCuriosity,
     ]
   );
 
@@ -3237,47 +3223,283 @@ export const App: React.FC = () => {
     onAction: handleGamepadAction,
   });
 
-  // Clamp indices if filters or items change
   useEffect(() => {
-    if (focusedIndex >= filteredGames.length && filteredGames.length > 0) {
-      setFocusedIndex(filteredGames.length - 1);
-    }
-  }, [filteredGames.length, focusedIndex]);
+    document.documentElement.classList.toggle('pad-active', padState.activated);
+  }, [padState.activated]);
 
+  useEffect(() => trackFocus(), []);
+  // Opening or closing a dialog moves the focus with it.
   useEffect(() => {
-    if (catalogFocusedIndex >= filteredCatalogPorts.length && filteredCatalogPorts.length > 0) {
-      setCatalogFocusedIndex(filteredCatalogPorts.length - 1);
-    }
-  }, [filteredCatalogPorts.length, catalogFocusedIndex]);
+    if (!padState.activated || bigPicture || activeCuriosity) return;
+    const timer = setTimeout(syncFocusWithModal, 40);
+    return () => clearTimeout(timer);
+  }, [
+    padState.activated, bigPicture, activeCuriosity, editingGame, artworkModalGame, showLegalModal, showSettingsModal,
+    selectedCatalogPort, selectedGameForModal, gameToolsOpen, activeModalTab,
+  ]);
+  // A new screen starts on its first item.
+  useEffect(() => {
+    if (!padState.activated || bigPicture || (activeView === 'explore' && catalogLoading)) return;
+    const timer = setTimeout(focusNewContent, 60);
+    return () => clearTimeout(timer);
+  }, [padState.activated, bigPicture, activeView, activeFilter.type, activeFilter.id, catalogLoading]);
 
-  // Auto-scroll focused elements into view when navigating via gamepad
-  useEffect(() => {
-    if (!padState.activated || focusZone !== 'grid') return;
-    if (activeView === 'library' && !selectedGameForModal) {
-      const el = document.querySelector(`[data-game-index="${focusedIndex}"]`);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-    }
-  }, [focusedIndex, activeView, selectedGameForModal, focusZone, padState.activated]);
+  /** Sits above everything else in Explorar, whatever the style of the interface. */
+  const exploreControls = activeView === 'explore' && !catalogLoading && !catalogError ? (
+    <div className="explore-controls-panel">
+      <div className="explore-filter-bar">
+        <div className="explore-filter-row">
+          {/* Status Pills */}
+          <div className="explore-pills-group">
+            <button
+              type="button"
+              className={`explore-pill-btn ${catalogStatusFilter === 'all' ? 'active' : ''}`}
+              onClick={() => setCatalogStatusFilter('all')}
+            >
+              Todos
+            </button>
+            <button
+              type="button"
+              className={`explore-pill-btn ${catalogStatusFilter === 'installed' ? 'active' : ''}`}
+              onClick={() => setCatalogStatusFilter('installed')}
+            >
+              Instalados ({groupedCatalogPorts.filter((p) => p.installed).length})
+            </button>
+            <button
+              type="button"
+              className={`explore-pill-btn ${catalogStatusFilter === 'available' ? 'active' : ''}`}
+              onClick={() => setCatalogStatusFilter('available')}
+            >
+              Por Instalar ({groupedCatalogPorts.filter((p) => !p.installed).length})
+            </button>
+          </div>
+          {/* Sort Selector */}
+          <div className="explore-filter-item">
+            <ArrowUpDown size={14} color="#58a6ff" />
+            <label htmlFor="catalog-sort-select" style={{ fontWeight: 600, color: '#e2e8f0' }}>Ordenar:</label>
+            <select
+              id="catalog-sort-select"
+              className="explore-select"
+              value={catalogSort}
+              onChange={(e) => {
+                const val = e.target.value as CatalogSortOption;
+                setCatalogSort(val);
+                try {
+                  localStorage.setItem('portstation_catalog_sort', val);
+                } catch {}
+              }}
+            >
+              <option value="alpha-asc">Alfabético (A → Z)</option>
+              <option value="alpha-desc">Alfabético (Z → A)</option>
+              <option value="year-desc">Año: Más Nuevos / Recientes</option>
+              <option value="year-asc">Año: Más Clásicos / Retro</option>
+              <option value="platform">Por Plataforma Original</option>
+              <option value="installed-first">Instalados Primero</option>
+              <option value="default">Orden por Defecto (Catálogo)</option>
+            </select>
+          </div>
 
-  useEffect(() => {
-    if (!padState.activated || focusZone !== 'grid') return;
-    if (activeView === 'explore' && !selectedGameForModal) {
-      const el = document.querySelector(`[data-catalog-index="${catalogFocusedIndex}"]`);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-    }
-  }, [catalogFocusedIndex, activeView, selectedGameForModal, focusZone, padState.activated]);
+          <button
+            type="button"
+            className={`btn btn-secondary btn-sm ${showExploreFilters ? 'is-open' : ''}`}
+            aria-expanded={showExploreFilters}
+            onClick={() => setShowExploreFilters((prev) => !prev)}
+          >
+            <Layers size={13} /> Filtros{exploreFilterCount > 0 ? ` (${exploreFilterCount})` : ''}
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            disabled={catalogSyncing}
+            onClick={() => void handleSyncCatalog()}
+            title="Buscar ports nuevos en GitHub"
+          >
+            <RefreshCw size={13} className={catalogSyncing ? 'spin' : ''} />
+            {catalogSyncing ? 'Actualizando…' : `Catálogo v${catalogInfo?.catalogVersion ?? '…'}`}
+          </button>
+          {catalogSyncResult && <span className="explore-sync-note">{catalogSyncResult.message}</span>}
+        </div>
+        <div className="explore-results-badge">
+          <span>Mostrando <strong style={{ color: '#f0f6fc' }}>{filteredCatalogPorts.length}</strong> de {groupedCatalogPorts.length} juegos</span>
+          {(catalogSort !== 'alpha-asc' || catalogPlatformFilter !== 'all' || catalogTargetFilter !== 'all' || exploreCollectionFilter !== 'all' || catalogStatusFilter !== 'all' || searchQuery.trim()) && (
+            <button
+              type="button"
+              className="explore-reset-btn"
+              onClick={() => {
+                setCatalogSort('alpha-asc');
+                setCatalogPlatformFilter('all');
+                setCatalogTargetFilter('all');
+                setCatalogStatusFilter('all');
+                setExploreCollectionFilter('all');
+                setSearchQuery('');
+                try {
+                  localStorage.setItem('portstation_catalog_sort', 'alpha-asc');
+                } catch {}
+              }}
+              title="Restablecer filtros a la vista por defecto"
+            >
+              Quitar filtros
+            </button>
+          )}
+        </div>
+      </div>
+      {showExploreFilters && (
+        <div className="explore-more-filters">
+          <div className="explore-filter-row">
+          {/* Platform Filter */}
+          <div className="explore-filter-item">
+            <Layers size={14} color="#bc8cff" />
+              <label htmlFor="catalog-platform-select" style={{ fontWeight: 600, color: '#e2e8f0' }}>Consola original:</label>
+            <select
+              id="catalog-platform-select"
+              className="explore-select"
+              value={catalogPlatformFilter}
+              onChange={(e) => setCatalogPlatformFilter(e.target.value)}
+            >
+              <option value="all">Todas ({groupedCatalogPorts.length})</option>
+              {availableCatalogPlatforms.map(([plat, count]) => (
+                <option key={plat} value={plat}>
+                  {plat} ({count})
+                </option>
+              ))}
+            </select>
+          </div>
 
-  useEffect(() => {
-    if (!padState.activated || focusZone !== 'sidebar') return;
-    const el = document.querySelector(`[data-sidebar-index="${sidebarIndex}"]`);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-  }, [sidebarIndex, focusZone, padState.activated]);
+          {/* Target OS filter */}
+          <div className="explore-filter-item">
+            <Monitor size={14} color="#7ee787" />
+            <label htmlFor="catalog-target-select" style={{ fontWeight: 600, color: '#e2e8f0' }}>Corre en:</label>
+            <select
+              id="catalog-target-select"
+              className="explore-select"
+              value={catalogTargetFilter}
+              onChange={(e) => setCatalogTargetFilter(e.target.value as CatalogTargetFilter)}
+              title="Filtra por sistemas de destino declarados para el port"
+            >
+              <option value="all">Todos los sistemas</option>
+              <option value="multiplatform">Multiplataforma ({catalogTargetFilterCounts.multiplatform})</option>
+              <option value="windows">Compatible con Windows ({catalogTargetFilterCounts.windows})</option>
+              <option value="windows-only">Solo Windows ({catalogTargetFilterCounts.windowsOnly})</option>
+              <option value="android">Compatible con Android ({catalogTargetFilterCounts.android})</option>
+              <option value="android-only">Solo Android ({catalogTargetFilterCounts.androidOnly})</option>
+              <option value="linux">Compatible con Linux / SteamOS ({catalogTargetFilterCounts.linux})</option>
+              <option value="linux-only">Solo Linux ({catalogTargetFilterCounts.linuxOnly})</option>
+              <option value="macos">Compatible con macOS ({catalogTargetFilterCounts.macos})</option>
+              <option value="macos-only">Solo macOS ({catalogTargetFilterCounts.macosOnly})</option>
+              <option value="unknown">Sin datos de sistema ({catalogTargetFilterCounts.unknown})</option>
+            </select>
+          </div>
+
+          </div>
+    {/* Explorar Ports Collections Strip (Arrow Navigation, No Scrollbars, Touch-friendly) */}
+    <div className="explore-collections-strip">
+      <ArrowCarousel scrollStep={280}>
+        <button
+          type="button"
+          className={`explore-collection-pill ${exploreCollectionFilter === 'all' ? 'active' : ''}`}
+          onClick={() => setExploreCollectionFilter('all')}
+        >
+          <span>🌐 Todas</span>
+          <span className="explore-collection-count">{groupedCatalogPorts.length}</span>
+        </button>
+        {SMART_COLLECTIONS.map((sc) => {
+          const scCount = groupedCatalogPorts.filter((p) =>
+            matchesSmartCollection(sc.id, {
+              id: p.mergeGroupId || p.id,
+              title: p.title,
+              projectTitle: p.projectTitle,
+              originalPlatform: p.originalPlatform,
+              releaseYear: p.releaseYear,
+              supportedPlatforms: Array.from(
+                new Set((p.projectOptions ?? [p]).flatMap((o) => o.supportedPlatforms || []))
+              ),
+            })
+          ).length;
+          return (
+            <button
+              key={sc.id}
+              type="button"
+              className={`explore-collection-pill ${exploreCollectionFilter === sc.id ? 'active' : ''}`}
+              onClick={() => setExploreCollectionFilter(sc.id)}
+            >
+              <span>{sc.emoji} {sc.name}</span>
+              <span className="explore-collection-count">{scCount}</span>
+            </button>
+          );
+        })}
+        {collections.map((col) => (
+          <div key={col.id} className="explore-collection-pill-wrap">
+            <button
+              type="button"
+              className={`explore-collection-pill ${exploreCollectionFilter === col.id ? 'active' : ''}`}
+              onClick={() => setExploreCollectionFilter(col.id)}
+            >
+              <span>{col.emoji} {col.name}</span>
+              <span className="explore-collection-count">{col.gameIds.length}</span>
+            </button>
+            <button
+              type="button"
+              className="btn-collection-delete-mini"
+              onClick={() => handleDeleteCollection(col.id)}
+              title={`Eliminar colección ${col.name}`}
+            >
+              <Trash2 size={11} />
+            </button>
+          </div>
+        ))}
+        <button
+          type="button"
+          className="explore-collection-pill is-add"
+          onClick={() => setShowNewCollectionForm((prev) => !prev)}
+          title="Crear nueva colección personalizada"
+        >
+          <Plus size={13} /> <span>Nueva</span>
+        </button>
+      </ArrowCarousel>
+
+      {showNewCollectionForm && (
+        <div className="new-collection-form" style={{ marginBottom: 0 }}>
+          <div className="new-collection-emoji-row">
+            {COLLECTION_EMOJIS.map((em) => (
+              <button
+                key={em}
+                type="button"
+                className={`emoji-pick-btn ${newCollectionEmoji === em ? 'active' : ''}`}
+                onClick={() => setNewCollectionEmoji(em)}
+              >
+                {em}
+              </button>
+            ))}
+          </div>
+          <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+            <input
+              type="text"
+              className="settings-input"
+              style={{ flex: '1 1 200px', fontSize: '0.78rem', padding: '0.38rem 0.6rem' }}
+              placeholder="Nombre de nueva colección..."
+              value={newCollectionName}
+              onChange={(e) => setNewCollectionName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleCreateCollection();
+                }
+              }}
+            />
+            <button type="button" className="btn btn-primary" style={{ padding: '0.38rem 0.85rem', fontSize: '0.76rem' }} onClick={handleCreateCollection}>
+              Crear
+            </button>
+            <button type="button" className="btn btn-secondary" style={{ padding: '0.38rem 0.7rem', fontSize: '0.76rem' }} onClick={() => setShowNewCollectionForm(false)}>
+              Cancelar
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+        </div>
+      )}
+    </div>
+  ) : null;
 
   return (
     <div
@@ -3390,10 +3612,7 @@ export const App: React.FC = () => {
             <div className="nav-section-title">Biblioteca</div>
 
             <button
-              data-sidebar-index={0}
-              className={`nav-item ${activeView === 'library' && activeFilter.type === 'all' ? 'active' : ''} ${
-                padState.activated && focusZone === 'sidebar' && sidebarIndex === 0 ? 'gamepad-focused' : ''
-              }`}
+              className={`nav-item ${activeView === 'library' && activeFilter.type === 'all' ? 'active' : ''}`}
               onClick={() => {
                 setActiveView('library');
                 setActiveFilter({ type: 'all', id: 'all', name: 'Todos los Juegos' });
@@ -3408,10 +3627,7 @@ export const App: React.FC = () => {
             </button>
 
             <button
-              data-sidebar-index={1}
-              className={`nav-item ${activeView === 'explore' ? 'active' : ''} ${
-                padState.activated && focusZone === 'sidebar' && sidebarIndex === 1 ? 'gamepad-focused' : ''
-              }`}
+              className={`nav-item ${activeView === 'explore' ? 'active' : ''}`}
               onClick={() => {
                 void handleLoadPortCatalog();
                 setMobileSidebarOpen(false);
@@ -3425,9 +3641,21 @@ export const App: React.FC = () => {
               {catalogPorts.length > 0 && <span className="nav-item-count">{catalogPorts.length}</span>}
             </button>
 
+            {hasStation && (
+              <button
+                className={`nav-item ${inStation && activeFilter.type === 'all' ? 'active' : ''}`}
+                onClick={() => {
+                  openStation();
+                  setMobileSidebarOpen(false);
+                }}
+                title="Tus juegos de consola con emuladores"
+              >
+                <div className="nav-item-left"><Gamepad2 size={16} /><span>Game Station</span></div>
+              </button>
+            )}
+
             <button
-              data-sidebar-index={2}
-              className={`nav-item ${padState.activated && focusZone === 'sidebar' && sidebarIndex === 2 ? 'gamepad-focused' : ''}`}
+              className={`nav-item`}
               onClick={() => {
                 showRandomCuriosity();
                 setMobileSidebarOpen(false);
@@ -3443,7 +3671,7 @@ export const App: React.FC = () => {
               Consolas & Sistemas
             </div>
 
-            {BRANDS.map((brand, brandIdx) => {
+            {sidebarBrands.map((brand) => {
               const brandTotal = getBrandGamesCount(brand);
               const isExpanded = expandedBrands[brand.id];
               const isBrandActive = activeFilter.type === 'brand' && activeFilter.id === brand.id;
@@ -3451,13 +3679,15 @@ export const App: React.FC = () => {
               return (
                 <div key={brand.id} className="nav-brand-group">
                   <div
-                    data-sidebar-index={brandIdx + 3}
-                    className={`nav-brand-header ${isBrandActive ? 'active' : ''} ${
-                      padState.activated && focusZone === 'sidebar' && sidebarIndex === brandIdx + 3 ? 'gamepad-focused' : ''
-                    }`}
+                    className={`nav-brand-header ${isBrandActive ? 'active' : ''}`}
+                    data-pad-stop
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={clickWithKeyboard}
                     onClick={() => {
-                      setActiveView('library');
+                      if (!inStation) setActiveView('library');
                       setActiveFilter({ type: 'brand', id: brand.id, name: brand.name });
+                      setExpandedBrands((prev) => ({ ...prev, [brand.id]: true }));
                       setMobileSidebarOpen(false);
                     }}
                   >
@@ -3470,6 +3700,7 @@ export const App: React.FC = () => {
                       <span className="nav-item-count">{brandTotal}</span>
                       <button
                         className="btn-link"
+                        data-pad-skip
                         style={{ padding: 0, color: '#64748b' }}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -3485,7 +3716,12 @@ export const App: React.FC = () => {
                   {isExpanded && (
                     <div className="nav-sub-list">
                       {brand.consoles
-                        .filter((consoleItem) => brandTotal === 0 || getConsoleGamesCount(consoleItem.name) > 0)
+                        .filter((consoleItem) =>
+                          inStation
+                            ? consoleItem.name in stationCounts
+                            : !consoleItem.stationOnly &&
+                              (brandTotal === 0 || getConsoleGamesCount(consoleItem.name) > 0)
+                        )
                         .map((consoleItem) => {
                           const count = getConsoleGamesCount(consoleItem.name);
                           const isConsoleActive =
@@ -3496,7 +3732,7 @@ export const App: React.FC = () => {
                               key={consoleItem.name}
                               className={`nav-sub-item ${isConsoleActive ? 'active' : ''}`}
                               onClick={() => {
-                                setActiveView('library');
+                                if (!inStation) setActiveView('library');
                                 setActiveFilter({
                                   type: 'console',
                                   id: consoleItem.name,
@@ -3506,7 +3742,11 @@ export const App: React.FC = () => {
                               }}
                             >
                               <div className="nav-sub-left">
-                                <span className="nav-sub-dot" />
+                                {consoleIconByName(consoleItem.name) ? (
+                                  <img src={consoleIconByName(consoleItem.name)} alt="" className="nav-sub-icon" />
+                                ) : (
+                                  <span className="nav-sub-dot" />
+                                )}
                                 <span className="nav-sub-name">{consoleItem.name}</span>
                               </div>
                               <span className="sub-count">{count}</span>
@@ -3529,10 +3769,7 @@ export const App: React.FC = () => {
         {/* Sidebar Footer: Settings & Legal Buttons */}
         <div className="sidebar-footer">
           <button
-            data-sidebar-index={3 + BRANDS.length}
-            className={`btn-sidebar-settings ${
-              padState.activated && focusZone === 'sidebar' && sidebarIndex === 3 + BRANDS.length ? 'gamepad-focused' : ''
-            }`}
+            className={`btn-sidebar-settings`}
             onClick={() => {
               setShowSettingsModal(true);
               setMobileSidebarOpen(false);
@@ -3543,10 +3780,7 @@ export const App: React.FC = () => {
             <span>Configuración</span>
           </button>
           <button
-            data-sidebar-index={4 + BRANDS.length}
-            className={`btn-sidebar-legal ${
-              padState.activated && focusZone === 'sidebar' && sidebarIndex === 4 + BRANDS.length ? 'gamepad-focused' : ''
-            }`}
+            className={`btn-sidebar-legal`}
             onClick={() => {
               setShowLegalModal(true);
               setMobileSidebarOpen(false);
@@ -3599,7 +3833,7 @@ export const App: React.FC = () => {
             />
             <span>PortCave</span>
             <span className="breadcrumb-sep">/</span>
-            <span className="breadcrumb-current">{activeView === 'explore' ? 'Explorar Ports' : activeFilter.name}</span>
+            <span className="breadcrumb-current">{inStation ? (activeFilter.type === 'all' ? 'Game Station' : `Game Station / ${activeFilter.name}`) : activeView === 'explore' ? 'Explorar Ports' : activeFilter.name}</span>
           </div>
 
           <div className="header-actions">
@@ -3616,7 +3850,7 @@ export const App: React.FC = () => {
                 <span>Actualización v{appUpdateResult.latestVersion}</span>
               </button>
             )}
-            <div className={`portcave-search-wrap ${padState.activated && focusZone === 'search' ? 'gamepad-focused' : ''}`}>
+            <div className={`portcave-search-wrap`}>
               <Search size={15} className="portcave-search-icon" />
               <input
                 ref={searchInputRef}
@@ -3628,8 +3862,14 @@ export const App: React.FC = () => {
               />
             </div>
 
-            <button className="btn btn-secondary curiosity-trigger" onClick={showRandomCuriosity} title="Abrir un dato curioso al azar">
-              <Sparkles size={16} /> <span>Sorpréndeme</span><small>{CURIOSITIES.length}</small>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setBigPicture(true)}
+              title="Pantalla completa para usar con mando en la tele (F11)"
+            >
+              <Tv size={15} />
+              <span>Big Picture</span>
             </button>
 
             <div className="interface-menu-anchor" ref={interfaceMenuRef}>
@@ -3644,79 +3884,26 @@ export const App: React.FC = () => {
               </button>
               {showInterfaceMenu && (
                 <div className="interface-popover" onClick={(e) => e.stopPropagation()}>
-                  <div className="interface-popover-section">
-                    <span className="interface-popover-label">Tema visual</span>
-                    <div className="interface-toggle-group">
-                      <button
-                        type="button"
-                        className={`interface-opt-btn ${(settings.uiSkin || 'portcave') === 'portcave' ? 'active' : ''}`}
-                        onClick={() => setSettings({ ...settings, uiSkin: 'portcave' })}
-                      >
-                        🏛️ PortCave
-                      </button>
-                      <button
-                        type="button"
-                        className={`interface-opt-btn ${settings.uiSkin === 'cinema' ? 'active' : ''}`}
-                        onClick={() => setSettings({ ...settings, uiSkin: 'cinema' })}
-                      >
-                        🎬 Cinema
-                      </button>
-                    </div>
-                  </div>
-                  <div className="interface-popover-section">
-                    <span className="interface-popover-label">Color de acento</span>
-                    <div className="interface-accent-row">
-                      {([
-                        ['crimson', '#e50914', 'Rojo Cinema'],
-                        ['cyan', '#38bdf8', 'Azul Cyan'],
-                        ['emerald', '#10b981', 'Esmeralda'],
-                        ['violet', '#8b5cf6', 'Violeta'],
-                      ] as [UiAccent, string, string][]).map(([key, color, label]) => (
-                        <button
-                          key={key}
-                          type="button"
-                          className={`accent-swatch-btn ${(settings.uiAccent || 'crimson') === key ? 'active' : ''}`}
-                          style={{ background: color }}
-                          title={label}
-                          onClick={() => setSettings({ ...settings, uiAccent: key })}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                  <div className="interface-popover-section">
-                    <span className="interface-popover-label">Densidad de pósters</span>
-                    <div className="interface-toggle-group">
-                      <button
-                        type="button"
-                        className={`interface-opt-btn ${(settings.cardDensity || 'comfortable') === 'comfortable' ? 'active' : ''}`}
-                        onClick={() => setSettings({ ...settings, cardDensity: 'comfortable' })}
-                      >
-                        Póster
-                      </button>
-                      <button
-                        type="button"
-                        className={`interface-opt-btn ${settings.cardDensity === 'compact' ? 'active' : ''}`}
-                        onClick={() => setSettings({ ...settings, cardDensity: 'compact' })}
-                      >
-                        Compacta
-                      </button>
-                    </div>
-                  </div>
-                  {settings.uiSkin === 'cinema' && (
-                    <label className="interface-popover-check">
-                      <input
-                        type="checkbox"
-                        checked={settings.cinemaRowsMode !== false}
-                        onChange={(e) => setSettings({ ...settings, cinemaRowsMode: e.target.checked })}
-                      />
-                      <span>Hero + carruseles horizontales</span>
-                    </label>
-                  )}
+                  <AppearanceControls
+                    value={settings}
+                    onChange={(patch) => setSettings({ ...settings, ...patch })}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => {
+                      setShowInterfaceMenu(false);
+                      setSettingsTab('appearance');
+                      setShowSettingsModal(true);
+                    }}
+                  >
+                    <Settings size={13} /> Más opciones
+                  </button>
                 </div>
               )}
             </div>
 
-            {platformInfo.os !== 'android' && (
+            {activeView !== 'station' && platformInfo.os !== 'android' && (
               <button
                 className="btn-crystal-action btn-crystal-anadir"
                 onClick={handleAddFolder}
@@ -3735,7 +3922,7 @@ export const App: React.FC = () => {
                 <span className="cinema-action-label"><FolderPlus size={15} /> Añadir</span>
               </button>
             )}
-            <button
+            {activeView !== 'station' && <button
               className={`btn-crystal-action btn-crystal-escanear ${scanning ? 'is-scanning' : ''}`}
               onClick={() => handleScanReal()}
               disabled={scanning}
@@ -3752,7 +3939,7 @@ export const App: React.FC = () => {
                 className="crystal-btn-img hover"
               />
               <span className="cinema-action-label"><RefreshCw size={15} className={scanning ? 'spin' : ''} /> {scanning ? 'Escaneando…' : 'Escanear'}</span>
-            </button>
+            </button>}
           </div>
         </header>
 
@@ -3761,6 +3948,8 @@ export const App: React.FC = () => {
             {launchMessage}
           </div>
         )}
+
+        {exploreControls}
 
         {/* Active Console/Brand Hero Banner with Dual Corporate & Console Logos */}
         {activeView === 'library' && activeFilter.type !== 'all' && bannerInfo && (
@@ -3818,7 +4007,7 @@ export const App: React.FC = () => {
         )}
 
         {/* Cinema Modern Hero Banner & Horizontal Rows */}
-        {settings.uiSkin === 'cinema' && !searchQuery.trim() && (() => {
+        {activeView !== 'station' && settings.uiSkin === 'cinema' && !searchQuery.trim() && (() => {
           const isExplore = activeView === 'explore';
           const recentSorted = [...visibleGames].filter((g) => recentPlayedMap[g.id]).sort((a, b) => (recentPlayedMap[b.id] || 0) - (recentPlayedMap[a.id] || 0));
           const heroItem = isExplore
@@ -3936,292 +4125,48 @@ export const App: React.FC = () => {
 
         {/* Games Library Grid */}
         <div style={{ padding: curiosityToast ? '1.5rem 2rem 6.5rem' : '1.5rem 2rem 2.5rem' }}>
-          {activeView === 'explore' ? (
+          {activeView === 'station' ? (
+            <GameStation
+              ref={stationRef}
+              isTauri={isTauri}
+              searchQuery={searchQuery}
+              isGameRunning={isGameRunning}
+              githubToken={settings.githubToken?.trim() || null}
+              consoles={stationConsoles}
+              onSelectConsole={(name) =>
+                setActiveFilter(
+                  name ? { type: 'console', id: name, name } : { type: 'all', id: 'all', name: 'Todos los Juegos' }
+                )
+              }
+              version={stationVersion}
+              onChooseConsoles={() => {
+                setSettingsTab('consoles');
+                setShowSettingsModal(true);
+              }}
+              onCountsChange={setStationCounts}
+              onGameStarted={handleEmulatorStarted}
+              onOpenNativePort={(title) => {
+                setSearchQuery(title);
+                void handleLoadPortCatalog();
+              }}
+              onOpenUrl={(url) => void handleOpenBrowser(url)}
+            />
+          ) : activeView === 'explore' ? (
             catalogLoading ? (
               <div className="empty-state"><h2 className="empty-title">Cargando catálogo de ports…</h2></div>
             ) : catalogError ? (
               <div className="empty-state"><h2 className="empty-title">No se pudo abrir Explorar Ports</h2><p className="empty-desc">{catalogError}</p></div>
-            ) : filteredCatalogPorts.length === 0 ? (
-              <div className="empty-state">
-                <Compass className="empty-icon" />
-                <h2 className="empty-title">No hay ports en esta búsqueda</h2>
-                <p className="empty-desc">El catálogo contiene proyectos registrados, incluidos los que todavía no están instalados.</p>
-              </div>
             ) : (
               <>
-                {/* Explorar Ports Collections Strip (Arrow Navigation, No Scrollbars, Touch-friendly) */}
-                <div className="explore-collections-strip">
-                  <ArrowCarousel scrollStep={280}>
-                    <button
-                      type="button"
-                      className={`explore-collection-pill ${exploreCollectionFilter === 'all' ? 'active' : ''}`}
-                      onClick={() => setExploreCollectionFilter('all')}
-                    >
-                      <span>🌐 Todas</span>
-                      <span className="explore-collection-count">{groupedCatalogPorts.length}</span>
-                    </button>
-                    {SMART_COLLECTIONS.map((sc) => {
-                      const scCount = groupedCatalogPorts.filter((p) =>
-                        matchesSmartCollection(sc.id, {
-                          id: p.mergeGroupId || p.id,
-                          title: p.title,
-                          projectTitle: p.projectTitle,
-                          originalPlatform: p.originalPlatform,
-                          releaseYear: p.releaseYear,
-                          supportedPlatforms: Array.from(
-                            new Set((p.projectOptions ?? [p]).flatMap((o) => o.supportedPlatforms || []))
-                          ),
-                        })
-                      ).length;
-                      return (
-                        <button
-                          key={sc.id}
-                          type="button"
-                          className={`explore-collection-pill ${exploreCollectionFilter === sc.id ? 'active' : ''}`}
-                          onClick={() => setExploreCollectionFilter(sc.id)}
-                        >
-                          <span>{sc.emoji} {sc.name}</span>
-                          <span className="explore-collection-count">{scCount}</span>
-                        </button>
-                      );
-                    })}
-                    {collections.map((col) => (
-                      <div key={col.id} className="explore-collection-pill-wrap">
-                        <button
-                          type="button"
-                          className={`explore-collection-pill ${exploreCollectionFilter === col.id ? 'active' : ''}`}
-                          onClick={() => setExploreCollectionFilter(col.id)}
-                        >
-                          <span>{col.emoji} {col.name}</span>
-                          <span className="explore-collection-count">{col.gameIds.length}</span>
-                        </button>
-                        <button
-                          type="button"
-                          className="btn-collection-delete-mini"
-                          onClick={() => handleDeleteCollection(col.id)}
-                          title={`Eliminar colección ${col.name}`}
-                        >
-                          <Trash2 size={11} />
-                        </button>
-                      </div>
-                    ))}
-                    <button
-                      type="button"
-                      className="explore-collection-pill is-add"
-                      onClick={() => setShowNewCollectionForm((prev) => !prev)}
-                      title="Crear nueva colección personalizada"
-                    >
-                      <Plus size={13} /> <span>Nueva</span>
-                    </button>
-                  </ArrowCarousel>
-
-                  {showNewCollectionForm && (
-                    <div className="new-collection-form" style={{ marginBottom: 0 }}>
-                      <div className="new-collection-emoji-row">
-                        {COLLECTION_EMOJIS.map((em) => (
-                          <button
-                            key={em}
-                            type="button"
-                            className={`emoji-pick-btn ${newCollectionEmoji === em ? 'active' : ''}`}
-                            onClick={() => setNewCollectionEmoji(em)}
-                          >
-                            {em}
-                          </button>
-                        ))}
-                      </div>
-                      <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
-                        <input
-                          type="text"
-                          className="settings-input"
-                          style={{ flex: '1 1 200px', fontSize: '0.78rem', padding: '0.38rem 0.6rem' }}
-                          placeholder="Nombre de nueva colección..."
-                          value={newCollectionName}
-                          onChange={(e) => setNewCollectionName(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                              e.preventDefault();
-                              handleCreateCollection();
-                            }
-                          }}
-                        />
-                        <button type="button" className="btn btn-primary" style={{ padding: '0.38rem 0.85rem', fontSize: '0.76rem' }} onClick={handleCreateCollection}>
-                          Crear
-                        </button>
-                        <button type="button" className="btn btn-secondary" style={{ padding: '0.38rem 0.7rem', fontSize: '0.76rem' }} onClick={() => setShowNewCollectionForm(false)}>
-                          Cancelar
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <div className="explore-controls-panel">
-                  {/* Top Header / Sync Bar */}
-                  <div className="explore-catalog-toolbar" style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    flexWrap: 'wrap',
-                    gap: '0.75rem',
-                    padding: '0.65rem 1rem',
-                    background: 'rgba(255, 255, 255, 0.03)',
-                    border: '1px solid rgba(255, 255, 255, 0.06)',
-                    borderRadius: '8px',
-                  }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
-                      <Database size={15} color="#34d399" />
-                      <span style={{ fontSize: '0.82rem', color: '#e2e8f0', fontWeight: 600 }}>
-                        Catálogo Oficial PortStation: <span style={{ color: '#34d399' }}>v{catalogInfo?.catalogVersion ?? '2.6.2'}</span>
-                      </span>
-                      <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
-                        ({catalogPorts.length} fichas · {groupedCatalogPorts.length} tarjetas en Explorar)
-                      </span>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
-                      {catalogSyncResult && (
-                        <span style={{ fontSize: '0.75rem', color: '#34d399', fontWeight: 500 }}>
-                          {catalogSyncResult.message}
-                        </span>
-                      )}
-                      <button
-                        className="btn btn-secondary"
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', padding: '0.35rem 0.75rem', fontSize: '0.78rem' }}
-                        disabled={catalogSyncing}
-                        onClick={() => void handleSyncCatalog()}
-                        title="Consultar GitHub y añadir nuevos ports registrados"
-                      >
-                        <RefreshCw size={13} className={catalogSyncing ? 'spin' : ''} />
-                        <span>{catalogSyncing ? 'Sincronizando...' : 'Sincronizar Catálogo'}</span>
-                      </button>
-                    </div>
+                {filteredCatalogPorts.length === 0 && (
+                  <div className="empty-state">
+                    <Compass className="empty-icon" />
+                    <h2 className="empty-title">Ningún port coincide</h2>
+                    <p className="empty-desc">Prueba con otra búsqueda o quita algún filtro.</p>
                   </div>
-
-                  {/* Filter & Sort Controls Bar */}
-                  <div className="explore-filter-bar">
-                    <div className="explore-filter-row">
-                      {/* Sort Selector */}
-                      <div className="explore-filter-item">
-                        <ArrowUpDown size={14} color="#58a6ff" />
-                        <label htmlFor="catalog-sort-select" style={{ fontWeight: 600, color: '#e2e8f0' }}>Ordenar:</label>
-                        <select
-                          id="catalog-sort-select"
-                          className="explore-select"
-                          value={catalogSort}
-                          onChange={(e) => {
-                            const val = e.target.value as CatalogSortOption;
-                            setCatalogSort(val);
-                            try {
-                              localStorage.setItem('portstation_catalog_sort', val);
-                            } catch {}
-                          }}
-                        >
-                          <option value="alpha-asc">Alfabético (A → Z)</option>
-                          <option value="alpha-desc">Alfabético (Z → A)</option>
-                          <option value="year-desc">Año: Más Nuevos / Recientes</option>
-                          <option value="year-asc">Año: Más Clásicos / Retro</option>
-                          <option value="platform">Por Plataforma Original</option>
-                          <option value="installed-first">Instalados Primero</option>
-                          <option value="default">Orden por Defecto (Catálogo)</option>
-                        </select>
-                      </div>
-
-                      {/* Platform Filter */}
-                      <div className="explore-filter-item">
-                        <Layers size={14} color="#bc8cff" />
-                          <label htmlFor="catalog-platform-select" style={{ fontWeight: 600, color: '#e2e8f0' }}>Consola original:</label>
-                        <select
-                          id="catalog-platform-select"
-                          className="explore-select"
-                          value={catalogPlatformFilter}
-                          onChange={(e) => setCatalogPlatformFilter(e.target.value)}
-                        >
-                          <option value="all">Todas ({groupedCatalogPorts.length})</option>
-                          {availableCatalogPlatforms.map(([plat, count]) => (
-                            <option key={plat} value={plat}>
-                              {plat} ({count})
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-
-                      {/* Target OS filter */}
-                      <div className="explore-filter-item">
-                        <Monitor size={14} color="#7ee787" />
-                        <label htmlFor="catalog-target-select" style={{ fontWeight: 600, color: '#e2e8f0' }}>Corre en:</label>
-                        <select
-                          id="catalog-target-select"
-                          className="explore-select"
-                          value={catalogTargetFilter}
-                          onChange={(e) => setCatalogTargetFilter(e.target.value as CatalogTargetFilter)}
-                          title="Filtra por sistemas de destino declarados para el port"
-                        >
-                          <option value="all">Todos los sistemas</option>
-                          <option value="multiplatform">Multiplataforma ({catalogTargetFilterCounts.multiplatform})</option>
-                          <option value="windows">Compatible con Windows ({catalogTargetFilterCounts.windows})</option>
-                          <option value="windows-only">Solo Windows ({catalogTargetFilterCounts.windowsOnly})</option>
-                          <option value="android">Compatible con Android ({catalogTargetFilterCounts.android})</option>
-                          <option value="android-only">Solo Android ({catalogTargetFilterCounts.androidOnly})</option>
-                          <option value="linux">Compatible con Linux / SteamOS ({catalogTargetFilterCounts.linux})</option>
-                          <option value="linux-only">Solo Linux ({catalogTargetFilterCounts.linuxOnly})</option>
-                          <option value="macos">Compatible con macOS ({catalogTargetFilterCounts.macos})</option>
-                          <option value="macos-only">Solo macOS ({catalogTargetFilterCounts.macosOnly})</option>
-                          <option value="unknown">Sin datos de sistema ({catalogTargetFilterCounts.unknown})</option>
-                        </select>
-                      </div>
-
-                      {/* Status Pills */}
-                      <div className="explore-pills-group">
-                        <button
-                          type="button"
-                          className={`explore-pill-btn ${catalogStatusFilter === 'all' ? 'active' : ''}`}
-                          onClick={() => setCatalogStatusFilter('all')}
-                        >
-                          Todos
-                        </button>
-                        <button
-                          type="button"
-                          className={`explore-pill-btn ${catalogStatusFilter === 'installed' ? 'active' : ''}`}
-                          onClick={() => setCatalogStatusFilter('installed')}
-                        >
-                          Instalados ({groupedCatalogPorts.filter((p) => p.installed).length})
-                        </button>
-                        <button
-                          type="button"
-                          className={`explore-pill-btn ${catalogStatusFilter === 'available' ? 'active' : ''}`}
-                          onClick={() => setCatalogStatusFilter('available')}
-                        >
-                          Por Instalar ({groupedCatalogPorts.filter((p) => !p.installed).length})
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Results Count & Reset */}
-                    <div className="explore-results-badge">
-                      <span>Mostrando <strong style={{ color: '#f0f6fc' }}>{filteredCatalogPorts.length}</strong> de {groupedCatalogPorts.length} juegos</span>
-                      {(catalogSort !== 'alpha-asc' || catalogPlatformFilter !== 'all' || catalogTargetFilter !== 'all' || catalogStatusFilter !== 'all' || searchQuery.trim()) && (
-                        <button
-                          type="button"
-                          className="explore-reset-btn"
-                          onClick={() => {
-                            setCatalogSort('alpha-asc');
-                            setCatalogPlatformFilter('all');
-                            setCatalogTargetFilter('all');
-                            setCatalogStatusFilter('all');
-                            setSearchQuery('');
-                            try {
-                              localStorage.setItem('portstation_catalog_sort', 'alpha-asc');
-                            } catch {}
-                          }}
-                          title="Restablecer filtros a la vista por defecto"
-                        >
-                          (Restablecer)
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
+                )}
                 <div className="games-grid catalog-ports-grid">
-                {filteredCatalogPorts.map((port, idx) => {
+                {filteredCatalogPorts.map((port) => {
                   const key = port.mergeGroupId || port.id;
                   const variantsCount = port.projectOptions?.length ?? 0;
                   const allPlatforms = Array.from(
@@ -4229,25 +4174,15 @@ export const App: React.FC = () => {
                   );
                   return (
                   <article
-                    className={`catalog-port-card is-poster-only ${
-                      padState.activated &&
-                      focusZone === 'grid' &&
-                      activeView === 'explore' &&
-                      !selectedGameForModal &&
-                      !selectedCatalogPort &&
-                      !editingGame &&
-                      !artworkModalGame &&
-                      !showSettingsModal &&
-                      !showLegalModal &&
-                      catalogFocusedIndex === idx
-                        ? 'gamepad-focused'
-                        : ''
-                    }`}
+                    className={`catalog-port-card is-poster-only`}
                     key={key}
-                    data-catalog-index={idx}
+                    data-pad-stop
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Ficha de ${port.title}`}
+                    onKeyDown={clickWithKeyboard}
                     onMouseEnter={countCardHover}
                     onClick={() => {
-                      setCatalogFocusedIndex(idx);
                       handleOpenCatalogPortModal(port);
                     }}
                   >
@@ -4370,7 +4305,23 @@ export const App: React.FC = () => {
                 </div>
               )}
 
-              {filteredGames.length === 0 ? (
+              {games.length === 0 && !scanning && platformInfo.os !== 'android' ? (
+                <div className="empty-state">
+                  <FolderPlus className="empty-icon" />
+                  <h2 className="empty-title">¿Dónde guardas tus ports?</h2>
+                  <p className="empty-desc">
+                    Elige la carpeta y PortStation reconocerá los juegos y buscará sus carátulas. Si todavía no tienes ninguno, descárgalo desde Explorar.
+                  </p>
+                  <div style={{ display: 'flex', gap: '0.6rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+                    <button type="button" className="btn btn-primary" onClick={() => void handleAddFolder()}>
+                      <FolderPlus size={15} /> Elegir carpeta
+                    </button>
+                    <button type="button" className="btn btn-secondary" onClick={() => void handleLoadPortCatalog()}>
+                      <Compass size={15} /> Explorar ports
+                    </button>
+                  </div>
+                </div>
+              ) : filteredGames.length === 0 ? (
                 <div className="empty-state">
                   <Gamepad2 className="empty-icon" />
                   <h2 className="empty-title">Sin Juegos en Esta Vista</h2>
@@ -4392,7 +4343,7 @@ export const App: React.FC = () => {
                 </div>
               ) : (
                 <div className="games-grid">
-                  {filteredGames.map((game, idx) => {
+                  {filteredGames.map((game) => {
                     const isFavorite = favoriteGameIds.includes(game.id);
                     const repoStatus = repoReleaseSummaries[game.id]?.status;
                     const isRepoDead = repoStatus === 'repo_not_found' || repoStatus === 'repo_unavailable_dmca';
@@ -4400,24 +4351,14 @@ export const App: React.FC = () => {
                     return (
                     <div
                       key={game.id}
-                      data-game-index={idx}
-                      className={`game-card ${isRepoDead ? 'is-repo-dead' : ''} ${
-                        padState.activated &&
-                        focusZone === 'grid' &&
-                        activeView === 'library' &&
-                        !selectedGameForModal &&
-                        !selectedCatalogPort &&
-                        !editingGame &&
-                        !artworkModalGame &&
-                        !showSettingsModal &&
-                        !showLegalModal &&
-                        focusedIndex === idx
-                          ? 'gamepad-focused'
-                          : ''
-                      }`}
+                      data-pad-stop
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Ficha de ${game.title}`}
+                      onKeyDown={clickWithKeyboard}
+                      className={`game-card ${isRepoDead ? 'is-repo-dead' : ''}`}
                       onMouseEnter={countCardHover}
                       onClick={() => {
-                        setFocusedIndex(idx);
                         openGameDetails(game);
                       }}
                     >
@@ -4464,7 +4405,7 @@ export const App: React.FC = () => {
                         <div className="card-footer-actions" onClick={(e) => e.stopPropagation()}>
                           {isAbandonware(game) ? (
                             <span className="card-status-badge-text is-abandonware" title="Juego descatalogado; la comunidad lo considera abandonware">ABANDON</span>
-                          ) : (
+                          ) : game.method !== 'UNKNOWN' && (
                             <img
                               src={game.method === 'DECOMP_NATIVE' ? '/assets/branding/buttons/2k/tag_2k_completo.png' : '/assets/branding/buttons/2k/tag_2k_recompilado.png'}
                               alt={game.method === 'DECOMP_NATIVE' ? 'COMPLETO' : 'RECOMPILADO'}
@@ -4475,6 +4416,7 @@ export const App: React.FC = () => {
 
                           <button
                             className="btn-launch-stone"
+                            data-play
                             onClick={() => handleLaunch(game)}
                             title={`Jugar ${game.title}`}
                           >
@@ -4514,11 +4456,10 @@ export const App: React.FC = () => {
                 transitionMs={settings.curiosityAnimationMs ?? 400}
               />
             ) : <p className="disclaimer-text">
-              <strong>Aviso de Propiedad Intelectual & Uso Legítimo:</strong> PortStation es un gestor personal de software enfocado en la preservación histórica y archivo cultural de proyectos de ingeniería inversa y ports de código abierto.
-              Todos los nombres comerciales, marcas registradas, logotipos e imagotipos (incluyendo PlayStation, Nintendo, Xbox y sus respectivas consolas) son propiedad exclusiva de sus respectivos titulares (Sony Interactive Entertainment, Nintendo Co., Ltd., Microsoft Corporation, etc.) y se utilizan únicamente con fines organizativos y de identificación bajo la doctrina de <em>Uso Legítimo Nominativo (Nominative Fair Use)</em>. PortStation no almacena, distribuye ni comercializa software con copyright ni copias de videojuegos (ROMs/ISOs).
+              PortStation no incluye ni distribuye juegos, ROMs ni BIOS. Las marcas y carátulas pertenecen a sus titulares.
             </p>}
             <button className="btn-link-legal" onClick={() => setShowLegalModal(true)}>
-              <ShieldAlert size={13} /> Ver Declaración Legal Completa de Marcas & Preservación
+              <ShieldAlert size={13} /> Aviso legal y marcas
             </button>
           </div>
         </footer>
@@ -4653,10 +4594,9 @@ export const App: React.FC = () => {
                 {/* Less-frequent actions live under one compact tools menu. */}
                 <div className="game-tools-menu-wrap">
                   <button
-                    className={`btn btn-secondary game-tools-trigger ${padState.activated && modalActionIndex === 1 ? 'modal-action-gamepad-focused' : ''}`}
+                    className={`btn btn-secondary game-tools-trigger`}
                     onClick={() => {
                       setGameToolsOpen((open) => !open);
-                      setGameToolsIndex(0);
                     }}
                     aria-expanded={gameToolsOpen}
                     aria-haspopup="menu"
@@ -4667,16 +4607,16 @@ export const App: React.FC = () => {
                   </button>
                   {gameToolsOpen && (
                     <div className="game-tools-menu" role="menu" aria-label="Opciones del juego">
-                      <button className={padState.activated && gameToolsIndex === 0 ? 'modal-action-gamepad-focused' : ''} role="menuitem" onClick={() => { setGameToolsOpen(false); setArtworkModalGame(selectedGameForModal); }}>
+                      <button role="menuitem" onClick={() => { setGameToolsOpen(false); setArtworkModalGame(selectedGameForModal); }}>
                         <Sparkles size={15} /> Personalizar carátula y medios
                       </button>
-                      <button className={padState.activated && gameToolsIndex === 1 ? 'modal-action-gamepad-focused' : ''} role="menuitem" onClick={() => { setGameToolsOpen(false); setEditingGame(selectedGameForModal); }}>
+                      <button role="menuitem" onClick={() => { setGameToolsOpen(false); setEditingGame(selectedGameForModal); }}>
                         <FileEdit size={15} /> Editar ficha y metadatos
                       </button>
-                      <button className={padState.activated && gameToolsIndex === 2 ? 'modal-action-gamepad-focused' : ''} role="menuitem" onClick={() => { setGameToolsOpen(false); handleChangeExe(selectedGameForModal); }}>
+                      <button role="menuitem" onClick={() => { setGameToolsOpen(false); handleChangeExe(selectedGameForModal); }}>
                         <FileEdit size={15} /> Cambiar ejecutable (.exe)
                       </button>
-                      <button className={padState.activated && gameToolsIndex === 3 ? 'modal-action-gamepad-focused' : ''} role="menuitem" onClick={() => { setGameToolsOpen(false); handleOpenGameFolder(selectedGameForModal); }}>
+                      <button role="menuitem" onClick={() => { setGameToolsOpen(false); handleOpenGameFolder(selectedGameForModal); }}>
                         <FolderOpen size={15} /> Abrir carpeta del juego
                       </button>
                     </div>
@@ -4686,7 +4626,8 @@ export const App: React.FC = () => {
                 {/* Primary Launch & Executable Manager */}
                 <div className="modal-actions-box">
                   <button
-                    className={`btn-crystal-launch-hero ${padState.activated && modalActionIndex === 0 ? 'modal-action-gamepad-focused' : ''}`}
+                    className="btn-crystal-launch-hero"
+                    data-pad-first
                     onClick={() => handleLaunch(selectedGameForModal)}
                     title="Ejecutar port nativo"
                   >
@@ -5026,30 +4967,7 @@ export const App: React.FC = () => {
                           </div>
 
                           {/* In Memoriam Tribute (Defunct Studio) */}
-                          {memorial && (
-                            <div className="in-memoriam-card">
-                              <div className="in-memoriam-header">
-                                <span className="in-memoriam-candle">🕯️</span>
-                                <div className="in-memoriam-title-group">
-                                  <span className="in-memoriam-badge">In Memoriam · {memorial.statusLabel || 'Legado del estudio'}</span>
-                                  <h4 className="in-memoriam-studio">
-                                    {memorial.studioName}
-                                    <span className="in-memoriam-years">({memorial.years})</span>
-                                  </h4>
-                                </div>
-                              </div>
-                              <p className="in-memoriam-notes">{memorial.notes}</p>
-                              {memorial.sources?.length ? (
-                                <div className="in-memoriam-sources">
-                                  {memorial.sources.map((source) => (
-                                    <a key={source.url} href={source.url} target="_blank" rel="noreferrer">
-                                      {source.label} <ExternalLink size={12} />
-                                    </a>
-                                  ))}
-                                </div>
-                              ) : null}
-                            </div>
-                          )}
+                          {memorial && <StudioMemorial memorial={memorial} onOpenUrl={(url) => void handleOpenBrowser(url)} />}
                         </>
                       );
                     })()}
@@ -5830,7 +5748,7 @@ export const App: React.FC = () => {
                               ? '⚠️ Repositorio retirado por DMCA (HTTP 451)'
                               : '⚠️ Repositorio caído o movido (HTTP 404/410)'}
                           </strong>
-                          {' — '}Si usas una versión anterior de la app, sincroniza el catálogo desde <strong>Configuración → Actualizaciones &amp; Repos</strong> para actualizar enlaces movidos (ej. GitLab).
+                          {' — '}Si usas una versión anterior de la app, sincroniza el catálogo desde <strong>Configuración → Actualizaciones</strong> para actualizar enlaces movidos (ej. GitLab).
                         </span>
                       </div>
                     ) : catalogReleaseChecks[selectedCatalogPort.id].releases.length === 0 ? (
@@ -6024,7 +5942,27 @@ export const App: React.FC = () => {
                 className={`settings-tab-btn ${settingsTab === 'library' ? 'active' : ''}`}
                 onClick={() => setSettingsTab('library')}
               >
-                <FolderOpen size={14} /> Biblioteca &amp; Datos
+                <FolderOpen size={14} /> Biblioteca
+              </button>
+              {hasStation && (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={settingsTab === 'consoles'}
+                  className={`settings-tab-btn ${settingsTab === 'consoles' ? 'active' : ''}`}
+                  onClick={() => setSettingsTab('consoles')}
+                >
+                  <Gamepad2 size={14} /> Consolas
+                </button>
+              )}
+              <button
+                type="button"
+                role="tab"
+                aria-selected={settingsTab === 'covers'}
+                className={`settings-tab-btn ${settingsTab === 'covers' ? 'active' : ''}`}
+                onClick={() => setSettingsTab('covers')}
+              >
+                <Sparkles size={14} /> Carátulas
               </button>
               <button
                 type="button"
@@ -6042,7 +5980,7 @@ export const App: React.FC = () => {
                 className={`settings-tab-btn ${settingsTab === 'updates' ? 'active' : ''}`}
                 onClick={() => setSettingsTab('updates')}
               >
-                <RefreshCw size={14} /> Actualizaciones &amp; Repos
+                <RefreshCw size={14} /> Actualizaciones
                 {batchHealthReport && batchHealthReport.dead.length > 0 && (
                   <span style={{ color: '#f87171', fontWeight: 800 }}>({batchHealthReport.dead.length})</span>
                 )}
@@ -6054,7 +5992,7 @@ export const App: React.FC = () => {
                 className={`settings-tab-btn ${settingsTab === 'security' ? 'active' : ''}`}
                 onClick={() => setSettingsTab('security')}
               >
-                <ShieldCheck size={14} /> Seguridad &amp; API
+                <ShieldCheck size={14} /> Seguridad y claves
               </button>
             </div>
 
@@ -6064,8 +6002,8 @@ export const App: React.FC = () => {
               <div className="settings-section" style={{ borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '0.85rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div>
-                    <div className="settings-label">Plataforma y Arquitectura Activa</div>
-                    <p className="settings-desc">PortStation opera de forma multi-plataforma con rutas independientes para Windows, Linux / Steam Deck, Android y macOS.</p>
+                    <div className="settings-label">Tu sistema</div>
+                    
                   </div>
                   <div className="settings-platform-badge">
                     <Cpu size={14} />
@@ -6079,10 +6017,10 @@ export const App: React.FC = () => {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
                   <div>
                     <label className="settings-label" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-                      <Sparkles size={15} color="#38bdf8" /> Actualización de PortStation (Launcher)
+                      <Sparkles size={15} color="#38bdf8" /> Actualizar PortStation
                     </label>
                     <p className="settings-desc">
-                      Escanea releases oficiales en GitHub filtrando instaladores y binarios nativos para Windows, Linux / Steam Deck, Android y macOS.
+                      Busca en GitHub la versión para tu sistema.
                     </p>
                   </div>
                   <div className="app-update-version-chips">
@@ -6095,6 +6033,18 @@ export const App: React.FC = () => {
 
                 <div style={{ marginTop: '0.5rem', display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
                   <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                    <button
+                      className="btn btn-secondary"
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', whiteSpace: 'nowrap' }}
+                      disabled={checkingAppUpdate}
+                      onClick={() => void handleCheckAppUpdate(true)}
+                    >
+                      <RefreshCw size={14} className={checkingAppUpdate ? 'spin' : ''} />
+                      <span>{checkingAppUpdate ? 'Buscando…' : 'Buscar actualización'}</span>
+                    </button>
+                  </div>
+                  <details className="settings-advanced">
+                    <summary>Avanzado: repositorio de actualizaciones</summary>
                     <input
                       type="text"
                       className="settings-input"
@@ -6103,16 +6053,7 @@ export const App: React.FC = () => {
                       placeholder="https://github.com/arsdaemonia-design/PortStation"
                       onChange={(e) => setSettings({ ...settings, appRepositoryUrl: e.target.value })}
                     />
-                    <button
-                      className="btn btn-secondary"
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', whiteSpace: 'nowrap' }}
-                      disabled={checkingAppUpdate}
-                      onClick={() => void handleCheckAppUpdate(true)}
-                    >
-                      <RefreshCw size={14} className={checkingAppUpdate ? 'spin' : ''} />
-                      <span>{checkingAppUpdate ? 'Escaneando Git...' : 'Escanear Actualización'}</span>
-                    </button>
-                  </div>
+                  </details>
 
                   {appUpdateError && (
                     <div className="app-update-card" style={{ borderColor: 'rgba(239, 68, 68, 0.4)', background: 'rgba(30, 15, 15, 0.7)' }}>
@@ -6416,7 +6357,7 @@ export const App: React.FC = () => {
                       </div>
                       {batchHealthReport.rateLimited && (
                         <div style={{ marginTop: '0.45rem', fontSize: '0.75rem', color: '#fbbf24' }}>
-                          Límite de API alcanzado (HTTP 403/429). Configura un Token PAT en la pestaña <strong>Seguridad &amp; API</strong> para auditar sin límite.
+                          Límite de API alcanzado (HTTP 403/429). Configura un Token PAT en la pestaña <strong>Seguridad y claves</strong> para auditar sin límite.
                         </div>
                       )}
                       {batchHealthReport.dead.length > 0 && (
@@ -6462,7 +6403,7 @@ export const App: React.FC = () => {
                 <div className="settings-section">
                   <label className="settings-label">Carpetas de la Biblioteca</label>
                   <p className="settings-desc">
-                    Añade o edita una o varias carpetas. PortCave las escanea juntas (las descargas del catálogo se guardan automáticamente en la subcarpeta <code>Descargas</code> de tu carpeta principal).
+                    PortStation las revisa juntas. Lo que descargues del catálogo se guarda en <code>Descargas</code>, dentro de la primera.
                   </p>
                   <div className="settings-roots-list">
                     {roots.map((root) => (
@@ -6566,7 +6507,7 @@ export const App: React.FC = () => {
 
               {/* Library Backup Export / Import (JSON) */}
               <div className="settings-section">
-                <label className="settings-label">💾 Respaldo de Biblioteca &amp; Preferencias (JSON)</label>
+                <label className="settings-label">Copia de seguridad</label>
                 <p className="settings-desc">
                   Exporta o restaura tus carpetas, favoritos, colecciones, ejecutables ocultos, opciones de lanzamiento y metadatos personalizados (las claves secretas de API no se incluyen).
                 </p>
@@ -6596,51 +6537,90 @@ export const App: React.FC = () => {
               </div>
               </>)}
 
-              {settingsTab === 'appearance' && (<>
-              <div className="settings-section">
-                <label className="settings-label">🎨 Interfaz &amp; Estilo Visual (Skin)</label>
-                <p className="settings-desc">Alterna entre la estética clásica PortCave (piedra/caverna) y Cinema Modern (limpio tipo Netflix / Big Picture).</p>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '0.6rem', marginBottom: '0.65rem' }}>
-                  <select
-                    className="settings-select"
-                    value={settings.uiSkin || 'portcave'}
-                    onChange={(e) => setSettings({ ...settings, uiSkin: e.target.value as UiSkin })}
-                  >
-                    <option value="portcave">🏛️ PortCave Clásico (Piedra &amp; Caverna)</option>
-                    <option value="cinema">🎬 Cinema Modern (Limpio / Streaming)</option>
-                  </select>
-                  <select
-                    className="settings-select"
-                    value={settings.uiAccent || 'crimson'}
-                    onChange={(e) => setSettings({ ...settings, uiAccent: e.target.value as UiAccent })}
-                  >
-                    <option value="crimson">Acento: Rojo Cinema</option>
-                    <option value="cyan">Acento: Azul Cyan</option>
-                    <option value="emerald">Acento: Esmeralda</option>
-                    <option value="violet">Acento: Violeta</option>
-                  </select>
-                  <select
-                    className="settings-select"
-                    value={settings.cardDensity || 'comfortable'}
-                    onChange={(e) => setSettings({ ...settings, cardDensity: e.target.value as CardDensity })}
-                  >
-                    <option value="comfortable">Densidad: Póster</option>
-                    <option value="compact">Densidad: Compacta</option>
-                  </select>
+              {settingsTab === 'consoles' && isTauri && (
+                <ConsoleSettings onChanged={() => setStationVersion((version) => version + 1)} />
+              )}
+
+              {settingsTab === 'covers' && (<>
+              <div className="settings-toggle-row">
+                <div>
+                  <div className="settings-label">Buscar las carátulas que falten</div>
+                  <p className="settings-desc">
+                    Si un port no tiene carátula o su enlace falla, PortStation la busca en la colección pública de libretro. No necesita clave y respeta las que elijas tú.
+                  </p>
                 </div>
-                <label className="interface-popover-check" style={{ marginTop: '0.2rem' }}>
-                  <input
-                    type="checkbox"
-                    checked={settings.cinemaRowsMode !== false}
-                    onChange={(e) => setSettings({ ...settings, cinemaRowsMode: e.target.checked })}
-                  />
-                  <span>Mostrar Banner Hero y carruseles horizontales en modo Cinema</span>
-                </label>
+                <input
+                  type="checkbox"
+                  checked={settings.autoArtwork !== false}
+                  onChange={(e) => setSettings({ ...settings, autoArtwork: e.target.checked })}
+                />
               </div>
 
+              {/* Artwork Manager in Settings */}
               <div className="settings-section">
-                <label className="settings-label">Fondo de la Caverna (PortCave Wallpaper)</label>
-                <p className="settings-desc">Selecciona la atmósfera visual del fondo de la caverna en alta definición.</p>
+                <label className="settings-label">Cambiar una carátula</label>
+                <p className="settings-desc">
+                  Elige un juego para poner otra carátula, disco o cartucho.
+                </p>
+                <div style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))',
+                  gap: '0.5rem',
+                  maxHeight: '46vh',
+                  overflowY: 'auto',
+                  background: 'rgba(0, 0, 0, 0.35)',
+                  padding: '0.65rem',
+                  borderRadius: '6px',
+                  border: '1px solid rgba(255, 255, 255, 0.08)'
+                }}>
+                  {games.map((g) => (
+                    <button
+                      type="button"
+                      key={g.id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.5rem',
+                        padding: '0.45rem',
+                        background: 'rgba(255, 255, 255, 0.03)',
+                        borderRadius: '4px',
+                        border: '1px solid rgba(255, 255, 255, 0.05)',
+                        cursor: 'pointer',
+                        textAlign: 'left',
+                        transition: 'all 0.2s'
+                      }}
+                      onClick={() => {
+                        setShowSettingsModal(false);
+                        setArtworkModalGame(g);
+                      }}
+                      title={`Personalizar carátula y disco de ${g.title}`}
+                    >
+                      <img
+                        src={g.boxArtUrl || `/games/${g.id}/cover.png`}
+                        onError={(event) => { event.currentTarget.style.visibility = 'hidden'; }}
+                        alt=""
+                        style={{ width: '28px', height: '36px', objectFit: 'cover', borderRadius: '3px' }}
+                      />
+                      <div style={{ flex: 1, overflow: 'hidden' }}>
+                        <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#f0f6fc', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {g.title}
+                        </div>
+                        <div style={{ fontSize: '0.68rem', color: '#8b949e' }}>
+                          {g.originalPlatform}
+                        </div>
+                      </div>
+                      <Sparkles size={13} color="#58a6ff" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+              </>)}
+
+              {settingsTab === 'appearance' && (<>
+              <AppearanceControls value={settings} onChange={(patch) => setSettings({ ...settings, ...patch })} />
+              {(settings.uiSkin || 'portcave') === 'portcave' && (<>
+              <div className="settings-section">
+                <label className="settings-label">Fondo de la caverna</label>
                 <select
                   className="settings-select"
                   value={settings.wallpaperTheme}
@@ -6651,14 +6631,63 @@ export const App: React.FC = () => {
                     })
                   }
                 >
-                  <option value="treasure">⚔️ Caverna del Tesoro (Espada Rúnica, Cofre de Oro & Cristales)</option>
-                  <option value="clean">🎮 Caverna Templo (Estandarte Gamer & Suelo Despejado)</option>
+                  <option value="treasure">Caverna del tesoro</option>
+                  <option value="clean">Templo despejado</option>
                 </select>
               </div>
-
+              <div className="settings-toggle-row">
+                <div>
+                  <div className="settings-label">Ocultar los adornos de piedra al usar el menú</div>
+                  <p className="settings-desc">
+                    Deja más limpio el menú lateral mientras lo recorres.
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={settings.hideDividersOnHover}
+                  onChange={(e) => setSettings({ ...settings, hideDividersOnHover: e.target.checked })}
+                />
+              </div>
+              </>)}
+              <div className="settings-toggle-row">
+                <div>
+                  <div className="settings-label">Empezar en Big Picture</div>
+                  <p className="settings-desc">
+                    Abre PortStation a pantalla completa, con cajas grandes para usarlo con mando en la tele.
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={settings.bigPictureOnStart === true}
+                  onChange={(e) => setSettings({ ...settings, bigPictureOnStart: e.target.checked })}
+                />
+              </div>
+              <div className="settings-toggle-row">
+                <div>
+                  <div className="settings-label">Abrir las cajas al pasar el cursor</div>
+                  <p className="settings-desc">
+                    Muestra el disco o el cartucho de cada juego.
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={settings.enable3dHover}
+                  onChange={(e) => setSettings({ ...settings, enable3dHover: e.target.checked })}
+                />
+              </div>
+              <div className="settings-toggle-row">
+                <div>
+                  <div className="settings-label">Datos curiosos</div>
+                  <p className="settings-desc">Muestra un dato de vez en cuando. Siempre puedes verlos desde el menú lateral.</p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={settings.curiosityEnabled !== false}
+                  onChange={(e) => setSettings({ ...settings, curiosityEnabled: e.target.checked })}
+                />
+              </div>
+              {settings.curiosityEnabled !== false && (
               <div className="settings-section curiosity-settings">
-                <label className="settings-label">✨ Datos curiosos de la bóveda</label>
-                <p className="settings-desc">Siempre activos. El aviso se oculta solo y pausa su cuenta mientras tienes el cursor encima.</p>
                 <label className="curiosity-setting-control">
                   <span>Tiempo visible <strong>{settings.curiosityDurationSeconds} s</strong></span>
                   <input type="range" min="20" max="90" step="5" value={settings.curiosityDurationSeconds}
@@ -6673,119 +6702,16 @@ export const App: React.FC = () => {
                     <option value="large">Grande</option>
                   </select>
                 </label>
-                <label className="curiosity-setting-control">
-                  <span>Entrada y salida <strong>{settings.curiosityAnimationMs} ms</strong></span>
-                  <input type="range" min="150" max="900" step="50" value={settings.curiosityAnimationMs}
-                    onChange={(e) => setSettings({ ...settings, curiosityAnimationMs: Number(e.target.value) })} />
-                </label>
               </div>
-
-              <div className="settings-toggle-row">
-                <div>
-                  <div className="settings-label">Apertura 3D de Estuches en Hover</div>
-                  <p className="settings-desc">
-                    Abre la caja física y expulsa el disco o cartucho al posar el cursor sobre el juego.
-                  </p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={settings.enable3dHover}
-                  onChange={(e) => setSettings({ ...settings, enable3dHover: e.target.checked })}
-                />
-              </div>
-
-              <div className="settings-toggle-row">
-                <div>
-                  <div className="settings-label">Integración con ArcadeArtwork API</div>
-                  <p className="settings-desc">
-                    Habilita la búsqueda de carátulas y scans oficiales en alta resolución desde la nube.
-                  </p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={settings.autoArtwork}
-                  onChange={(e) => setSettings({ ...settings, autoArtwork: e.target.checked })}
-                />
-              </div>
-
-              <div className="settings-toggle-row">
-                <div>
-                  <div className="settings-label">Ocultar Divisores de Piedra al Mouse-Over</div>
-                  <p className="settings-desc">
-                    Desvanece automáticamente los divisores de piedra del menú lateral cuando interactúas con las opciones.
-                  </p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={settings.hideDividersOnHover}
-                  onChange={(e) => setSettings({ ...settings, hideDividersOnHover: e.target.checked })}
-                />
-              </div>
-
-              {/* Artwork Manager in Settings */}
-              <div className="settings-section">
-                <label className="settings-label">🎨 Gestor Rápido de Artwork & Carátulas</label>
-                <p className="settings-desc">
-                  Personaliza carátulas, discos o cartuchos de cualquiera de tus juegos instalados sin tener que salir del panel.
-                </p>
-                <div style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))',
-                  gap: '0.5rem',
-                  maxHeight: '190px',
-                  overflowY: 'auto',
-                  background: 'rgba(0, 0, 0, 0.35)',
-                  padding: '0.65rem',
-                  borderRadius: '6px',
-                  border: '1px solid rgba(255, 255, 255, 0.08)'
-                }}>
-                  {games.map((g) => (
-                    <div
-                      key={g.id}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.5rem',
-                        padding: '0.45rem',
-                        background: 'rgba(255, 255, 255, 0.03)',
-                        borderRadius: '4px',
-                        border: '1px solid rgba(255, 255, 255, 0.05)',
-                        cursor: 'pointer',
-                        transition: 'all 0.2s'
-                      }}
-                      onClick={() => {
-                        setShowSettingsModal(false);
-                        setArtworkModalGame(g);
-                      }}
-                      title={`Personalizar carátula y disco de ${g.title}`}
-                    >
-                      <img
-                        src={g.boxArtUrl || `/games/${g.id}/cover.png`}
-                        alt=""
-                        style={{ width: '28px', height: '36px', objectFit: 'cover', borderRadius: '3px' }}
-                      />
-                      <div style={{ flex: 1, overflow: 'hidden' }}>
-                        <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#f0f6fc', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                          {g.title}
-                        </div>
-                        <div style={{ fontSize: '0.68rem', color: '#8b949e' }}>
-                          {g.originalPlatform}
-                        </div>
-                      </div>
-                      <Sparkles size={13} color="#58a6ff" />
-                    </div>
-                  ))}
-                </div>
-              </div>
-
+              )}
               </>)}
 
               {settingsTab === 'security' && (<>
               {/* Security & API Keys Section */}
               <div className="settings-section">
-                <label className="settings-label">🛡️ Seguridad & Credenciales de API (Opcional)</label>
+                <label className="settings-label">Claves opcionales</label>
                 <p className="settings-desc">
-                  Claves personales para auditorías directas en VirusTotal y consultas de releases en GitHub sin límites de tasa. Se guardan localmente en tu equipo.
+                  PortStation funciona sin ellas. Se guardan solo en tu equipo.
                 </p>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '0.65rem' }}>
@@ -6795,7 +6721,7 @@ export const App: React.FC = () => {
                     </label>
                     <input
                       type="password"
-                      className="settings-input"
+                      className="settings-input is-wide"
                       value={settings.virusTotalApiKey || ''}
                       placeholder="Pega tu clave gratuita de VirusTotal (4 peticiones/min)"
                       onChange={(e) => setSettings({ ...settings, virusTotalApiKey: e.target.value })}
@@ -6832,7 +6758,7 @@ export const App: React.FC = () => {
                     </label>
                     <input
                       type="password"
-                      className="settings-input"
+                      className="settings-input is-wide"
                       value={settings.githubToken || ''}
                       placeholder="ghp_... (Opcional, sin permisos especiales)"
                       onChange={(e) => setSettings({ ...settings, githubToken: e.target.value })}
@@ -6876,16 +6802,17 @@ export const App: React.FC = () => {
                     nextRoots = [...nextRoots, { id: `root-${Date.now()}`, path: trimmed, totalFound: 0 }];
                   }
                   if (nextRoots.length === 0) {
-                    const fallback = platformInfo.os === 'android' ? '/storage/emulated/0/Download' : platformInfo.os === 'windows' ? 'E:\\Games\\Ports' : '~/Games/Ports';
+                    const fallback = platformInfo.os === 'android' ? '/storage/emulated/0/Download' : DEFAULT_ROOT_PATH;
                     nextRoots = [{ id: 'default-root', path: fallback, totalFound: 0 }];
                   }
                   setRoots(nextRoots);
                   setNewFolderDraft('');
                   setShowSettingsModal(false);
-                  void handleScanReal(undefined, nextRoots);
+                  const paths = (list: ScanRoot[]) => list.map((root) => root.path).join('|');
+                  if (paths(nextRoots) !== rootsOnOpen.current) void handleScanReal(undefined, nextRoots);
                 }}
               >
-                Guardar & Cerrar
+                Listo
               </button>
             </div>
           </div>
@@ -7029,43 +6956,56 @@ export const App: React.FC = () => {
           </span>
           {padState.activated && !isGameRunning && (
             <div className="gamepad-shortcuts-legend">
-              {activeCuriosity || curiosityToast ? (
+              {activeCuriosity ? (
                 <><span className="pad-badge"><kbd>A</kbd> Otro dato</span><span className="pad-badge"><kbd>B</kbd> Cerrar</span></>
               ) : selectedGameForModal ? (
                 <>
-                  <span className="pad-badge"><kbd>A</kbd> Ejecutar Acción</span>
-                  <span className="pad-badge"><kbd>X</kbd> Jugar Directo</span>
+                  <span className="pad-badge"><kbd>A</kbd> Elegir</span>
+                  <span className="pad-badge"><kbd>Start</kbd> Jugar</span>
                   <span className="pad-badge"><kbd>B</kbd> Cerrar Ficha</span>
                   <span className="pad-badge"><kbd>LB/RB</kbd> Subfichas</span>
                 </>
-              ) : showSettingsModal || showLegalModal || editingGame || artworkModalGame ? (
+              ) : showSettingsModal || showLegalModal || editingGame || artworkModalGame || selectedCatalogPort ? (
                 <>
+                  <span className="pad-badge"><kbd>A</kbd> Elegir</span>
                   <span className="pad-badge"><kbd>B</kbd> Cerrar</span>
-                </>
-              ) : focusZone === 'sidebar' ? (
-                <>
-                  <span className="pad-badge"><kbd>A</kbd> {sidebarIndex === 2 ? 'Abrir dato curioso' : 'Filtrar'}</span>
-                  <span className="pad-badge"><kbd>→</kbd> o <kbd>B</kbd> Ir a Juegos</span>
-                  <span className="pad-badge"><kbd>↑/↓</kbd> Moverse</span>
-                </>
-              ) : focusZone === 'search' ? (
-                <>
-                  <span className="pad-badge"><kbd>A</kbd> Escribir</span>
-                  <span className="pad-badge"><kbd>↓</kbd> o <kbd>B</kbd> Ir a Juegos</span>
                 </>
               ) : (
                 <>
-                  <span className="pad-badge"><kbd>A</kbd> Ficha</span>
-                  <span className="pad-badge"><kbd>X</kbd> Jugar</span>
+                  <span className="pad-badge"><kbd>A</kbd> Elegir</span>
+                  {activeView !== 'explore' && <span className="pad-badge"><kbd>Start</kbd> Jugar</span>}
+                  <span className="pad-badge"><kbd>B</kbd> Volver</span>
                   <span className="pad-badge"><kbd>Y</kbd> Buscar</span>
                   <span className="pad-badge"><kbd>LT</kbd> Menú lateral</span>
                   <span className="pad-badge"><kbd>LB/RB</kbd> Vistas</span>
-                  <span className="pad-badge"><kbd>Start</kbd> Ajustes</span>
+                  {activeView === 'explore' && <span className="pad-badge"><kbd>Start</kbd> Ajustes</span>}
                 </>
               )}
             </div>
           )}
         </aside>
+      )}
+
+      {bigPicture && (
+        <BigPicture
+          ref={bigPictureRef}
+          style={settings.bigPictureStyle ?? 'boxes'}
+          onStyleChange={(bigPictureStyle) => setSettings({ ...settings, bigPictureStyle })}
+          ports={bigPicturePorts}
+          hasStation={isTauri && hasStation}
+          githubToken={settings.githubToken?.trim() || null}
+          isGameRunning={isGameRunning}
+          padConnected={padState.connected}
+          message={launchMessage}
+          onLaunchPort={(game) => void handleLaunch(game)}
+          onOpenUrl={(url) => void handleOpenBrowser(url)}
+          onGameStarted={handleEmulatorStarted}
+          onExit={() => {
+            setBigPicture(false);
+            // Games launched there change the order and the last played.
+            setStationVersion((version) => version + 1);
+          }}
+        />
       )}
     </div>
   );

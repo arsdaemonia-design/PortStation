@@ -1,0 +1,77 @@
+.console-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
+  gap: 1.75rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Everything is in em, so Big Picture only changes the font size. */
+.console-tile {
+  font-size: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0.5em 0.5em 0.75em;
+  color: var(--text-main);
+  background: none;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+/* The light behind keeps the black consoles visible on the dark background. */
+.console-tile-art {
+  display: grid;
+  width: 100%;
+  height: 11em;
+  place-items: center;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--box) 60%, transparent), transparent);
+}
+
+.console-tile-art img {
+  width: 100%;
+  height: 11em;
+  object-fit: contain;
+  filter: drop-shadow(0 0.5em 0.5em rgb(0 0 0 / 45%));
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.console-tile:hover img,
+.console-tile:focus img {
+  transform: translateY(-0.4em) scale(1.06);
+}
+
+.console-tile-art span {
+  font-size: 1.9em;
+  font-weight: 850;
+  line-height: 1.05;
+  color: #fff;
+}
+
+.console-tile-badge {
+  max-width: 100%;
+  margin-top: 0.6em;
+  padding: 0.3em 0.8em;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #fff;
+  text-align: center;
+  background: color-mix(in srgb, var(--box) 58%, #05070b);
+  border-radius: 999px;
+}
+
+.console-tile-state {
+  margin-top: 0.35em;
+  font-size: 0.82em;
+  color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .console-tile-art img {
+    transition: none;
+  }
+}

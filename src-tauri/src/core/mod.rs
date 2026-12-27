@@ -1,3 +1,4 @@
+pub mod emulators;
 pub mod fingerprint;
 pub mod launcher;
 pub mod library;

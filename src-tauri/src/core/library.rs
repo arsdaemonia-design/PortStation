@@ -42,7 +42,11 @@ impl DatabaseManager {
             );
             ",
         )?;
-        Ok(())
+        self.conn.execute_batch(crate::core::emulators::SCHEMA)
+    }
+
+    pub(crate) fn conn(&self) -> &Connection {
+        &self.conn
     }
 
     pub fn add_scan_root(&self, id: &str, path: &str) -> Result<()> {
@@ -89,7 +93,9 @@ impl DatabaseManager {
         working_dir: &str,
     ) -> Result<usize> {
         self.conn.execute(
-            "UPDATE installations SET executable_path = ?1, working_dir = ?2 WHERE id = ?3 OR game_id = ?3",
+            "UPDATE installations SET executable_path = ?1, working_dir = ?2,
+             status = CASE status WHEN 'UNKNOWN' THEN status ELSE 'USER_CONFIRMED' END
+             WHERE id = ?3 OR game_id = ?3",
             params![executable_path, working_dir, id],
         )
     }

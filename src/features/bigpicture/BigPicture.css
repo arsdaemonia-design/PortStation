@@ -1,0 +1,172 @@
+/* Sized from the height of the screen, so it reads the same on a 720p or a 4K TV. */
+.big-picture {
+  --u: clamp(12px, 1.9vh, 44px);
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--u);
+  color: #f2f5f9;
+  background: #0a0e15;
+}
+
+html.big-picture-on,
+.big-picture-on body {
+  overflow: hidden;
+}
+
+/* The normal interface stays loaded behind, but cannot be reached. */
+.big-picture-on .portcave-sidebar,
+.big-picture-on .portcave-main,
+.big-picture-on .gamepad-hud-pill {
+  visibility: hidden;
+}
+
+.big-header,
+.big-footer {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2em;
+  align-items: center;
+  padding: 1.1em 2.6em;
+}
+
+.big-header strong {
+  font-size: 1.35em;
+}
+
+.big-header nav {
+  display: flex;
+  gap: 0.5em;
+  margin-right: auto;
+}
+
+.big-header time {
+  font-size: 1.2em;
+  font-variant-numeric: tabular-nums;
+}
+
+.big-picture button {
+  font: inherit;
+}
+
+.big-picture button svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.big-header button,
+.big-button {
+  display: inline-flex;
+  gap: 0.5em;
+  align-items: center;
+  padding: 0.5em 1.1em;
+  font-weight: 650;
+  color: inherit;
+  background: #19212e;
+  border: 0;
+  border-radius: 0.5em;
+  cursor: pointer;
+}
+
+.big-header nav button[aria-pressed='true'],
+.big-button.is-main {
+  color: #08111d;
+  background: #e9eef6;
+}
+
+.big-content {
+  flex: 1;
+  padding: 1em 2.6em 2.5em;
+  overflow-y: auto;
+  scroll-padding: 2em;
+}
+
+.big-title {
+  display: flex;
+  gap: 1.2em;
+  align-items: center;
+  margin-bottom: 1.6em;
+}
+
+.big-title h1 {
+  margin: 0;
+  font-size: 1.9em;
+}
+
+.big-title span,
+.big-footer {
+  color: #aab6c6;
+}
+
+.big-empty {
+  margin: 0 0 2em;
+  font-size: 1.15em;
+}
+
+.big-grid,
+.big-picture .console-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15em, 1fr));
+  gap: 1.8em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.big-grid h3 {
+  margin: 0;
+  padding: 0.7em 0.9em 0.9em;
+  font-size: 1em;
+  line-height: 1.3;
+}
+
+.big-grid .card-media-hover-hint {
+  display: none;
+}
+
+.big-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.big-picture .console-tile {
+  font-size: 1em;
+}
+
+.big-picture [data-pad]:focus {
+  outline: 0.22em solid #fff;
+  outline-offset: 0.2em;
+}
+
+.big-picture .big-hit:focus {
+  outline-offset: 0;
+  border-radius: 12px;
+}
+
+.big-footer {
+  justify-content: space-between;
+  font-size: 0.9em;
+}
+
+.big-footer .is-error {
+  color: #ffb4b0;
+}
+
+/* The game boxes are drawn in pixels. */
+@media (max-height: 850px) {
+  .big-grid .card-media-3d-wrap { zoom: 0.72; }
+}
+
+@media (min-height: 1300px) {
+  .big-grid .card-media-3d-wrap { zoom: 1.35; }
+}
+
+@media (min-height: 2000px) {
+  .big-grid .card-media-3d-wrap { zoom: 2; }
+}

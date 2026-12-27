@@ -1,0 +1,140 @@
+/* Sized in em so that it grows with the TV in Big Picture. */
+.game-sheet {
+  max-width: 64em;
+  font-size: 1rem;
+}
+
+.big-picture .game-sheet {
+  font-size: var(--u);
+}
+
+.game-sheet-head {
+  display: flex;
+  gap: 1em;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 1.1em 1.5em 0.9em;
+}
+
+.game-sheet-head h2 {
+  margin: 0;
+  font-size: 1.5em;
+  line-height: 1.2;
+  color: #fff;
+}
+
+.game-sheet-head p {
+  margin: 0.3em 0 0;
+  font-size: 0.9em;
+  color: #a9b6c8;
+}
+
+.game-sheet-body {
+  display: flex;
+  flex: 1;
+  gap: 1.5em;
+  align-items: flex-start;
+  min-height: 0;
+  padding: 0.3em 1.5em 1em;
+  overflow-y: auto;
+}
+
+.game-sheet-cover {
+  flex: 0 0 15em;
+  width: 15em;
+  max-height: 24em;
+  object-fit: contain;
+  object-position: top;
+}
+
+.game-sheet-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.game-sheet-info p {
+  margin: 1em 0 0;
+  max-width: 70ch;
+  font-size: 0.95em;
+  line-height: 1.55;
+  color: #d5dde8;
+}
+
+.game-sheet-info .game-sheet-source {
+  margin-top: 0.4em;
+  font-size: 0.8em;
+  color: #a9b6c8;
+}
+
+.game-sheet-info a {
+  color: #8cc4ff;
+}
+
+.game-sheet .in-memoriam-card,
+.game-sheet-curiosity {
+  margin-top: 1em;
+}
+
+.game-sheet-curiosity {
+  padding: 0.9em 1.1em;
+  font-size: 0.95em;
+  background: #14223a;
+  border-radius: 8px;
+}
+
+.game-sheet-curiosity p {
+  margin: 0.4em 0;
+}
+
+.game-sheet-info .game-sheet-empty {
+  margin: 0.8em 0 0;
+  color: #a9b6c8;
+}
+
+.game-sheet-captures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16em, 1fr));
+  gap: 0.8em;
+}
+
+/* Most captures are tiny originals: enlarge them without blurring. */
+.game-sheet-captures img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: #000;
+  border-radius: 6px;
+  image-rendering: pixelated;
+}
+
+.game-sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7em;
+  align-items: center;
+  padding: 0.9em 1.5em 1.2em;
+}
+
+.game-sheet-actions .btn {
+  font-size: 0.95em;
+}
+
+.game-sheet-actions .btn-primary {
+  padding: 0.7em 1.8em;
+  font-size: 1.1em;
+}
+
+.game-sheet-actions [aria-disabled='true'] {
+  opacity: 0.55;
+}
+
+.game-sheet-actions span {
+  font-size: 0.9em;
+  color: #f0c674;
+}
+
+@media (max-width: 700px) {
+  .game-sheet-body {
+    flex-direction: column;
+  }
+}

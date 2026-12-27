@@ -38,11 +38,11 @@ physical-media:focus-visible {
   will-change: transform;
 }
 
-physical-media:hover .pm-obj {
+:root:not(.no-media-3d) physical-media:hover .pm-obj {
   transform: rotateX(var(--rx)) rotateY(var(--ry)) translateY(-6px) scale(1.08);
 }
 
-.game-card.gamepad-focused physical-media .pm-obj {
+:root:not(.no-media-3d) .game-card:is(.gamepad-focused, .pad-active :focus) physical-media .pm-obj {
   transform: rotateX(var(--rx)) rotateY(var(--ry)) translateY(-6px) scale(1.08);
 }
 
@@ -133,9 +133,9 @@ physical-media.open .pm-shadow {
 }
 
 physical-media.open .pm-disc .pm-lid,
-physical-media:hover .pm-disc .pm-lid,
-.game-card:hover physical-media .pm-disc .pm-lid,
-.game-card.gamepad-focused physical-media .pm-disc .pm-lid {
+:root:not(.no-media-3d) physical-media:hover .pm-disc .pm-lid,
+:root:not(.no-media-3d) .game-card:hover physical-media .pm-disc .pm-lid,
+:root:not(.no-media-3d) .game-card:is(.gamepad-focused, .pad-active :focus) physical-media .pm-disc .pm-lid {
   transform: translateZ(calc(var(--d) / 2)) rotateY(var(--lid-angle));
 }
 
@@ -196,9 +196,9 @@ physical-media:hover .pm-disc .pm-lid,
 }
 
 physical-media.open .pm-disc .pm-disc-media,
-physical-media:hover .pm-disc .pm-disc-media,
-.game-card:hover physical-media .pm-disc .pm-disc-media,
-.game-card.gamepad-focused physical-media .pm-disc .pm-disc-media {
+:root:not(.no-media-3d) physical-media:hover .pm-disc .pm-disc-media,
+:root:not(.no-media-3d) .game-card:hover physical-media .pm-disc .pm-disc-media,
+:root:not(.no-media-3d) .game-card:is(.gamepad-focused, .pad-active :focus) physical-media .pm-disc .pm-disc-media {
   transform: translateZ(var(--eject-z)) translateY(var(--eject-y)) rotateY(-16deg) scale(1);
   opacity: 1;
 }
@@ -225,9 +225,9 @@ physical-media:hover .pm-disc .pm-disc-media,
 }
 
 physical-media.open .pm-sheen,
-physical-media:hover .pm-sheen,
-.game-card:hover physical-media .pm-sheen,
-.game-card.gamepad-focused physical-media .pm-sheen {
+:root:not(.no-media-3d) physical-media:hover .pm-sheen,
+:root:not(.no-media-3d) .game-card:hover physical-media .pm-sheen,
+:root:not(.no-media-3d) .game-card:is(.gamepad-focused, .pad-active :focus) physical-media .pm-sheen {
   opacity: 1;
   animation: pm-spin 7s linear infinite;
 }
@@ -323,12 +323,12 @@ physical-media:hover .pm-sheen,
 }
 
 physical-media.open .pm-box-front,
-physical-media:hover .pm-box-front,
-.game-card:hover physical-media .pm-box-front {
+:root:not(.no-media-3d) physical-media:hover .pm-box-front,
+:root:not(.no-media-3d) .game-card:hover physical-media .pm-box-front {
   transform: translateZ(calc(var(--d) / 2)) rotateY(-128deg);
 }
 
-.game-card.gamepad-focused physical-media .pm-box-front {
+:root:not(.no-media-3d) .game-card:is(.gamepad-focused, .pad-active :focus) physical-media .pm-box-front {
   transform: translateZ(calc(var(--d) / 2)) rotateY(-128deg);
 }
 
@@ -382,13 +382,13 @@ physical-media:hover .pm-box-front,
 }
 
 physical-media.open .pm-cart,
-physical-media:hover .pm-cart,
-.game-card:hover physical-media .pm-cart {
+:root:not(.no-media-3d) physical-media:hover .pm-cart,
+:root:not(.no-media-3d) .game-card:hover physical-media .pm-cart {
   transform: translateZ(52px) translateY(calc(var(--lift) * -1))
             rotateX(-3deg) rotateY(5deg) scale(1);
 }
 
-.game-card.gamepad-focused physical-media .pm-cart {
+:root:not(.no-media-3d) .game-card:is(.gamepad-focused, .pad-active :focus) physical-media .pm-cart {
   transform: translateZ(52px) translateY(calc(var(--lift) * -1))
             rotateX(-3deg) rotateY(5deg) scale(1);
 }
@@ -578,7 +578,16 @@ physical-media:hover .pm-cart,
   transform: translateX(-50%) translateY(0);
 }
 
-.game-card.gamepad-focused .card-media-hover-hint {
+.game-card:is(.gamepad-focused, .pad-active :focus) .card-media-hover-hint {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  physical-media *,
+  .game-card,
+  .catalog-port-card {
+    transition-duration: 0.01ms !important;
+    animation: none !important;
+  }
 }

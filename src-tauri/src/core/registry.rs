@@ -151,7 +151,7 @@ impl EmbeddedSeedRegistry {
     }
 }
 
-fn merge_missing_seed_entries(user_json: &str, seed_json: &str) -> String {
+pub(crate) fn merge_missing_seed_entries(user_json: &str, seed_json: &str) -> String {
     let Ok(mut user_catalog) = serde_json::from_str::<serde_json::Value>(user_json) else {
         return user_json.to_string();
     };

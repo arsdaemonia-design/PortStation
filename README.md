@@ -13,6 +13,9 @@ Launcher y gestor local de preservación de descompilaciones y ports nativos. Ca
 - **Dos interfaces:** PortCave Clásico y Cinema Modern.
 - **Personalización de Arte y Metadatos:** Carátulas, artes de disco/cartucho y notas técnicas.
 - **Navegación Total con Gamepad:** Soporte integrado para mandos Xbox, PlayStation y mandos genéricos.
+- **Game Station:** 45 consolas clásicas; tú eliges cuáles se muestran. En Windows, PortStation instala y configura RetroArch y sus cores; en Linux y macOS usa tu RetroArch y descarga los cores. También puedes usar emuladores propios (Dolphin, PCSX2, RPCS3, Cemu…), que detecta en las carpetas habituales. No incluye ni descarga ROMs o BIOS. Las carátulas se buscan en tu PC con la lista pública de libretro y solo se descargan las que coinciden; se pueden desactivar. En **Android** (teléfonos y tabletas, 37 consolas con GameCube como máximo) los juegos se abren en RetroArch, que debes instalar tú: PortStation descarga cada core y te guía para instalarlo.
+- **Big Picture:** Vista a pantalla completa para la tele, manejada con mando o flechas (F11). Puede abrirse sola al iniciar.
+- **PAD+ (Windows):** Conexión opcional con [PAD+](https://github.com/arsdaemonia-design/PADPlus) para usar mandos de Switch y DirectInput.
 
 ## Estructura del Proyecto
 

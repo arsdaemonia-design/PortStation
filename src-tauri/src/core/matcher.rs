@@ -308,15 +308,19 @@ impl Matcher for HeuristicMatcher {
                         rule_slugs.push(s);
                     }
                 }
-                if rule_slugs.is_empty() {
-                    continue;
-                }
+                // The project id only counts as the whole name: many are common words.
+                let id_slug = normalize_slug(&proj.id);
+                let is_id = |slug: &str| !is_generic_slug(&id_slug) && slug == id_slug;
 
                 let mut tier2_score = 0u32;
                 let mut tier2_evidence = Vec::new();
 
                 if let Some(ref exe_slug) = norm_exe_stem {
-                    if let Some(matched) = rule_slugs.iter().find(|r| r.as_str() == exe_slug.as_str()) {
+                    if let Some(matched) = rule_slugs
+                        .iter()
+                        .chain([&id_slug])
+                        .find(|r| r.as_str() == exe_slug.as_str() && (is_id(r) || rule_slugs.contains(r)))
+                    {
                         tier2_score = 70;
                         tier2_evidence.push(format!(
                             "Tier 2 executable slug match '{}' (+70)",
@@ -332,6 +336,7 @@ impl Matcher for HeuristicMatcher {
                         if let Some(matched) = rule_slugs
                             .iter()
                             .find(|r| fslug == *r || (r.len() >= 8 && fslug.starts_with(r.as_str())))
+                            .or_else(|| is_id(fslug).then_some(&id_slug))
                         {
                             tier2_score = if is_generic_exe { 45 } else { 65 };
                             tier2_evidence.push(format!(
@@ -390,6 +395,67 @@ mod tests {
         let result = matcher.evaluate_candidate(&candidate, None);
         assert_eq!(result.status, MatchStatus::VERIFIED);
         assert_eq!(result.matched_project_id.as_deref(), Some("dusklight"));
+    }
+
+    /// Paths taken from the packages of each project, as they look once extracted.
+    #[test]
+    fn test_matcher_tells_the_fighting_games_apart() {
+        let matcher = HeuristicMatcher::default();
+        let cases = [
+            ("SaintSeiyaDecomp/sstheh.exe", "saint-seiya-the-hades"),
+            ("SaintSeiyaDecomp/SaintSeiyaDecomp-setup.exe", "saint-seiya-the-hades"),
+            ("SaintSeiya_Recomp_v0.9.1/saintseiya.exe", "saint-seiya-the-sanctuary"),
+            ("Tekken1/Tekken1Recompiled-0.2.4.exe", "tekken-1-recomp"),
+            ("tekken-2-0.1.2-windows-x64/tekken_2.exe", "tekken-2-recomp"),
+            ("Tekken3Recompiled-v0.1.4-Easy-Setup/Play Tekken 3.exe", "tekken-3-recompiled"),
+            ("ttt-v0.2.1-windows-x86_64/ttt.exe", "tekken-tag-tournament"),
+            ("Tekken4NativeRecomp-v0.3.0-win64/Tekken4Launcher.exe", "tekken-4-native-recomp"),
+            ("Tekken5NativeRecomp-v0.2.0-Windows-x64/Tekken5Launcher.exe", "tekken-5-native-recomp"),
+            ("T5DR-Online-1.2.5/T5DR Online.exe", "tekken-5-dark-resurrection-online"),
+            ("TTT2-Recomp-0.2.26-Windows-x64/ttt2_setup.exe", "tekken-tag-tournament-2-recomp"),
+            ("Release 0.5 Beta/SFxTLauncher.exe", "street-fighter-x-tekken-recomp"),
+            ("3SX-0eac0cb-windows/bin/3sx.exe", "street-fighter-iii-3rd-strike-3sx"),
+            ("SF3comp/sf3comp-launcher.exe", "street-fighter-iii-sf3comp"),
+            ("sfa-0.2.16-windows-x64/Street_Fighter_Alpha_3__Recompiled.exe", "street-fighter-alpha-3-psx-recomp"),
+            ("street-fighter-ex-plus-alpha-0.1.2-windows-x64/street_fighter_ex_plus_alpha.exe", "street-fighter-ex-plus-alpha-recomp"),
+            ("ssf2t/ssf2t.exe", "super-street-fighter-ii-turbo-dos"),
+            ("Voldorium-1.2.7-windows/Voldorium.exe", "soulcalibur-voldorium"),
+            ("Soulcalibur2Recomp/soulcalibur2-launcher.exe", "soulcalibur-2-xbox-recomp"),
+            ("SoulCaliburIII_Recomp/SC3 Launcher.exe", "soulcalibur-3-recomp"),
+            ("VirtuaFighter/VirtuaFighter.exe", "virtua-fighter-recomp"),
+            ("VirtuaFighter2/VirtuaFighter2.exe", "virtua-fighter-2-recomp"),
+            ("VirtuaFighter3/VirtuaFighter3.exe", "virtua-fighter-3-recomp"),
+            ("VirtuaFighter4/VirtuaFighter4.exe", "virtua-fighter-4-recomp"),
+            ("UMK3-PC-0.8.6/UMK3-Launcher.exe", "ultimate-mortal-kombat-3-ios-port"),
+            ("kigold-recomp-v0.4.1/kig.exe", "killer-instinct-gold-recompiled"),
+            ("DBZ-Burst-Limit-Recompiled/burstlimit.exe", "dragon-ball-z-burst-limit-recomp"),
+            ("dbfb-0.2.1-windows-x64/DBFinalBout_Recompiled.exe", "dragon-ball-gt-final-bout-recomp"),
+            ("dragonballzultimatebattle22-0.1.4-windows-x64/Dragon_Ball_Z_Ultimate_Battle_22.exe", "dragon-ball-z-ultimate-battle-22-recomp"),
+            ("naruto-rise-recomp-win-amd64/narutorise.exe", "naruto-rise-of-a-ninja-recomp"),
+            ("broken-bond-recomp-win-amd64/broken_bond.exe", "naruto-the-broken-bond-recomp"),
+            ("NarutoLauncher-Windows-x64-v1.7.2/NarutoLauncher.exe", "naruto-clash-of-ninja-recomp"),
+            ("DOA1U-XBERecomp/DOA1U.exe", "dead-or-alive-1-ultimate-recomp"),
+            ("DOA2U-XBERecomp/DOA2U.exe", "dead-or-alive-2-ultimate-recomp"),
+            ("bloodyextreme/BloodyRoarExtreme.exe", "bloody-roar-extreme-recomp"),
+            ("BR4_Windows/runtime/ps2EntryRunner.exe", "bloody-roar-4-recomp"),
+            ("cvs2-windows-1.1.2/cvs2.exe", "capcom-vs-snk-2-native"),
+            ("KOFXI_0.9.28_Windows_x64/KOFXI.exe", "king-of-fighters-xi-port"),
+            ("rivalschools-0.2.0-windows-x64/Rival_Schools.exe", "rival-schools-recomp"),
+            ("rival-schools-sjgnsn-0.2.0-windows-x64/Shiritsu_Justice_Gakuen__Nekketsu_Seishun_Nikki_2.exe", "rival-schools-2-nekketsu-seishun-nikki-2"),
+        ];
+        for (path, game_id) in cases {
+            let result = matcher.evaluate_candidate(
+                &CandidateFile {
+                    path: format!("D:/Juegos/{path}"),
+                    filename: path.rsplit('/').next().unwrap().to_string(),
+                    size: 1,
+                    is_executable: true,
+                },
+                None,
+            );
+            assert_eq!(result.matched_game_id.as_deref(), Some(game_id), "{path}: {:?}", result.evidence);
+            assert!(result.score >= 60, "{path}: {}", result.score);
+        }
     }
 
     #[test]
@@ -575,6 +641,23 @@ mod tests {
             valid_black.matched_project_id.as_deref(),
             Some("black-xberecomp")
         );
+    }
+
+    #[test]
+    fn test_matcher_recognizes_a_program_named_like_its_project() {
+        let matcher = HeuristicMatcher::default();
+        let evaluate = |path: &str| {
+            let candidate = CandidateFile {
+                path: path.to_string(),
+                filename: path.rsplit('/').next().unwrap().to_string(),
+                size: 1,
+                is_executable: true,
+            };
+            matcher.evaluate_candidate(&candidate, None).matched_project_id
+        };
+        let spyro = evaluate("E:/Games/Ports/Windows/Spyro/openpete-spyro1.exe");
+        assert_eq!(spyro.as_deref(), Some("openpete-spyro1"));
+        assert_eq!(evaluate("E:/Games/Ports/Windows/Spyro/openpete-spyro1-tools.exe"), None);
     }
 
     #[test]

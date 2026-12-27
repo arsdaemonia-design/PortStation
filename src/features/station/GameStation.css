@@ -1,0 +1,268 @@
+.station {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.station-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.25rem;
+}
+
+/* Going back must not require scrolling to the top. */
+.station-bar.is-pinned {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding: 0.7rem 0;
+  background: #0a0f17;
+}
+
+.station-card-actions {
+  position: relative;
+  z-index: 12;
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.station-card-actions .btn {
+  flex: 1;
+  justify-content: center;
+}
+
+.station-count {
+  margin: 0 auto 0 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.station-count strong {
+  margin-right: 0.5rem;
+  font-size: 1.25rem;
+  color: var(--text-main);
+}
+
+.station-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  padding: 0.7rem 1rem;
+  font-size: 0.9rem;
+  background: var(--bg-card);
+  border-radius: 8px;
+}
+
+.station-notice.is-error {
+  color: #ffd7d5;
+  background: #4a1d22;
+}
+
+.station-notice progress {
+  flex: 1;
+  max-width: 22rem;
+  accent-color: var(--accent-blue);
+}
+
+.station-panel {
+  padding: 0.9rem 1.25rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+}
+
+.station-panel h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.station-panel summary {
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.station-panel summary span {
+  margin-left: 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.station-panel-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding-top: 1rem;
+}
+
+.station-padplus {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.25rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.station-fields,
+.station-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.6rem 1rem;
+}
+
+.station-actions {
+  gap: 0.5rem;
+}
+
+.station-fields label:not(.station-check) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 14rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.station-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.2rem;
+  font-size: 0.87rem;
+  cursor: pointer;
+}
+
+.station-hint,
+.station-folder {
+  margin: 0;
+  max-width: 75ch;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.station-folder strong {
+  color: var(--text-main);
+}
+
+.station-folder em,
+.station-hint.is-warning {
+  color: #f0b849;
+  font-style: normal;
+}
+
+.station-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0.75rem 0 0;
+  padding-left: 1.4rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.station-steps li > span {
+  display: block;
+  max-width: 70ch;
+  margin-bottom: 0.4rem;
+}
+
+.station-steps li.is-done > span {
+  color: #7ee787;
+}
+
+.station-steps code {
+  overflow-wrap: anywhere;
+}
+
+.station-core-guide,
+.station-black-screen {
+  width: 100%;
+}
+
+.station-black-screen .station-hint {
+  margin: 0.6rem 0;
+}
+
+/* Fingers need bigger targets than a mouse. */
+@media (pointer: coarse) {
+  .station .btn,
+  .station summary,
+  .station .settings-select {
+    min-height: 44px;
+  }
+}
+
+.station-games {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.station-hit {
+  /* Keeps the focused card out from under the pinned bar. */
+  scroll-margin: 5.5rem 0 1.5rem;
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  background: none;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.station-hit:disabled {
+  cursor: default;
+}
+
+.station-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 1.6rem;
+}
+
+.station-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.station-native {
+  position: relative;
+  z-index: 12;
+  flex-shrink: 0;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #b8f0c4;
+  background: #17382a;
+  border: 0;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.station [data-pad]:focus {
+  outline: 3px solid var(--border-active);
+  outline-offset: 2px;
+}
+
+/* The whole card shows the focus instead. */
+.pad-active .station .station-hit:focus,
+.station .station-hit:focus {
+  outline: none;
+}
+
+.station-more {
+  align-self: center;
+}
+
+.station-keys {
+  align-self: center;
+}

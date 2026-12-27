@@ -1,0 +1,280 @@
+/* "clip" instead of "hidden": moving the focus must never scroll these boxes. */
+.big-picture.is-carousel .big-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  overflow: clip;
+}
+
+.big-picture.is-carousel .big-header,
+.big-picture.is-carousel .big-footer {
+  position: relative;
+  z-index: 2;
+}
+
+.big-picture.is-carousel .big-title,
+.big-picture.is-carousel .big-empty {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0.6em 2.6em 1em;
+}
+
+/* ---------- Consoles ---------- */
+.wheel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+}
+
+.wheel::before {
+  position: fixed;
+  inset: 0;
+  content: '';
+  background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--box) 58%, #0a0e15), #0a0e15 78%);
+}
+
+.wheel > * {
+  position: relative;
+}
+
+.wheel-covers {
+  display: flex;
+  gap: 1em;
+  align-items: flex-end;
+  justify-content: center;
+  height: 13em;
+  margin-bottom: 1.6em;
+}
+
+.wheel-covers img {
+  max-width: 13em;
+  max-height: 100%;
+  border-radius: 0.3em;
+}
+
+.wheel-band {
+  height: 15em;
+  overflow: clip;
+  background: rgb(6 9 14 / 72%);
+}
+
+.wheel-track {
+  --step: 19em;
+  position: relative;
+  height: 100%;
+}
+
+.big-picture .wheel-item {
+  position: absolute;
+  top: 0;
+  left: calc(50% - var(--step) / 2);
+  display: grid;
+  width: var(--step);
+  height: 100%;
+  place-items: center;
+  padding: 1em;
+  color: #fff;
+  background: none;
+  border: 0;
+  opacity: 0.55;
+  cursor: pointer;
+  transform: translateX(calc(var(--offset) * var(--step))) scale(0.72);
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.28s;
+}
+
+.big-picture .wheel-item.is-far {
+  pointer-events: none;
+  opacity: 0;
+}
+
+.big-picture .wheel-item.is-selected {
+  opacity: 1;
+  transform: none;
+}
+
+/* The centre already shows which one has the focus. */
+.big-picture .wheel-item[data-pad]:focus {
+  outline: none;
+}
+
+.wheel-item img {
+  width: 100%;
+  height: 12.5em;
+  object-fit: contain;
+  filter: drop-shadow(0 0 0.12em rgb(255 255 255 / 45%));
+}
+
+.wheel-item span {
+  font-size: 2.7em;
+  font-weight: 850;
+  line-height: 1;
+  text-align: center;
+}
+
+.wheel-info {
+  height: 9em;
+  padding-top: 1.4em;
+  text-align: center;
+}
+
+.wheel-info h1 {
+  margin: 0;
+  font-size: 1.9em;
+}
+
+.wheel-info p {
+  margin: 0.3em 0 0;
+  font-size: 1.15em;
+  color: #d3dbe6;
+}
+
+/* ---------- Games ---------- */
+.browser {
+  display: grid;
+  flex: 1;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
+  gap: 2em;
+  min-height: 0;
+  padding: 0.4em 2.6em 0;
+}
+
+.browser::before {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  content: '';
+  background: linear-gradient(100deg, color-mix(in srgb, var(--box) 26%, #0a0e15), #0a0e15 70%);
+}
+
+.browser-art {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.32;
+  filter: blur(1.4em);
+  animation: browser-art 0.4s ease-out;
+}
+
+@keyframes browser-art {
+  from { opacity: 0; }
+}
+
+.browser-panel {
+  position: relative;
+  align-self: start;
+  max-height: 100%;
+  padding: 1.2em 1.3em 1.4em;
+  overflow: hidden;
+  background: rgb(8 12 18 / 78%);
+  border-radius: 0.8em;
+}
+
+.browser-panel img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 17em;
+  margin-bottom: 1em;
+  object-fit: contain;
+  background: #000;
+  border-radius: 0.4em;
+  image-rendering: pixelated;
+}
+
+.browser-panel h2 {
+  margin: 0;
+  font-size: 1.5em;
+  line-height: 1.2;
+}
+
+.browser-panel p {
+  margin: 0.5em 0 0;
+  line-height: 1.5;
+}
+
+.browser-facts {
+  font-size: 0.9em;
+  color: #b9c4d3;
+}
+
+.browser-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 7;
+}
+
+.browser-list {
+  position: relative;
+  min-height: 0;
+  padding: 0.6em 0.6em 2em;
+  overflow-y: auto;
+  scroll-padding: 3em;
+}
+
+.browser-list ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5em, 1fr));
+  gap: 1.4em 1.2em;
+  margin: 0 0 1.5em;
+  padding: 0;
+  list-style: none;
+}
+
+.big-picture .poster-hit {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  overflow: hidden;
+  background: #131a25;
+  border: 0;
+  border-radius: 0.6em;
+  cursor: pointer;
+}
+
+/* Wide boxes, such as the ones of SNES, are shown whole. */
+.poster-hit img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.poster-blank {
+  display: grid;
+  height: 100%;
+  padding: 0.7em;
+  place-items: center;
+  font-weight: 750;
+  color: #fff;
+  text-align: center;
+  overflow-wrap: anywhere;
+  background: color-mix(in srgb, var(--box) 45%, #10151f);
+}
+
+.poster-title {
+  display: block;
+  margin-top: 0.5em;
+  overflow: hidden;
+  font-size: 0.92em;
+  color: #d3dbe6;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .big-picture .wheel-item {
+    transition: none;
+  }
+
+  .browser-art {
+    animation: none;
+  }
+}

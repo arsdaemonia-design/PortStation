@@ -407,7 +407,8 @@ class PhysicalMediaElement extends HTMLElement {
 
   _render() {
     const platform = this.getAttribute('platform') || 'ps1';
-    const p = PROFILES[platform] || PROFILES.ps1;
+    const profile = PROFILES[platform] || PROFILES.ps1;
+    const p = { ...profile, short: this.getAttribute('short') || profile.short };
     const cover = this.getAttribute('cover') || '';
     const media = this.getAttribute('media') || '';
     const label = this.getAttribute('label') || '';

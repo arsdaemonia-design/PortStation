@@ -1,0 +1,41 @@
+.pad-select {
+  position: fixed;
+  inset: 0;
+  z-index: 6000;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 65%);
+}
+
+.pad-select-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: min(26rem, 90vw);
+  max-height: 80vh;
+  padding: 0.9rem;
+  overflow-y: auto;
+  background: #141b27;
+  border-radius: 12px;
+}
+
+.pad-select button {
+  flex-shrink: 0;
+  padding: 0.75rem 1rem;
+  font: inherit;
+  color: #f2f5f9;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.pad-select button[aria-pressed='true'] {
+  font-weight: 700;
+}
+
+.pad-select button:focus {
+  background: #2a3a55;
+  outline: 3px solid #38bdf8;
+}

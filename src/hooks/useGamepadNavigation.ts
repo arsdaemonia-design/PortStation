@@ -50,6 +50,29 @@ export function useGamepadNavigation({
   const isGameRunningRef = useRef(isGameRunning);
   isGameRunningRef.current = isGameRunning;
 
+  // Another window has the keyboard, so the controller is meant for it too.
+  const blurredRef = useRef(false);
+  // Buttons still held after a pause (such as the ones that closed a game) must not act here.
+  const waitReleaseRef = useRef(false);
+  useEffect(() => {
+    const onBlur = () => {
+      blurredRef.current = true;
+    };
+    const onFocus = () => {
+      blurredRef.current = false;
+    };
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
+    return () => {
+      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, []);
+  useEffect(() => {
+    // The system may not give the focus back when a game closes; the controller must still work.
+    if (!isGameRunning) blurredRef.current = false;
+  }, [isGameRunning]);
+
   // Previous raw inputs for rising-edge detection
   const prevInputsRef = useRef<Record<PadAction, boolean>>({
     up: false,
@@ -92,7 +115,9 @@ export function useGamepadNavigation({
     const axisY = pad.axes[1] ?? 0;
 
     const deadzone = 0.25;
-    const thresh = 0.5;
+    // A held direction is released later than it is pressed, so a shaky stick does not repeat it.
+    const held = prevInputsRef.current;
+    const thresh = held.up || held.down || held.left || held.right ? 0.35 : 0.5;
 
     const filteredX = Math.abs(axisX) > deadzone ? axisX : 0;
     const filteredY = Math.abs(axisY) > deadzone ? axisY : 0;
@@ -107,18 +132,21 @@ export function useGamepadNavigation({
     const absY = Math.abs(filteredY);
 
     if (absX > thresh || absY > thresh) {
-      if (absX > absY * 0.9) {
+      // Only one direction at a time; a tilted stick keeps the one it already had.
+      const keepsRow = held.left || held.right ? absX * 1.4 >= absY : absX > absY * (held.up || held.down ? 1.4 : 1);
+      if (keepsRow) {
         if (filteredX > thresh) stickRight = true;
         else if (filteredX < -thresh) stickLeft = true;
-      }
-      if (absY > absX * 0.9) {
+      } else {
         if (filteredY > thresh) stickDown = true;
         else if (filteredY < -thresh) stickUp = true;
       }
     }
 
-    const hatX = pad.axes[6] ?? 0;
-    const hatY = pad.axes[7] ?? 0;
+    // In the standard layout axes 2 and 3 are the right stick, not triggers.
+    const raw = pad.mapping !== 'standard';
+    const hatX = raw ? pad.axes[6] ?? 0 : 0;
+    const hatY = raw ? pad.axes[7] ?? 0 : 0;
 
     const current: Record<PadAction, boolean> = {
       up: isPressed(12) || stickUp || hatY < -0.5,
@@ -131,8 +159,8 @@ export function useGamepadNavigation({
       action_y: isPressed(3),// North button (Y / Triangle)
       lb: isPressed(4),      // LB / L1
       rb: isPressed(5),      // RB / R1
-      lt: isPressed(6) || (pad.axes[2] ?? -1) > 0.5, // LT
-      rt: isPressed(7) || (pad.axes[5] ?? -1) > 0.5, // RT
+      lt: isPressed(6) || (raw && (pad.axes[2] ?? -1) > 0.5), // LT
+      rt: isPressed(7) || (raw && (pad.axes[5] ?? -1) > 0.5), // RT
       menu: isPressed(9),    // Start / Options / Menu
     };
 
@@ -153,9 +181,11 @@ export function useGamepadNavigation({
       if (
         !enabledRef.current ||
         isGameRunningRef.current ||
+        blurredRef.current ||
         typeof document === 'undefined' ||
         document.visibilityState === 'hidden'
       ) {
+        waitReleaseRef.current = true;
         animFrameIdRef.current = requestAnimationFrame(pollLoop);
         return;
       }
@@ -172,19 +202,16 @@ export function useGamepadNavigation({
       }
 
       // 2. Select or maintain active gamepad
-      let activePad: Gamepad | null = null;
-      if (activePadIndexRef.current !== null && gamepads[activePadIndexRef.current]) {
-        activePad = gamepads[activePadIndexRef.current];
-      } else {
-        // Find first available pad
-        for (let i = 0; i < gamepads.length; i++) {
-          if (gamepads[i]) {
-            activePad = gamepads[i];
-            activePadIndexRef.current = i;
-            break;
-          }
-        }
-      }
+      const connected = Array.from(gamepads).filter((pad): pad is Gamepad => !!pad?.connected);
+      const standard = connected.filter((pad) => pad.mapping === 'standard');
+      const pads = standard.length ? standard : connected;
+      const inUse = (pad: Gamepad) =>
+        pad.buttons.some((button) => button.pressed) ||
+        (pad.mapping === 'standard' && (Math.abs(pad.axes[0] ?? 0) > 0.5 || Math.abs(pad.axes[1] ?? 0) > 0.5));
+      // With several controllers, the one being used is in charge.
+      let activePad = pads.find((pad) => pad.index === activePadIndexRef.current) ?? null;
+      if (!activePad || !inUse(activePad)) activePad = pads.find(inUse) ?? activePad ?? pads[0] ?? null;
+      if (activePad) activePadIndexRef.current = activePad.index;
 
       if (!activePad) {
         if (activePadIndexRef.current !== null) {
@@ -204,6 +231,13 @@ export function useGamepadNavigation({
       // Check if user has interacted with pad (activation requirement)
       const currentInputs = readGamepad(activePad);
       const anyInputActive = Object.values(currentInputs).some(Boolean);
+      if (waitReleaseRef.current) {
+        waitReleaseRef.current = anyInputActive;
+        prevInputsRef.current = currentInputs;
+        repeatTimersRef.current.action = null;
+        animFrameIdRef.current = requestAnimationFrame(pollLoop);
+        return;
+      }
 
       if (!activatedRef.current) {
         if (anyInputActive) {
@@ -297,6 +331,8 @@ export function useGamepadNavigation({
   // Listen to standard connection events
   useEffect(() => {
     const handleConnect = (e: GamepadEvent) => {
+      // A second controller, such as the virtual one of PAD+, does not interrupt the first.
+      if (activatedRef.current) return;
       activePadIndexRef.current = e.gamepad.index;
       setPadState({
         connected: true,
