@@ -28,6 +28,9 @@ scratch*
 # Work notes, session markdown, PDFs & utility scripts
 PortStation_*.md
 PortStation-*.md
+PORTSTATION_*.md
+portstation_*.md
+SESION_*.md
 *.pdf
 docs/
 parse_*.py
