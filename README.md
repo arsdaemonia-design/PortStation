@@ -100,6 +100,12 @@ El sitio está en `docs/`. Cuando cambie el catálogo, regenera los datos de la 
 
 Las marcas, consolas y carátulas son de sus dueños. PortStation no tiene relación con ellos.
 
+## Apoya a Skaso
+
+Si te gusta lo que hago, puedes invitarme un café. Es un apoyo voluntario a mi trabajo como creador: todo seguirá siendo gratis y no se paga por juegos, ports ni mods.
+
+**[Invítame un café en Ko-fi](https://ko-fi.com/I8J82DBPFP)**
+
 ---
 
 ## English
@@ -118,5 +124,7 @@ A **native port** is a console game that the community has recompiled or rewritt
 - **Game Station:** 45 classic consoles for your ROMs, through RetroArch or your own emulators. 37 on Android.
 - **Big Picture (F11):** full screen for the TV, with a controller or the arrow keys.
 - **Careful downloads:** only from the registered repository, with optional VirusTotal checks using your own free key. Your ROMs are never sent.
+
+**Support Skaso:** If you like what I do, you can buy me a coffee. It is a voluntary way to support my work as a creator: everything stays free, and you are not paying for games, ports or mods. [Ko-fi](https://ko-fi.com/I8J82DBPFP)
 
 PortStation is not affiliated with Nintendo, Sony, Sega or Microsoft. Trademarks and covers belong to their owners.
