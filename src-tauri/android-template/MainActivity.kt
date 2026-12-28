@@ -3,6 +3,7 @@ package com.kraken.portstation
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.DownloadManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -29,6 +30,14 @@ import org.json.JSONObject
 class MainActivity : TauriActivity() {
   private var webView: WebView? = null
   private val folderPicker = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+    if (uri != null) {
+      try {
+        // Kept so that games of this folder can be lent to other emulators.
+        contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+      } catch (_: Exception) {
+        // The emulator then needs its own access to the folder.
+      }
+    }
     val path = if (uri == null) "" else folderPath(uri) ?: "UNSUPPORTED"
     webView?.evaluateJavascript(
       "window.dispatchEvent(new CustomEvent('portstation-folder', { detail: ${JSONObject.quote(path)} }))",
@@ -108,6 +117,9 @@ class PortStationBridge(private val activity: MainActivity) {
     // The 64-bit package first: it is the one retroarch.com recommends.
     val RETROARCH_PACKAGES = listOf("com.retroarch.aarch64", "com.retroarch", "com.retroarch.ra32")
     val CORE_ID = Regex("[a-z0-9_]+")
+    const val DOCUMENTS = "com.android.externalstorage.documents"
+    // They only name other files, which the emulator has to open by itself.
+    val INDEX_FILES = setOf("cue", "m3u", "gdi", "ccd", "mds", "toc")
   }
 
   @JavascriptInterface
@@ -216,6 +228,84 @@ class PortStationBridge(private val activity: MainActivity) {
       activity.packageManager.getApplicationInfo(name, 0).enabled
     } catch (_: Exception) {
       false
+    }
+  }
+
+  private fun activityOf(emulator: JSONObject): ComponentName? {
+    val names = emulator.getJSONArray("activities")
+    return (0 until names.length())
+      .mapNotNull { ComponentName.unflattenFromString(names.getString(it)) }
+      .firstOrNull { component ->
+        try {
+          activity.packageManager.getActivityInfo(component, 0).exported
+        } catch (_: Exception) {
+          false
+        }
+      }
+  }
+
+  /** Package of an emulator of emulators_db.json, or nothing if it is not installed. */
+  @JavascriptInterface
+  fun findEmulator(emulator: String): String = try {
+    activityOf(JSONObject(emulator))?.packageName ?: ""
+  } catch (_: Exception) {
+    ""
+  }
+
+  /** "primary:ROMs/PSX" for a folder of the device, "1A2B-3C4D:ROMs" for one of a card. */
+  private fun documentId(path: String): String? {
+    val primary = Environment.getExternalStorageDirectory().path
+    if (path == primary || path.startsWith("$primary/")) {
+      return "primary:" + path.removePrefix(primary).trim('/')
+    }
+    val parts = path.removePrefix("/storage/").split("/", limit = 2)
+    return if (path.startsWith("/storage/")) "${parts[0]}:${parts.getOrElse(1) { "" }}" else null
+  }
+
+  /** The folder the user picked that holds this document, if PortStation can still lend it. */
+  private fun pickedFolder(document: String): String? =
+    activity.contentResolver.persistedUriPermissions
+      .filter { it.isReadPermission && it.uri.authority == DOCUMENTS }
+      .map { DocumentsContract.getTreeDocumentId(it.uri) }
+      .firstOrNull { document.startsWith(if (it.endsWith(":")) it else "$it/") }
+
+  /**
+   * Opens a game in another emulator, as described in emulators_db.json. A game in one file is
+   * lent to it. One in several files is not enough: the emulator must have been given its folder.
+   */
+  @JavascriptInterface
+  fun launchEmulator(emulator: String, romPath: String, folder: String): String {
+    val rom = File(romPath)
+    if (!rom.isFile) return "ERROR:No se encuentra el archivo del juego"
+    return try {
+      val launch = JSONObject(emulator)
+      val component = activityOf(launch) ?: return "ERROR:El emulador no está instalado"
+      val document = documentId(romPath) ?: return "ERROR:El juego está en una carpeta que otros emuladores no pueden abrir"
+      val lent = if (rom.extension.lowercase() in INDEX_FILES) null else pickedFolder(document)
+      val root = lent ?: documentId(folder) ?: return "ERROR:Vuelve a elegir la carpeta de juegos"
+      val uri = DocumentsContract.buildDocumentUriUsingTree(
+        DocumentsContract.buildTreeDocumentUri(DOCUMENTS, root),
+        document
+      )
+      if (lent != null) {
+        activity.grantUriPermission(component.packageName, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+      }
+      val intent = Intent().apply {
+        this.component = component
+        if (!launch.isNull("action")) action = launch.getString("action")
+        if (launch.isNull("game")) data = uri else putExtra(launch.getString("game"), uri.toString())
+        launch.optJSONObject("flags")?.let { flags ->
+          flags.keys().forEach { putExtra(it, flags.getBoolean(it)) }
+        }
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (launch.optBoolean("restart")) {
+          addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        }
+      }
+      activity.startActivity(intent)
+      "OK"
+    } catch (e: Exception) {
+      "ERROR:${e.message}"
     }
   }
 

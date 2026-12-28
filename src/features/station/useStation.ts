@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
-import { androidBridge, launchInRetroArch } from './android';
+import { androidBridge, launchInEmulator, launchInRetroArch } from './android';
 import type { DetectedEmulator, EmulatedGame, StationProgress, StationStatus, StationSystem } from './types';
 
 const COVERS_KEY = 'portstation_station_covers';
@@ -151,8 +151,9 @@ export function useStation({ enabled, githubToken, version }: Options) {
       if (station?.android) {
         const system = systemsById.get(game.systemId);
         const core = system?.cores.find((item) => item.id === system.activeCore);
-        if (!core) throw 'Instala primero el core de esta consola.';
-        launchInRetroArch(game.path, core.library);
+        if (system?.customEmulator) launchInEmulator(system, game.path);
+        else if (core) launchInRetroArch(game.path, core.library);
+        else throw 'Instala primero el core de esta consola.';
       }
       await invoke<number>('launch_emulated_game', { gameId: game.id });
       onStarted(game.title);

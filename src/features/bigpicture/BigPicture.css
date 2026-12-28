@@ -105,6 +105,11 @@ html.big-picture-on,
   font-size: 1.15em;
 }
 
+/* Leaves room for the focus ring of the button below. */
+.big-empty p:not(:last-child) {
+  margin: 0 0 1em;
+}
+
 .big-grid,
 .big-picture .console-grid {
   display: grid;

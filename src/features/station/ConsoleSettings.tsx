@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { FolderOpen, RefreshCw } from 'lucide-react';
+import { androidEmulators } from './android';
 import { EmulatorSelect } from './EmulatorSelect';
 import { detectEmulators, setWantsStationCovers, wantsStationCovers } from './useStation';
 import type { DetectedEmulator, StationStatus } from './types';
@@ -82,11 +83,12 @@ export function ConsoleSettings({ onChanged }: { onChanged: () => void }) {
                   />
                   <span>{system.name}</span>
                 </label>
-                {system.visible && !station.android && (
+                {system.visible && (!station.android || system.emulators.length > 0) && (
                   <EmulatorSelect
                     system={system}
-                    detected={detected}
+                    detected={station.android ? androidEmulators([system]) : detected}
                     disabled={saving}
+                    android={station.android}
                     onChoose={(path) => void change('set_system_emulator', { systemId: system.id, path })}
                   />
                 )}

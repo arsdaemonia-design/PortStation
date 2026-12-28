@@ -5,6 +5,13 @@ export interface StationCore {
   installed: boolean;
 }
 
+export interface EmulatorSuggestion {
+  name: string;
+  url: string;
+  /** Android only: passed as it is to MainActivity.kt. */
+  android: { activities: string[] } | null;
+}
+
 export interface StationSystem {
   id: string;
   maker: string;
@@ -23,7 +30,7 @@ export interface StationSystem {
   customEmulator: string | null;
   customEmulatorName: string | null;
   /** Known standalone emulators, installed or not. */
-  emulators: { name: string; url: string }[];
+  emulators: EmulatorSuggestion[];
   ready: boolean;
 }
 
@@ -44,6 +51,7 @@ export interface EmulatedGame {
 
 export interface StationStatus {
   android: boolean;
+  macos: boolean;
   retroarchPath: string | null;
   canInstallEngine: boolean;
   fullscreen: boolean;

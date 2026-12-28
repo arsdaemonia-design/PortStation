@@ -3,7 +3,7 @@
 
 use crate::core::emulators::{
     emulators, find_system, identify_emulator, match_system_folders, parse_rom_name, scan_roms, systems,
-    EmulatedGame, SystemDefinition,
+    AndroidLaunch, EmulatedGame, SystemDefinition,
 };
 use crate::core::launcher::LaunchRunner;
 use crate::core::library::DatabaseManager;
@@ -21,7 +21,7 @@ const ANDROID: bool = cfg!(target_os = "android");
 /// Public folder of RetroArch on Android: its cores are private, but not its downloads or BIOS.
 const ANDROID_RETROARCH: &str = "/storage/emulated/0/RetroArch";
 /// Too demanding for most phones and tablets.
-const NOT_ON_ANDROID: [&str; 8] = ["saturn", "wii", "wiiu", "3ds", "ps2", "ps3", "xbox", "xbox360"];
+const NO_ANDROID_CORE: [&str; 8] = ["saturn", "wii", "wiiu", "3ds", "ps2", "ps3", "xbox", "xbox360"];
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -38,6 +38,8 @@ pub struct CoreStatus {
 pub struct EmulatorSuggestion {
     name: String,
     url: String,
+    /// Android: what MainActivity.kt needs to open a game with it.
+    android: Option<AndroidLaunch>,
 }
 
 #[derive(Serialize)]
@@ -80,6 +82,8 @@ pub struct SystemStatus {
 pub struct StationStatus {
     /// On Android the games open in the RetroArch app, which PortStation cannot inspect.
     android: bool,
+    /// The interface explains which edition of RetroArch works on a Mac.
+    macos: bool,
     retroarch_path: Option<String>,
     /// Whether PortStation can install the engine by itself on this computer.
     can_install_engine: bool,
@@ -111,7 +115,35 @@ pub(crate) fn is_retroarch_executable(path: &Path) -> bool {
         name == FLATPAK_ID.to_lowercase()
             || (name.starts_with("retroarch") && !name.ends_with(".cfg") && !name.ends_with(".sh"))
     };
-    valid_name && path.is_file()
+    valid_name && path.is_file() && !is_from_app_store(path)
+}
+
+/// The ".app" that contains a program of macOS.
+fn mac_bundle(program: &Path) -> Option<&Path> {
+    program
+        .ancestors()
+        .find(|folder| folder.extension().is_some_and(|extension| extension.eq_ignore_ascii_case("app")))
+}
+
+/// The sandbox of that edition of RetroArch cannot read the cores of PortStation.
+fn is_from_app_store(program: &Path) -> bool {
+    mac_bundle(program).is_some_and(|bundle| bundle.join("Contents/_MASReceipt").exists())
+}
+
+/// "Applications" folder of every connected drive.
+fn external_applications() -> Vec<PathBuf> {
+    if !cfg!(target_os = "macos") {
+        return Vec::new();
+    }
+    let volumes = std::fs::read_dir("/Volumes").into_iter().flatten().flatten();
+    // The internal disk is listed as a link to "/".
+    let mut folders: Vec<PathBuf> = volumes
+        .filter(|volume| volume.file_type().is_ok_and(|kind| kind.is_dir()))
+        .map(|volume| volume.path().join("Applications"))
+        .filter(|folder| folder.is_dir())
+        .collect();
+    folders.sort();
+    folders
 }
 
 /// The file picker returns the bundle on macOS; the program is inside it.
@@ -121,12 +153,18 @@ fn program_path(path: &str) -> PathBuf {
         return path;
     }
     let programs = path.join("Contents/MacOS");
-    let named = programs.join(path.file_stem().unwrap_or_default());
-    if named.is_file() {
-        return named;
-    }
-    let mut files = std::fs::read_dir(&programs).into_iter().flatten().flatten().map(|entry| entry.path());
-    files.find(|file| file.is_file()).unwrap_or(path)
+    let mut files: Vec<PathBuf> = std::fs::read_dir(&programs)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|file| file.is_file())
+        .collect();
+    files.sort();
+    // The main program is named like the bundle, but not always with the same case.
+    let stem = path.file_stem().unwrap_or_default().to_ascii_lowercase();
+    let named = files.iter().find(|file| file.file_name().is_some_and(|name| name.to_ascii_lowercase() == stem));
+    named.or(files.first()).cloned().unwrap_or(path)
 }
 
 fn retroarch_candidates() -> Vec<PathBuf> {
@@ -152,6 +190,9 @@ fn retroarch_candidates() -> Vec<PathBuf> {
         candidates.push("/Applications/RetroArch.app/Contents/MacOS/RetroArch".into());
         if let Some(home) = home_dir() {
             candidates.push(home.join("Applications/RetroArch.app/Contents/MacOS/RetroArch"));
+        }
+        for folder in external_applications() {
+            candidates.push(folder.join("RetroArch.app/Contents/MacOS/RetroArch"));
         }
     } else {
         candidates.extend(["/usr/bin/retroarch", "/usr/local/bin/retroarch"].map(PathBuf::from));
@@ -282,9 +323,13 @@ fn core_file_name(core_id: &str) -> String {
     format!("{core_id}_libretro.{extension}")
 }
 
-fn find_core(directories: &[PathBuf], core_id: &str) -> Option<PathBuf> {
+/// Skips cores built for another processor, which this RetroArch could not load.
+fn find_core(directories: &[PathBuf], core_id: &str, arch: &str) -> Option<PathBuf> {
     let name = core_file_name(core_id);
-    directories.iter().map(|dir| dir.join(&name)).find(|path| path.is_file())
+    directories
+        .iter()
+        .map(|dir| dir.join(&name))
+        .find(|path| path.is_file() && engine::core_matches(path, arch))
 }
 
 /// The core chosen by the user if it is still installed, otherwise the best one available.
@@ -348,6 +393,38 @@ fn emulator_args(emulator: &Path, rom: &str, fullscreen: bool) -> Vec<String> {
     args
 }
 
+/// Program and arguments that open a game with a standalone emulator.
+fn emulator_command(emulator: &Path, rom: &str, fullscreen: bool) -> (PathBuf, Vec<String>) {
+    let hands_over = cfg!(target_os = "macos") && identify_emulator(emulator).is_some_and(|known| known.mac_open);
+    match mac_bundle(emulator).filter(|_| hands_over) {
+        // "-W" waits until the emulator is closed, as with any other game.
+        Some(bundle) => (
+            "/usr/bin/open".into(),
+            vec!["-W".into(), "-a".into(), bundle.to_string_lossy().to_string(), rom.to_string()],
+        ),
+        None => (emulator.to_path_buf(), emulator_args(emulator, rom, fullscreen)),
+    }
+}
+
+/// Where a standalone emulator keeps its BIOS. Programs of macOS never keep files inside
+/// their bundle, so the next best place is their data folder or the one with the bundle.
+fn emulator_bios_folder(emulator: &Path, support: Option<&Path>) -> PathBuf {
+    let parent = |path: &Path| path.parent().unwrap_or(Path::new("")).to_path_buf();
+    let Some(bundle) = mac_bundle(emulator) else {
+        return parent(emulator);
+    };
+    if let (Some(known), Some(support)) = (identify_emulator(emulator), support) {
+        if let Some(folder) = &known.mac_bios {
+            return support.join(folder);
+        }
+        let data = support.join(&known.name);
+        if data.is_dir() {
+            return data;
+        }
+    }
+    parent(bundle)
+}
+
 fn custom_emulator(db: &DatabaseManager, system_id: &str) -> Result<Option<PathBuf>, String> {
     let saved = db.station_setting(&emulator_key(system_id)).map_err(|e| e.to_string())?;
     Ok(saved.filter(|path| !path.is_empty()).map(PathBuf::from))
@@ -358,9 +435,25 @@ fn wants_fullscreen(db: &DatabaseManager) -> Result<bool, String> {
     Ok(saved.as_deref() != Some("0"))
 }
 
+/// Consoles without a core for Android still appear if another app can play them.
+fn on_android(system: &SystemDefinition) -> bool {
+    !NO_ANDROID_CORE.contains(&system.id.as_str())
+        || emulators().iter().any(|emulator| emulator.android.is_some() && emulator.systems.contains(&system.id))
+}
+
+/// On Android an emulator is known by its name, because there is no program to point at.
+fn check_android_emulator(name: &str, system: &SystemDefinition) -> Result<(), String> {
+    emulators()
+        .iter()
+        .any(|emulator| emulator.name == name && emulator.android.is_some() && emulator.systems.contains(&system.id))
+        .then_some(())
+        .ok_or_else(|| format!("{name} no sirve para {} en Android.", system.name))
+}
+
 fn read_station(db: &DatabaseManager) -> Result<StationStatus, String> {
     let retroarch = if ANDROID { None } else { find_retroarch(db) };
     let directories = core_directories(retroarch.as_deref().unwrap_or(Path::new("")));
+    let arch = engine::core_arch(retroarch.as_deref().unwrap_or(Path::new("")));
     let folders = db.rom_folders().map_err(|e| e.to_string())?;
     let mut confirmed = std::collections::HashSet::new();
     for core in systems().iter().flat_map(|system| &system.cores).filter(|_| ANDROID) {
@@ -368,9 +461,9 @@ fn read_station(db: &DatabaseManager) -> Result<StationStatus, String> {
             confirmed.insert(core.id.as_str());
         }
     }
-    let is_installed = |id: &str| if ANDROID { confirmed.contains(id) } else { find_core(&directories, id).is_some() };
+    let is_installed = |id: &str| if ANDROID { confirmed.contains(id) } else { find_core(&directories, id, arch).is_some() };
     let mut statuses = Vec::new();
-    for system in systems().iter().filter(|system| !ANDROID || !NOT_ON_ANDROID.contains(&system.id.as_str())) {
+    for system in systems().iter().filter(|system| !ANDROID || on_android(system)) {
         let preferred = db.station_setting(&core_key(&system.id)).map_err(|e| e.to_string())?;
         let folder = folders.get(&system.id).cloned();
         let custom = custom_emulator(db, &system.id)?;
@@ -380,7 +473,7 @@ fn read_station(db: &DatabaseManager) -> Result<StationStatus, String> {
             None => system.default_visible || folder.is_some(),
         };
         let ready = match &custom {
-            Some(path) => path.is_file(),
+            Some(path) => ANDROID || path.is_file(),
             None => (ANDROID || retroarch.is_some()) && core.is_some(),
         };
         statuses.push(SystemStatus {
@@ -399,6 +492,7 @@ fn read_station(db: &DatabaseManager) -> Result<StationStatus, String> {
             cores: system
                 .cores
                 .iter()
+                .filter(|_| !ANDROID || !NO_ANDROID_CORE.contains(&system.id.as_str()))
                 .map(|core| CoreStatus {
                     id: core.id.clone(),
                     name: core.name.clone(),
@@ -407,14 +501,19 @@ fn read_station(db: &DatabaseManager) -> Result<StationStatus, String> {
                 })
                 .collect(),
             active_core: core,
-            custom_emulator_name: custom
-                .as_deref()
-                .and_then(identify_emulator)
-                .map(|emulator| emulator.name.clone()),
+            custom_emulator_name: if ANDROID {
+                custom.as_ref().map(|name| name.to_string_lossy().to_string())
+            } else {
+                custom.as_deref().and_then(identify_emulator).map(|emulator| emulator.name.clone())
+            },
             emulators: emulators()
                 .iter()
-                .filter(|emulator| !ANDROID && emulator.systems.contains(&system.id))
-                .map(|emulator| EmulatorSuggestion { name: emulator.name.clone(), url: emulator.url.clone() })
+                .filter(|emulator| emulator.runs_here() && emulator.systems.contains(&system.id))
+                .map(|emulator| EmulatorSuggestion {
+                    name: emulator.name.clone(),
+                    url: emulator.download_url().to_string(),
+                    android: emulator.android.clone().filter(|_| ANDROID),
+                })
                 .collect(),
             custom_emulator: custom.map(|path| path.to_string_lossy().to_string()),
             ready,
@@ -422,6 +521,7 @@ fn read_station(db: &DatabaseManager) -> Result<StationStatus, String> {
     }
     Ok(StationStatus {
         android: ANDROID,
+        macos: cfg!(target_os = "macos"),
         retroarch_path: retroarch.map(|path| path.to_string_lossy().to_string()),
         can_install_engine: engine::CAN_INSTALL_ENGINE,
         fullscreen: wants_fullscreen(db)?,
@@ -438,6 +538,9 @@ pub fn get_station(state: State<AppState>) -> Result<StationStatus, String> {
 #[tauri::command(async)]
 pub fn set_retroarch(state: State<AppState>, path: String) -> Result<StationStatus, String> {
     let path = program_path(&path);
+    if is_from_app_store(&path) {
+        return Err("El RetroArch de la App Store no puede abrir los cores de PortStation. Instala el de su web oficial: RetroArch_Metal.dmg.".to_string());
+    }
     if !is_retroarch_executable(&path) {
         return Err("Ese archivo no es el ejecutable de RetroArch (retroarch.exe en Windows).".to_string());
     }
@@ -506,6 +609,7 @@ fn program_folders() -> Vec<(PathBuf, usize)> {
         }
     } else if cfg!(target_os = "macos") {
         folders.push(("/Applications".into(), 2));
+        folders.extend(external_applications().into_iter().map(|folder| (folder, 2)));
     } else {
         for folder in ["/usr/bin", "/usr/local/bin", "/var/lib/flatpak/exports/bin"] {
             folders.push((folder.into(), 1));
@@ -733,8 +837,9 @@ pub fn prepare_system(
         }
     }
     let directories = core_directories(&retroarch);
-    if find_core(&directories, &core.id).is_none() {
-        engine::install_core(&dirs, &core_file_name(&core.id), &progress)?;
+    let arch = engine::core_arch(&retroarch);
+    if find_core(&directories, &core.id, arch).is_none() {
+        engine::install_core(&dirs, &core_file_name(&core.id), arch, &progress)?;
     }
     let db = lock_db(&state)?;
     db.set_station_setting(&core_key(&system.id), &core.id).map_err(|e| e.to_string())?;
@@ -751,6 +856,14 @@ pub fn set_system_emulator(
 ) -> Result<StationStatus, String> {
     let system = system_or_error(&system_id)?;
     let path = path.unwrap_or_default();
+    if ANDROID {
+        if !path.is_empty() {
+            check_android_emulator(&path, system)?;
+        }
+        let db = lock_db(&state)?;
+        db.set_station_setting(&emulator_key(&system_id), &path).map_err(|e| e.to_string())?;
+        return read_station(&db);
+    }
     let path = if path.is_empty() { path } else { program_path(&path).to_string_lossy().to_string() };
     if !path.is_empty() && !is_emulator_executable(Path::new(&path)) {
         return Err("Selecciona el programa del emulador (un .exe en Windows).".to_string());
@@ -791,7 +904,10 @@ pub fn open_bios_folder(state: State<AppState>, system_id: Option<String>) -> Re
     // Other emulators keep theirs in their own folder.
     if let Some(id) = system_id {
         if let Some(emulator) = custom_emulator(&*lock_db(&state)?, &id)? {
-            return crate::open_directory_in_os(emulator.parent().unwrap_or(Path::new("")));
+            let support = home_dir().map(|home| home.join("Library/Application Support"));
+            let folder = emulator_bios_folder(&emulator, support.as_deref());
+            std::fs::create_dir_all(&folder).map_err(|e| e.to_string())?;
+            return crate::open_directory_in_os(&folder);
         }
     }
     let dirs = engine_dirs()?;
@@ -808,7 +924,7 @@ pub fn launch_emulated_game(
     game_id: String,
 ) -> Result<u32, String> {
     if ANDROID {
-        // The interface opened it in RetroArch; there is no process to follow.
+        // The interface opened it in its emulator; there is no process to follow.
         lock_db(&state)?.mark_emulated_game_played(&game_id, now_ms()).map_err(|e| e.to_string())?;
         return Ok(0);
     }
@@ -821,14 +937,18 @@ pub fn launch_emulated_game(
         let system = system_or_error(&game.system_id)?;
         let fullscreen = wants_fullscreen(&db)?;
         if let Some(emulator) = custom_emulator(&db, &system.id)? {
-            let args = emulator_args(&emulator, &game.path, fullscreen);
-            (game, emulator, args)
+            if !emulator.is_file() {
+                return Err(format!("No se encuentra el emulador. Si está en un disco externo, conéctalo: {}", emulator.display()));
+            }
+            let (program, args) = emulator_command(&emulator, &game.path, fullscreen);
+            (game, program, args)
         } else {
             let not_ready = || format!("Pulsa «Preparar» en {} para instalar lo que falta.", system.short_name);
             let retroarch = find_retroarch(&db).ok_or_else(not_ready)?;
             let preferred = db.station_setting(&core_key(&system.id)).map_err(|e| e.to_string())?;
             let directories = core_directories(&retroarch);
-            let (_, core) = active_core(system, preferred.as_deref(), |id| find_core(&directories, id))
+            let arch = engine::core_arch(&retroarch);
+            let (_, core) = active_core(system, preferred.as_deref(), |id| find_core(&directories, id, arch))
                 .ok_or_else(not_ready)?;
             let args = retroarch_args(&core, &game.path, fullscreen);
             (game, retroarch, args)
@@ -863,7 +983,13 @@ mod tests {
 
     #[test]
     fn android_offers_known_systems_and_names_its_cores() {
-        assert!(NOT_ON_ANDROID.iter().all(|id| find_system(id).is_some()));
+        assert!(NO_ANDROID_CORE.iter().all(|id| find_system(id).is_some()));
+        assert!(on_android(find_system("wii").unwrap()));
+        assert!(on_android(find_system("nes").unwrap()));
+        assert!(!on_android(find_system("ps3").unwrap()));
+        assert!(check_android_emulator("DuckStation", find_system("psx").unwrap()).is_ok());
+        assert!(check_android_emulator("DuckStation", find_system("psp").unwrap()).is_err());
+        assert!(check_android_emulator("RPCS3", find_system("ps3").unwrap()).is_err());
         assert_eq!(core_library("mupen64plus_next", true), "mupen64plus_next_gles3");
         assert_eq!(core_library("mupen64plus_next", false), "mupen64plus_next");
         let folder = tempfile::tempdir().unwrap();
@@ -902,14 +1028,14 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let dirs = vec![dir.path().to_path_buf()];
         let system = find_system("snes").unwrap();
-        assert!(active_core(system, None, |id| find_core(&dirs, id)).is_none());
+        assert!(active_core(system, None, |id| find_core(&dirs, id, std::env::consts::ARCH)).is_none());
         std::fs::write(dir.path().join(core_file_name("bsnes")), "x").unwrap();
-        assert_eq!(active_core(system, Some("snes9x"), |id| find_core(&dirs, id)).unwrap().0, "bsnes");
+        assert_eq!(active_core(system, Some("snes9x"), |id| find_core(&dirs, id, std::env::consts::ARCH)).unwrap().0, "bsnes");
         std::fs::write(dir.path().join(core_file_name("snes9x")), "x").unwrap();
-        assert_eq!(active_core(system, None, |id| find_core(&dirs, id)).unwrap().0, "snes9x");
-        assert_eq!(active_core(system, Some("bsnes"), |id| find_core(&dirs, id)).unwrap().0, "bsnes");
+        assert_eq!(active_core(system, None, |id| find_core(&dirs, id, std::env::consts::ARCH)).unwrap().0, "snes9x");
+        assert_eq!(active_core(system, Some("bsnes"), |id| find_core(&dirs, id, std::env::consts::ARCH)).unwrap().0, "bsnes");
         // A core of another system is ignored even if it was stored.
-        assert_eq!(active_core(system, Some("mgba"), |id| find_core(&dirs, id)).unwrap().0, "snes9x");
+        assert_eq!(active_core(system, Some("mgba"), |id| find_core(&dirs, id, std::env::consts::ARCH)).unwrap().0, "snes9x");
     }
 
     #[test]
@@ -924,6 +1050,47 @@ mod tests {
         assert_eq!(args("otro.exe", true), [rom]);
         assert_eq!(args("Cemu.exe", true), ["-f", "-g", rom]);
         assert_eq!(args("Dolphin.exe", false), ["-b", "-e", rom]);
+    }
+
+    #[test]
+    fn sandboxed_mac_emulators_get_the_game_from_the_system() {
+        let rom = "/Volumes/NAS/A & B (USA).z64";
+        let gopher = Path::new("/Volumes/SSD/Applications/Gopher64.app/Contents/MacOS/gopher64");
+        let duck = Path::new("/Applications/DuckStation.app/Contents/MacOS/DuckStation");
+        let (program, args) = emulator_command(gopher, rom, true);
+        if cfg!(target_os = "macos") {
+            assert_eq!(program, Path::new("/usr/bin/open"));
+            assert_eq!(args, ["-W", "-a", "/Volumes/SSD/Applications/Gopher64.app", rom]);
+        } else {
+            assert_eq!((program.as_path(), args), (gopher, vec!["--fullscreen".to_string(), rom.to_string()]));
+        }
+        let (program, args) = emulator_command(duck, rom, false);
+        assert_eq!((program.as_path(), args), (duck, vec!["-batch".to_string(), "--".to_string(), rom.to_string()]));
+    }
+
+    #[test]
+    fn bios_folder_of_a_mac_emulator_is_outside_its_bundle() {
+        let dir = tempfile::tempdir().unwrap();
+        let support = Some(dir.path());
+        let program = |name: &str| PathBuf::from(format!("/Applications/{name}.app/Contents/MacOS/{name}"));
+        assert_eq!(emulator_bios_folder(&program("DuckStation"), support), dir.path().join("DuckStation/bios"));
+        assert_eq!(emulator_bios_folder(&program("Dolphin"), support), Path::new("/Applications"));
+        std::fs::create_dir(dir.path().join("Dolphin")).unwrap();
+        assert_eq!(emulator_bios_folder(&program("Dolphin"), support), dir.path().join("Dolphin"));
+        assert_eq!(emulator_bios_folder(Path::new("/opt/emu/pcsx2-qt"), support), Path::new("/opt/emu"));
+    }
+
+    #[test]
+    fn the_app_store_edition_of_retroarch_is_rejected() {
+        let dir = tempfile::tempdir().unwrap();
+        let bundle = dir.path().join("RetroArch.app");
+        // With this name it is valid on every system.
+        let program = bundle.join("Contents/MacOS").join(if cfg!(windows) { "RetroArch.exe" } else { "RetroArch" });
+        std::fs::create_dir_all(program.parent().unwrap()).unwrap();
+        std::fs::write(&program, "x").unwrap();
+        assert!(is_retroarch_executable(&program));
+        std::fs::create_dir(bundle.join("Contents/_MASReceipt")).unwrap();
+        assert!(!is_retroarch_executable(&program));
     }
 
     #[test]
@@ -997,6 +1164,13 @@ mod tests {
         std::fs::write(programs.join("RetroArch"), "x").unwrap();
         let bundle = dir.path().join("RetroArch.app");
         assert_eq!(program_path(&bundle.to_string_lossy()), programs.join("RetroArch"));
+        let programs = dir.path().join("Gopher64.app/Contents/MacOS");
+        std::fs::create_dir_all(&programs).unwrap();
+        for name in ["aaa", "gopher64-cli", "gopher64"] {
+            std::fs::write(programs.join(name), "x").unwrap();
+        }
+        let bundle = dir.path().join("Gopher64.app");
+        assert_eq!(program_path(&bundle.to_string_lossy()), programs.join("gopher64"));
         assert_eq!(program_path("C:/a/snes9x.exe"), PathBuf::from("C:/a/snes9x.exe"));
     }
 }

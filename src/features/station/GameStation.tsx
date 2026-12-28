@@ -3,8 +3,8 @@ import type { FocusEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { invoke } from '@tauri-apps/api/core';
 import { ArrowLeft, Download, FolderOpen, FolderPlus, Gamepad2, Play, RefreshCw, Settings, SlidersHorizontal, Unlink } from 'lucide-react';
-import { pickAndroidFolder } from './android';
-import { AndroidAccess, AndroidBlackScreen, AndroidCoreGuide, useAndroidAccess } from './AndroidSetup';
+import { androidEmulators, pickAndroidFolder } from './android';
+import { AndroidAccess, AndroidBlackScreen, AndroidCoreGuide, AndroidEmulatorGuide, useAndroidAccess } from './AndroidSetup';
 import { ConsoleTile, countLabel } from './ConsoleTile';
 import { EmulatorSelect } from './EmulatorSelect';
 import { GameSheet, handleSheetPad, platformsOf } from './GameSheet';
@@ -62,6 +62,15 @@ const markFocused = (event: FocusEvent<HTMLElement>) =>
   event.currentTarget.closest('.game-card')?.classList.add('gamepad-focused');
 const clearFocused = (event: FocusEvent<HTMLElement>) =>
   event.currentTarget.closest('.game-card')?.classList.remove('gamepad-focused');
+
+function MacRetroArchNote() {
+  return (
+    <p className="station-hint is-warning">
+      En Mac usa RetroArch <strong>Universal (Metal)</strong>, el <strong>RetroArch_Metal.dmg</strong> de su web oficial. La
+      edición de la App Store no puede abrir los cores de PortStation, y la de Intel no carga los cores de Apple Silicon.
+    </p>
+  );
+}
 
 export const GameStation = forwardRef<GameStationHandle, Props>(function GameStation(
   { isTauri, searchQuery, isGameRunning, githubToken, consoles, onSelectConsole, version, onChooseConsoles, onCountsChange, onGameStarted, onOpenNativePort, onOpenUrl },
@@ -222,7 +231,7 @@ export const GameStation = forwardRef<GameStationHandle, Props>(function GameSta
     if (!system.ready) {
       closeSheet();
       onSelectConsole(system.console);
-      setError(`${system.shortName} todavía no está lista. ${android ? 'Instala su core' : system.cores.length ? 'Pulsa «Preparar»' : 'Elige su emulador'} y vuelve a intentarlo.`);
+      setError(`${system.shortName} todavía no está lista. ${android ? 'Prepara su emulador' : system.cores.length ? 'Pulsa «Preparar»' : 'Elige su emulador'} y vuelve a intentarlo.`);
       return;
     }
     await launch(game, onGameStarted);
@@ -294,7 +303,13 @@ export const GameStation = forwardRef<GameStationHandle, Props>(function GameSta
         </button>
       </div>
 
-      {android && <AndroidAccess access={access} onOpenUrl={onOpenUrl} />}
+      {android && (
+        <AndroidAccess
+          access={access}
+          needsRetroArch={!systems.some((system) => system.customEmulator)}
+          onOpenUrl={onOpenUrl}
+        />
+      )}
 
       {!android && !station.retroarchPath && !station.canInstallEngine && (
         <section className="station-panel station-setup" aria-label="Instalar RetroArch">
@@ -303,6 +318,7 @@ export const GameStation = forwardRef<GameStationHandle, Props>(function GameSta
             En este sistema se instala aparte, una sola vez. Después PortStation lo detecta, descarga el core de cada
             consola y abre los juegos desde aquí.
           </p>
+          {station.macos && <MacRetroArchNote />}
           <div className="station-actions">
             <button type="button" data-pad className="btn btn-primary btn-sm" onClick={() => onOpenUrl('https://www.retroarch.com/?page=platforms')}>
               <Download size={14} /> Descargar RetroArch
@@ -348,6 +364,9 @@ export const GameStation = forwardRef<GameStationHandle, Props>(function GameSta
                 onConfirm={() => void confirmCore(selected, guidedCore.id, true)}
               />
             )}
+            {station.macos && station.retroarchPath && !selected.ready && !selected.customEmulator && selected.cores.length > 0 && (
+              <MacRetroArchNote />
+            )}
             {!android && !selected.ready && !selected.customEmulator && selected.cores.length > 0 && (
               <button
                 type="button"
@@ -362,8 +381,9 @@ export const GameStation = forwardRef<GameStationHandle, Props>(function GameSta
 
           {selected.cores.length === 0 && !selected.customEmulator && (
             <p className="station-hint">
-              Esta consola no funciona con RetroArch: necesita {selected.emulators.map((emulator) => emulator.name).join(' o ')}.
-              Instálalo desde su web y elígelo abajo.
+              {selected.emulators.length > 0
+                ? `Esta consola no funciona con RetroArch${android ? ' en Android' : ''}: necesita ${selected.emulators.map((emulator) => emulator.name).join(' o ')}. Instálalo desde su web y elígelo abajo.`
+                : 'Todavía no conocemos un emulador de esta consola para tu sistema. Si tienes uno, elígelo abajo.'}
             </p>
           )}
           {!android && !station.retroarchPath && !selected.customEmulator && selected.cores.length > 0 && (
@@ -378,13 +398,14 @@ export const GameStation = forwardRef<GameStationHandle, Props>(function GameSta
           )}
 
           <div className="station-fields">
-            {!android && (
+            {(!android || selected.emulators.length > 0) && (
               <label>
                 <span>Emulador</span>
                 <EmulatorSelect
                   system={selected}
-                  detected={detected}
+                  detected={android ? androidEmulators([selected]) : detected}
                   disabled={!!busy}
+                  android={android}
                   onChoose={(path) => void chooseEmulator(selected, path)}
                 />
               </label>
@@ -474,21 +495,22 @@ export const GameStation = forwardRef<GameStationHandle, Props>(function GameSta
               ))}
             {!android && (selected.customEmulator || selected.cores.length > 0) && (
               <button type="button" data-pad className="btn btn-secondary btn-sm" onClick={() => void invoke('open_bios_folder', { systemId: selected.id }).catch((err) => setError(String(err)))}>
-                <FolderOpen size={14} /> {selected.customEmulator ? 'Abrir carpeta del emulador' : 'Abrir carpeta de BIOS y keys'}
+                <FolderOpen size={14} /> {!selected.customEmulator ? 'Abrir carpeta de BIOS y keys' : station.macos ? 'Abrir carpeta de datos y BIOS' : 'Abrir carpeta del emulador'}
               </button>
             )}
           </div>
-          {android && selected.ready && !pending && (
+          {android && selected.customEmulator && <AndroidEmulatorGuide system={selected} onOpenUrl={onOpenUrl} />}
+          {android && selected.ready && !selected.customEmulator && !pending && (
             <AndroidBlackScreen
               retroarch={access.retroarch}
               disabled={!!busy}
               onReinstall={() => selected.activeCore && void confirmCore(selected, selected.activeCore, false)}
             />
           )}
-          {android && selected.biosNote && (
+          {android && selected.biosNote && !selected.customEmulator && selected.cores.length > 0 && (
             <p className="station-hint">En este dispositivo, la carpeta de BIOS es <strong>RetroArch/system</strong>.</p>
           )}
-          {selected.biosNote && !selected.customEmulator && <p className="station-hint">{selected.biosNote}</p>}
+          {selected.biosNote && !selected.customEmulator && (!android || selected.cores.length > 0) && <p className="station-hint">{selected.biosNote}</p>}
           </div>
         </details>
       )}

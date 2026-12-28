@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Check, Download, ExternalLink, FolderOpen, RefreshCw } from 'lucide-react';
-import { androidBridge } from './android';
+import { androidBridge, androidEmulatorPackage } from './android';
 import type { StationCore, StationSystem } from './types';
 
 const readAccess = () => ({
@@ -26,8 +26,8 @@ export function useAndroidAccess(enabled: boolean) {
 }
 
 /** First steps, only shown until both are done. */
-export function AndroidAccess({ access, onOpenUrl }: { access: ReturnType<typeof readAccess>; onOpenUrl: (url: string) => void }) {
-  if (access.retroarch && access.storage) return null;
+export function AndroidAccess({ access, needsRetroArch, onOpenUrl }: { access: ReturnType<typeof readAccess>; needsRetroArch: boolean; onOpenUrl: (url: string) => void }) {
+  if ((access.retroarch || !needsRetroArch) && access.storage) return null;
   return (
     <section className="station-panel station-setup" aria-label="Preparar Game Station">
       <h2>Antes de jugar</h2>
@@ -50,6 +50,32 @@ export function AndroidAccess({ access, onOpenUrl }: { access: ReturnType<typeof
         </li>
       </ol>
     </section>
+  );
+}
+
+/** Other emulators keep their own BIOS, controls and list of folders. */
+export function AndroidEmulatorGuide({ system, onOpenUrl }: { system: StationSystem; onOpenUrl: (url: string) => void }) {
+  const emulator = system.emulators.find((item) => item.name === system.customEmulator);
+  if (!emulator) return null;
+  const installed = androidEmulatorPackage(system, emulator.name);
+  return (
+    <div className="station-core-guide">
+      <p className="station-hint">
+        {installed
+          ? `Abre ${emulator.name} una vez para configurar el mando y la BIOS, si la pide. Añade allí también tu carpeta de juegos: hace falta para los que tienen varios archivos, como .cue con .bin.`
+          : `${emulator.name} no está instalado en este dispositivo.`}
+      </p>
+      <div className="station-actions">
+        <button
+          type="button"
+          data-pad
+          className="btn btn-secondary btn-sm"
+          onClick={() => (installed ? androidBridge()?.launchPackage?.(installed) : onOpenUrl(emulator.url))}
+        >
+          {installed ? <ExternalLink size={14} /> : <Download size={14} />} {installed ? 'Abrir' : 'Descargar'} {emulator.name}
+        </button>
+      </div>
+    </div>
   );
 }
 

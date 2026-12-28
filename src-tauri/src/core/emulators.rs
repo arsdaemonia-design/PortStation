@@ -34,6 +34,52 @@ pub struct EmulatorDefinition {
     /// Written before the game. `{fullscreen}` stands for `fullscreen_args`, if wanted.
     pub args: Vec<String>,
     pub fullscreen_args: Vec<String>,
+    /// Its sandbox on macOS only reads the games that the system hands over, so it is
+    /// opened like a document and gets no arguments.
+    #[serde(default)]
+    pub mac_open: bool,
+    /// Its BIOS folder on macOS, inside "Application Support".
+    #[serde(default)]
+    pub mac_bios: Option<String>,
+    /// How its Android app opens a game, if there is one.
+    #[serde(default)]
+    pub android: Option<AndroidLaunch>,
+    /// Systems it was never published for, as in `std::env::consts::OS`.
+    #[serde(default)]
+    pub not_on: Vec<String>,
+}
+
+/// How MainActivity.kt hands a game over to another Android app.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct AndroidLaunch {
+    pub url: String,
+    /// "package/activity", in order of preference: some have several editions.
+    pub activities: Vec<String>,
+    pub action: Option<String>,
+    /// Extra that receives the game; without it, the game is the data of the intent.
+    pub game: Option<String>,
+    #[serde(default)]
+    pub flags: HashMap<String, bool>,
+    /// Closes the game that was open instead of going back to it.
+    #[serde(default)]
+    pub restart: bool,
+}
+
+impl EmulatorDefinition {
+    /// Where to get the edition for this system.
+    pub fn download_url(&self) -> &str {
+        match &self.android {
+            Some(android) if cfg!(target_os = "android") => &android.url,
+            _ => &self.url,
+        }
+    }
+
+    pub fn runs_here(&self) -> bool {
+        if cfg!(target_os = "android") {
+            return self.android.is_some();
+        }
+        !self.not_on.iter().any(|os| os == std::env::consts::OS)
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -63,10 +109,25 @@ struct EmulatorsDb {
     emulators: Vec<EmulatorDefinition>,
 }
 
+/// On Apple Silicon the default renderer of Mupen64Plus-Next only showed a black screen.
+const MAC_N64_CORE: &str = "parallel_n64";
+
+/// Moves a core to the front, so it is the one used unless the user chooses another.
+fn prefer_core(systems: &mut [SystemDefinition], system_id: &str, core_id: &str) {
+    if let Some(system) = systems.iter_mut().find(|system| system.id == system_id) {
+        system.cores.sort_by_key(|core| core.id != core_id);
+    }
+}
+
 fn database() -> &'static EmulatorsDb {
     static DATABASE: std::sync::OnceLock<EmulatorsDb> = std::sync::OnceLock::new();
     DATABASE.get_or_init(|| {
-        serde_json::from_str(EMULATORS_DB).expect("embedded emulators_db.json is valid")
+        let mut database: EmulatorsDb =
+            serde_json::from_str(EMULATORS_DB).expect("embedded emulators_db.json is valid");
+        if cfg!(target_os = "macos") {
+            prefer_core(&mut database.systems, "n64", MAC_N64_CORE);
+        }
+        database
     })
 }
 
@@ -469,9 +530,24 @@ mod tests {
             assert!(system.extensions.iter().all(|ext| *ext == ext.to_lowercase()));
         }
         for emulator in emulators() {
+            assert!(emulator.not_on.iter().all(|os| ["windows", "macos", "linux"].contains(&os.as_str())));
+            assert!(emulator.mac_bios.iter().all(|folder| !folder.starts_with('/') && !folder.contains("..")));
             assert!(emulator.url.starts_with("https://"));
             assert!(emulator.systems.iter().all(|id| ids.contains(id)), "{}", emulator.name);
         }
+    }
+
+    #[test]
+    fn a_preferred_core_goes_first() {
+        let mut systems = systems().to_vec();
+        let ids = |systems: &[SystemDefinition]| -> Vec<String> {
+            let system = systems.iter().find(|system| system.id == "n64").unwrap();
+            system.cores.iter().map(|core| core.id.clone()).collect()
+        };
+        prefer_core(&mut systems, "n64", "mupen64plus_next");
+        assert_eq!(ids(&systems), ["mupen64plus_next", "parallel_n64"]);
+        prefer_core(&mut systems, "n64", MAC_N64_CORE);
+        assert_eq!(ids(&systems), ["parallel_n64", "mupen64plus_next"]);
     }
 
     #[test]
@@ -481,6 +557,8 @@ mod tests {
         assert_eq!(name("pcsx2-qt.exe"), Some("PCSX2"));
         assert_eq!(name("Dolphin.exe"), Some("Dolphin"));
         assert_eq!(name("xenia_canary.exe"), Some("Xenia"));
+        assert_eq!(name("Gopher64.app"), Some("gopher64"));
+        assert_eq!(name("gopher64-windows-x86_64.exe"), Some("gopher64"));
         assert_eq!(name("notepad.exe"), None);
     }
 

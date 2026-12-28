@@ -212,8 +212,60 @@ pub fn install_engine(dirs: &EngineDirs, progress: Progress) -> Result<(), Strin
     result
 }
 
-fn core_platform() -> Option<&'static str> {
-    match (std::env::consts::OS, std::env::consts::ARCH) {
+/// Processors a macOS program or library was built for. Empty when it is not one.
+fn mach_architectures(path: &Path) -> Vec<&'static str> {
+    const MAX_SLICES: usize = 16;
+    let mut header = Vec::new();
+    let Ok(file) = std::fs::File::open(path) else {
+        return Vec::new();
+    };
+    if file.take(8 + 32 * MAX_SLICES as u64).read_to_end(&mut header).is_err() {
+        return Vec::new();
+    }
+    let word = |at: usize| header.get(at..at + 4).map(|bytes| [bytes[0], bytes[1], bytes[2], bytes[3]]);
+    let name = |cpu: u32| match cpu {
+        0x0100_0007 => Some("x86_64"),
+        0x0100_000c => Some("aarch64"),
+        _ => None,
+    };
+    let Some(magic) = word(0) else {
+        return Vec::new();
+    };
+    // A universal file starts with a big-endian list; a plain one is little-endian.
+    let entry_size = match u32::from_be_bytes(magic) {
+        0xcafe_babe => 20,
+        0xcafe_babf => 32,
+        0xcffa_edfe => return word(4).and_then(|cpu| name(u32::from_le_bytes(cpu))).into_iter().collect(),
+        _ => return Vec::new(),
+    };
+    let slices = word(4).map_or(0, u32::from_be_bytes) as usize;
+    (0..slices.min(MAX_SLICES))
+        .filter_map(|slice| name(u32::from_be_bytes(word(8 + slice * entry_size)?)))
+        .collect()
+}
+
+/// Processor that the cores must be built for. An Intel RetroArch also runs on Apple
+/// Silicon, but then it can only load Intel cores.
+pub fn core_arch(retroarch: &Path) -> &'static str {
+    let host = std::env::consts::ARCH;
+    if !cfg!(target_os = "macos") {
+        return host;
+    }
+    let supported = mach_architectures(retroarch);
+    if supported.contains(&host) { host } else { supported.first().copied().unwrap_or(host) }
+}
+
+/// Whether a core can be loaded by a RetroArch running as `arch`.
+pub fn core_matches(core: &Path, arch: &str) -> bool {
+    if !cfg!(target_os = "macos") {
+        return true;
+    }
+    let supported = mach_architectures(core);
+    supported.is_empty() || supported.contains(&arch)
+}
+
+fn core_platform(arch: &str) -> Option<&'static str> {
+    match (std::env::consts::OS, arch) {
         ("windows", "x86_64") => Some("windows/x86_64"),
         ("linux", "x86_64") => Some("linux/x86_64"),
         ("macos", "aarch64") => Some("apple/osx/arm64"),
@@ -252,8 +304,8 @@ fn unpack_core(zip_bytes: &[u8], file_name: &str, crc: u32) -> Result<Vec<u8>, S
 }
 
 /// `file_name` comes from the embedded system list, e.g. `snes9x_libretro.dll`.
-pub fn install_core(dirs: &EngineDirs, file_name: &str, progress: Progress) -> Result<(), String> {
-    let platform = core_platform().ok_or("No hay cores oficiales para este sistema.")?;
+pub fn install_core(dirs: &EngineDirs, file_name: &str, arch: &str, progress: Progress) -> Result<(), String> {
+    let platform = core_platform(arch).ok_or("No hay cores oficiales para este sistema.")?;
     create_data_folders(dirs)?;
     download_core(platform, file_name, &dirs.cores(), progress)
 }
@@ -475,6 +527,38 @@ mod tests {
         }
         for bad in ["../a", "/etc/a", "C:\\a", "a/../../b", "a:b", ""] {
             assert!(safe_relative_path(bad).is_none(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn mac_processors_are_read_from_the_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = |name: &str, words: &[[u8; 4]]| {
+            let path = dir.path().join(name);
+            std::fs::write(&path, words.concat()).unwrap();
+            path
+        };
+        let (intel, arm) = (0x0100_0007u32, 0x0100_000cu32);
+        let thin = |name: &str, cpu: u32| file(name, &[0xfeed_facfu32.to_le_bytes(), cpu.to_le_bytes()]);
+        let slice = |cpu: u32| [cpu.to_be_bytes(), [0; 4], [0; 4], [0; 4], [0; 4]];
+        let mut words = vec![0xcafe_babeu32.to_be_bytes(), 2u32.to_be_bytes()];
+        words.extend(slice(intel));
+        words.extend(slice(arm));
+        let universal = file("universal", &words);
+        let (intel, arm) = (thin("intel", intel), thin("arm", arm));
+
+        assert_eq!(mach_architectures(&intel), ["x86_64"]);
+        assert_eq!(mach_architectures(&arm), ["aarch64"]);
+        assert_eq!(mach_architectures(&universal), ["x86_64", "aarch64"]);
+        assert!(mach_architectures(&file("text", &[*b"text"])).is_empty());
+        assert!(mach_architectures(&file("cut", &[0xcafe_babeu32.to_be_bytes(), [0xff; 4]])).is_empty());
+        assert!(mach_architectures(&dir.path().join("missing")).is_empty());
+
+        assert_eq!(core_arch(&universal), std::env::consts::ARCH);
+        if cfg!(target_os = "macos") {
+            assert_eq!(core_arch(&intel), "x86_64");
+            assert!(core_matches(&intel, "x86_64") && core_matches(&universal, "x86_64"));
+            assert!(!core_matches(&arm, "x86_64"));
         }
     }
 

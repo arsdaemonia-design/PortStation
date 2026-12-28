@@ -2268,14 +2268,21 @@ fn pick_executable(
 ) -> Result<Option<String>, String> {
     use tauri_plugin_dialog::DialogExt;
     #[allow(unused_mut)]
-    let mut builder = app
-        .dialog()
-        .file()
-        .add_filter(
-            "Ejecutables (*.exe, *.bat, *.cmd, *.AppImage, *.sh, *.elf)",
-            &["exe", "bat", "cmd", "AppImage", "appimage", "sh", "bin", "elf"],
-        )
-        .add_filter("Todos los archivos (incluye binarios ELF sin extensión)", &["*"]);
+    let mut builder = app.dialog().file();
+    // On macOS a filter would leave the applications (.app) out.
+    #[cfg(target_os = "macos")]
+    {
+        builder = builder.set_directory("/Applications");
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        builder = builder
+            .add_filter(
+                "Ejecutables (*.exe, *.bat, *.cmd, *.AppImage, *.sh, *.elf)",
+                &["exe", "bat", "cmd", "AppImage", "appimage", "sh", "bin", "elf"],
+            )
+            .add_filter("Todos los archivos (incluye binarios ELF sin extensión)", &["*"]);
+    }
     #[cfg(desktop)]
     if let Some(ref d) = default_path {
         let expanded = expand_tilde_path(d);

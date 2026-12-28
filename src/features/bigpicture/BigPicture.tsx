@@ -277,6 +277,9 @@ export const BigPicture = forwardRef<BigPictureHandle, Props>(function BigPictur
             </div>
             {!open.ready && (
               <div className="big-empty">
+                {station.station?.macos && open.cores.length > 0 && !open.customEmulator && (
+                  <p>En Mac usa RetroArch Universal (Metal) de su web oficial, no el de la App Store ni el de Intel.</p>
+                )}
                 {canPrepare ? (
                   <button type="button" data-pad className="big-button is-main" disabled={!!station.busy} onClick={() => void station.prepare(open)}>
                     <Download size={22} /> Preparar {open.shortName}
