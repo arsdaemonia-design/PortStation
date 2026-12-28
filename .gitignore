@@ -32,7 +32,15 @@ PORTSTATION_*.md
 portstation_*.md
 SESION_*.md
 *.pdf
-docs/
+# docs/ holds the public website; anything else in it stays local
+docs/*
+!docs/.nojekyll
+!docs/index.html
+!docs/estilo.css
+!docs/sitio.js
+!docs/catalogo.js
+!docs/fuentes/
+!docs/img/
 parse_*.py
 generate_icon.py
 
