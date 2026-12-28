@@ -21,9 +21,13 @@ pub struct PadPlusStatus {
 }
 
 fn is_padplus_executable(path: &Path) -> bool {
-    path.file_name()
-        .is_some_and(|name| name.to_string_lossy().eq_ignore_ascii_case(EXECUTABLE))
-        && path.is_file()
+    let Some(raw) = path.file_name().map(|n| n.to_string_lossy().to_lowercase()) else {
+        return false;
+    };
+    let valid_name = raw == "pad+.exe"
+        || raw == "padplus.exe"
+        || (raw.ends_with(".exe") && (raw.starts_with("pad+-") || raw.starts_with("padplus-")));
+    valid_name && path.is_file()
 }
 
 /// `reg query` prints `    PADPlus    REG_SZ    "C:\...\PAD+.exe" --minimized`.
@@ -45,14 +49,18 @@ fn path_from_windows_startup() -> Option<PathBuf> {
     parse_run_entry(&String::from_utf8_lossy(&output.stdout))
 }
 
-fn is_running() -> bool {
+fn is_running(exe_path: Option<&Path>) -> bool {
+    let image_name = exe_path
+        .and_then(|p| p.file_name())
+        .map(|n| n.to_string_lossy().to_string())
+        .unwrap_or_else(|| EXECUTABLE.to_string());
     crate::hidden_command("tasklist.exe")
-        .args(["/FI", &format!("IMAGENAME eq {EXECUTABLE}"), "/FO", "CSV", "/NH"])
+        .args(["/FI", &format!("IMAGENAME eq {image_name}"), "/FO", "CSV", "/NH"])
         .output()
         .is_ok_and(|output| {
             String::from_utf8_lossy(&output.stdout)
                 .to_lowercase()
-                .contains(&EXECUTABLE.to_lowercase())
+                .contains(&image_name.to_lowercase())
         })
 }
 
@@ -80,10 +88,11 @@ fn read_status(state: &State<AppState>) -> Result<PadPlusStatus, String> {
         return Ok(PadPlusStatus { supported: false, path: None, running: false, auto_start: false });
     }
     let (saved, auto_start) = read_settings(state)?;
+    let found = find_padplus(saved);
     Ok(PadPlusStatus {
         supported: true,
-        path: find_padplus(saved).map(|path| path.to_string_lossy().to_string()),
-        running: is_running(),
+        running: is_running(found.as_deref()),
+        path: found.map(|path| path.to_string_lossy().to_string()),
         auto_start,
     })
 }
@@ -111,7 +120,7 @@ pub(crate) fn start_before_game(app: &tauri::AppHandle) {
     let Some(path) = find_padplus(saved) else {
         return;
     };
-    if is_running() {
+    if is_running(Some(&path)) {
         return;
     }
     match start(&path, true) {
@@ -129,7 +138,7 @@ pub fn get_padplus_status(state: State<AppState>) -> Result<PadPlusStatus, Strin
 #[tauri::command(async)]
 pub fn set_padplus_path(state: State<AppState>, path: String) -> Result<PadPlusStatus, String> {
     if !is_padplus_executable(Path::new(&path)) {
-        return Err("Selecciona el archivo PAD+.exe.".to_string());
+        return Err("Selecciona el ejecutable de PAD+ (PAD+.exe o PADPlus.exe).".to_string());
     }
     save_setting(&state, PATH_KEY, &path)?;
     read_status(&state)
@@ -144,8 +153,8 @@ pub fn set_padplus_auto_start(state: State<AppState>, enabled: bool) -> Result<P
 #[tauri::command(async)]
 pub fn open_padplus(state: State<AppState>) -> Result<PadPlusStatus, String> {
     let (saved, _) = read_settings(&state)?;
-    let path = find_padplus(saved).ok_or("No se encontró PAD+. Selecciona PAD+.exe.")?;
-    if !is_running() {
+    let path = find_padplus(saved).ok_or("No se encontró PAD+. Selecciona PAD+.exe o PADPlus.exe.")?;
+    if !is_running(Some(&path)) {
         start(&path, false)?;
     }
     read_status(&state)
@@ -167,9 +176,15 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let other = dir.path().join("otro.exe");
         let padplus = dir.path().join("PAD+.exe");
+        let padplus_alt = dir.path().join("PADPlus.exe");
+        let padplus_ver = dir.path().join("PADPlus-v1.1.0.exe");
         std::fs::write(&other, "x").unwrap();
         std::fs::write(&padplus, "x").unwrap();
+        std::fs::write(&padplus_alt, "x").unwrap();
+        std::fs::write(&padplus_ver, "x").unwrap();
         assert!(!is_padplus_executable(&other));
         assert!(is_padplus_executable(&padplus));
+        assert!(is_padplus_executable(&padplus_alt));
+        assert!(is_padplus_executable(&padplus_ver));
     }
 }

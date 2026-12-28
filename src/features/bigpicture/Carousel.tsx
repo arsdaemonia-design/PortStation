@@ -42,6 +42,7 @@ export function ConsoleWheel({ items, selectedId, onSelect, onOpen }: {
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const pressed = useRef<number | null>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
   const lastStep = useRef(0);
   const index = Math.max(0, items.findIndex((item) => item.id === selectedId));
   const selected = items[index];
@@ -62,7 +63,27 @@ export function ConsoleWheel({ items, selectedId, onSelect, onOpen }: {
   };
 
   return (
-    <div className="wheel" ref={rootRef} style={{ '--box': selected.accent } as CSSProperties} onWheel={onWheel}>
+    <div
+      className="wheel"
+      ref={rootRef}
+      style={{ '--box': selected.accent } as CSSProperties}
+      onWheel={onWheel}
+      onTouchStart={(event) => {
+        const touch = event.touches[0];
+        if (touch) touchStart.current = { x: touch.clientX, y: touch.clientY };
+      }}
+      onTouchEnd={(event) => {
+        const start = touchStart.current;
+        const touch = event.changedTouches[0];
+        touchStart.current = null;
+        if (!start || !touch || !rootRef.current) return;
+        const dx = touch.clientX - start.x;
+        const dy = touch.clientY - start.y;
+        if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
+          stepWheel(rootRef.current, dx < 0 ? 1 : -1);
+        }
+      }}
+    >
       <div className="wheel-covers" aria-hidden="true">
         {selected.covers.map((cover) => <img key={cover} src={cover} alt="" onError={hideBroken} />)}
       </div>
@@ -82,10 +103,11 @@ export function ConsoleWheel({ items, selectedId, onSelect, onOpen }: {
                 onPointerDown={() => { pressed.current = index; }}
                 onFocus={() => onSelect(item.id)}
                 onClick={() => {
-                  // With the mouse, the first click only brings a console to the centre.
+                  // With the mouse or touch, the first click only brings a console to the centre.
                   const wasCentred = pressed.current === null || pressed.current === position;
                   pressed.current = null;
                   if (wasCentred) onOpen(item.id);
+                  else onSelect(item.id);
                 }}
               >
                 {icon ? <img src={icon} alt="" draggable={false} /> : <span>{item.shortName}</span>}

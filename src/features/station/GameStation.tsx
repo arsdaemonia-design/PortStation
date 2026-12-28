@@ -263,6 +263,22 @@ export const GameStation = forwardRef<GameStationHandle, Props>(function GameSta
     if (path) await updatePadplus('set_padplus_path', { path });
   };
 
+  const launchOrLocatePadplus = async () => {
+    if (padplus?.path) {
+      await updatePadplus('open_padplus');
+      return;
+    }
+    const path = await invoke<string | null>('pick_executable', { defaultPath: null });
+    if (!path) return;
+    setError(null);
+    try {
+      await invoke<PadPlusStatus>('set_padplus_path', { path });
+      setPadplus(await invoke<PadPlusStatus>('open_padplus'));
+    } catch (err) {
+      setError(String(err));
+    }
+  };
+
   if (!isTauri) {
     return (
       <div className="empty-state">
@@ -306,7 +322,7 @@ export const GameStation = forwardRef<GameStationHandle, Props>(function GameSta
       {android && (
         <AndroidAccess
           access={access}
-          needsRetroArch={!systems.some((system) => system.customEmulator)}
+          needsRetroArch={systems.some((system) => system.visible && !system.customEmulator && system.cores.length > 0)}
           onOpenUrl={onOpenUrl}
         />
       )}
@@ -644,6 +660,11 @@ export const GameStation = forwardRef<GameStationHandle, Props>(function GameSta
                   ? 'PAD+ está conectado y ahora mismo cerrado.'
                   : 'Convierte Joy-Con, mandos Pro y DirectInput en mandos de Xbox para cualquier juego.'}
             </p>
+            {padplus.path && (
+              <p className="station-hint" style={{ wordBreak: 'break-all', marginTop: '0.25rem' }}>
+                <code>{padplus.path}</code>
+              </p>
+            )}
           </div>
           {padplus.path && (
             <label className="station-check">
@@ -656,13 +677,17 @@ export const GameStation = forwardRef<GameStationHandle, Props>(function GameSta
             </label>
           )}
           <div className="station-actions">
-            {padplus.path && !padplus.running && (
-              <button type="button" data-pad className="btn btn-secondary btn-sm" onClick={() => void updatePadplus('open_padplus')}>
-                <Gamepad2 size={14} /> Abrir PAD+
-              </button>
-            )}
+            <button
+              type="button"
+              data-pad
+              className="btn btn-primary btn-sm"
+              disabled={padplus.running}
+              onClick={() => void launchOrLocatePadplus()}
+            >
+              <Gamepad2 size={14} /> {padplus.running ? 'PAD+ abierto' : 'Abrir PAD+'}
+            </button>
             <button type="button" data-pad className="btn btn-secondary btn-sm" onClick={() => void locatePadplus()}>
-              <FolderOpen size={14} /> {padplus.path ? 'Cambiar ubicación' : 'Conectar PAD+'}
+              <FolderOpen size={14} /> {padplus.path ? 'Cambiar .exe' : 'Seleccionar PAD+.exe'}
             </button>
           </div>
           </div>

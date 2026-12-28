@@ -3876,6 +3876,7 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "reads developer-local E:/Games/Ports directory"]
     fn test_scan_real_ports_directory() {
         let ports_dir = Path::new("E:/Games/Ports");
         if !ports_dir.exists() {

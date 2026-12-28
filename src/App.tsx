@@ -1235,6 +1235,8 @@ export const App: React.FC = () => {
   const [batchProgress, setBatchProgress] = useState<{ current: number; total: number; currentTitle?: string } | null>(null);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('library');
   const [stationVersion, setStationVersion] = useState(0);
+  const [padplusStatus, setPadplusStatus] = useState<{ supported: boolean; path: string | null; running: boolean; autoStart: boolean } | null>(null);
+  const [padplusError, setPadplusError] = useState<string | null>(null);
   const [bigPicture, setBigPicture] = useState<boolean>(() => settings.bigPictureOnStart === true);
   const bigPictureRef = useRef<BigPictureHandle>(null);
   const wasBigPicture = useRef(false);
@@ -1256,7 +1258,78 @@ export const App: React.FC = () => {
   const rootsOnOpen = useRef('');
   useEffect(() => {
     if (showSettingsModal) rootsOnOpen.current = roots.map((root) => root.path).join('|');
-  }, [showSettingsModal]);
+    if (isTauri && showSettingsModal) {
+      invoke<{ supported: boolean; path: string | null; running: boolean; autoStart: boolean }>('get_padplus_status')
+        .then(setPadplusStatus)
+        .catch(() => {});
+    }
+  }, [showSettingsModal, isTauri]);
+
+  useEffect(() => {
+    if (!isTauri) return;
+    invoke<{ supported: boolean; path: string | null; running: boolean; autoStart: boolean }>('get_padplus_status')
+      .then(setPadplusStatus)
+      .catch(() => {});
+  }, [isTauri]);
+
+  const handlePickPadPlusExe = async (andOpen = false) => {
+    if (!isTauri) return;
+    setPadplusError(null);
+    try {
+      const picked = await invoke<string | null>('pick_executable', {
+        defaultPath: padplusStatus?.path || null,
+      });
+      if (!picked) return;
+      const updated = await invoke<{ supported: boolean; path: string | null; running: boolean; autoStart: boolean }>(
+        'set_padplus_path',
+        { path: picked }
+      );
+      setPadplusStatus(updated);
+      if (andOpen) {
+        const opened = await invoke<{ supported: boolean; path: string | null; running: boolean; autoStart: boolean }>('open_padplus');
+        setPadplusStatus(opened);
+        setLaunchMessage('PAD+ iniciado.');
+        setTimeout(() => setLaunchMessage(null), 3500);
+      }
+    } catch (err) {
+      setPadplusError(String(err));
+      setLaunchMessage(`PAD+: ${err}`);
+      setTimeout(() => setLaunchMessage(null), 4500);
+    }
+  };
+
+  const handleOpenOrPickPadPlus = async () => {
+    if (!isTauri) return;
+    setPadplusError(null);
+    if (!padplusStatus?.path) {
+      await handlePickPadPlusExe(true);
+      return;
+    }
+    try {
+      const opened = await invoke<{ supported: boolean; path: string | null; running: boolean; autoStart: boolean }>('open_padplus');
+      setPadplusStatus(opened);
+      setLaunchMessage(opened.running ? 'PAD+ ya está abierto.' : 'PAD+ iniciado.');
+      setTimeout(() => setLaunchMessage(null), 3500);
+    } catch (err) {
+      setPadplusError(String(err));
+      setLaunchMessage(`PAD+: ${err}`);
+      setTimeout(() => setLaunchMessage(null), 4500);
+    }
+  };
+
+  const handleTogglePadPlusAutoStart = async (enabled: boolean) => {
+    if (!isTauri) return;
+    setPadplusError(null);
+    try {
+      const updated = await invoke<{ supported: boolean; path: string | null; running: boolean; autoStart: boolean }>(
+        'set_padplus_auto_start',
+        { enabled }
+      );
+      setPadplusStatus(updated);
+    } catch (err) {
+      setPadplusError(String(err));
+    }
+  };
   const [batchHealthReport, setBatchHealthReport] = useState<BatchHealthReport | null>(null);
   const [showOtherPlatformAssets, setShowOtherPlatformAssets] = useState<boolean>(false);
   const [showAuxiliaryAssets, setShowAuxiliaryAssets] = useState<boolean>(false);
@@ -3861,6 +3934,24 @@ export const App: React.FC = () => {
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
+
+            {isTauri && padplusStatus?.supported && (
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => void handleOpenOrPickPadPlus()}
+                title={
+                  padplusStatus.running
+                    ? 'PAD+ abierto'
+                    : padplusStatus.path
+                      ? `Abrir PAD+ (${padplusStatus.path})`
+                      : 'Seleccionar PAD+.exe y abrir'
+                }
+              >
+                <Gamepad2 size={15} style={padplusStatus.running ? { color: '#34d399' } : undefined} />
+                <span>PAD+</span>
+              </button>
+            )}
 
             <button
               type="button"
@@ -6468,6 +6559,80 @@ export const App: React.FC = () => {
                       <FolderOpen size={14} /> Explorar carpeta...
                     </button>
                   </div>
+                </div>
+              )}
+
+              {isTauri && padplusStatus?.supported && (
+                <div className="settings-section">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                    <label className="settings-label">🎮 PAD+ (Mandos Switch, Switch 2 y DirectInput)</label>
+                    <span
+                      style={{
+                        fontSize: '0.7rem',
+                        fontWeight: 600,
+                        padding: '0.15rem 0.5rem',
+                        borderRadius: '999px',
+                        background: padplusStatus.running
+                          ? 'rgba(16, 185, 129, 0.18)'
+                          : padplusStatus.path
+                            ? 'rgba(56, 189, 248, 0.16)'
+                            : 'rgba(148, 163, 184, 0.14)',
+                        color: padplusStatus.running
+                          ? '#34d399'
+                          : padplusStatus.path
+                            ? '#7dd3fc'
+                            : '#94a3b8',
+                      }}
+                    >
+                      {padplusStatus.running ? 'Abierto' : padplusStatus.path ? 'Vinculado' : 'Sin vincular'}
+                    </span>
+                  </div>
+                  <p className="settings-desc">
+                    Elige tu ejecutable de PAD+ para abrirlo desde PortStation o antes de iniciar cualquier juego.
+                  </p>
+                  <p className="settings-desc" style={{ wordBreak: 'break-all', marginTop: '0.2rem' }}>
+                    {padplusStatus.path ? <code>{padplusStatus.path}</code> : 'Ningún ejecutable seleccionado.'}
+                  </p>
+                  {padplusError && (
+                    <p style={{ fontSize: '0.76rem', color: '#f87171', margin: '0.35rem 0 0' }}>
+                      {padplusError}
+                    </p>
+                  )}
+                  <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.55rem' }}>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => void handleOpenOrPickPadPlus()}
+                    >
+                      <Gamepad2 size={14} /> Abrir PAD+
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => void handlePickPadPlusExe(false)}
+                    >
+                      <FolderOpen size={14} /> {padplusStatus.path ? 'Cambiar PAD+.exe' : 'Seleccionar PAD+.exe'}
+                    </button>
+                    {!padplusStatus.path && (
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        onClick={() => handleOpenBrowser('https://github.com/arsdaemonia-design/PADPlus/releases')}
+                      >
+                        <Download size={14} /> Descargar PAD+
+                      </button>
+                    )}
+                  </div>
+                  {padplusStatus.path && (
+                    <label className="interface-popover-check" style={{ marginTop: '0.55rem' }}>
+                      <input
+                        type="checkbox"
+                        checked={padplusStatus.autoStart}
+                        onChange={(e) => void handleTogglePadPlusAutoStart(e.target.checked)}
+                      />
+                      <span>Abrir PAD+ automáticamente antes de iniciar cualquier juego (ports y emuladores)</span>
+                    </label>
+                  )}
                 </div>
               )}
 

@@ -142,8 +142,11 @@ pub fn emulators() -> &'static [EmulatorDefinition] {
 /// Recognizes a standalone emulator by the name of its program.
 pub fn identify_emulator(program: &Path) -> Option<&'static EmulatorDefinition> {
     let name = program.file_name()?.to_string_lossy().to_lowercase();
-    // On Linux "dolphin" is also the file manager of KDE.
-    if cfg!(target_os = "linux") && name == "dolphin" {
+    let in_mac_bundle = program
+        .ancestors()
+        .any(|folder| folder.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("app")));
+    // On Linux "dolphin" is also the file manager of KDE (never inside a macOS .app bundle).
+    if cfg!(target_os = "linux") && name == "dolphin" && !in_mac_bundle {
         return None;
     }
     emulators()
@@ -559,6 +562,10 @@ mod tests {
         assert_eq!(name("xenia_canary.exe"), Some("Xenia"));
         assert_eq!(name("Gopher64.app"), Some("gopher64"));
         assert_eq!(name("gopher64-windows-x86_64.exe"), Some("gopher64"));
+        assert_eq!(name("/Applications/Dolphin.app/Contents/MacOS/Dolphin"), Some("Dolphin"));
+        if cfg!(target_os = "linux") {
+            assert_eq!(name("/usr/bin/dolphin"), None);
+        }
         assert_eq!(name("notepad.exe"), None);
     }
 
