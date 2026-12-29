@@ -14,11 +14,11 @@ Un **port nativo** es un juego de consola que la comunidad ha recompilado o rees
 
 | Sistema | Archivo | Tamaño |
 |---|---|---|
-| **Windows** (64 bits) | [`.exe`](https://github.com/arsdaemonia-design/PortStation/releases/latest/download/PortStation-windows-x64.exe), listo para abrir | 43 MB |
+| **Windows** (64 bits) | [`.exe`](https://github.com/arsdaemonia-design/PortStation/releases/latest/download/PortStation-windows-x64.exe), listo para abrir | 44 MB |
 | | [`.zip`](https://github.com/arsdaemonia-design/PortStation/releases/latest/download/PortStation-windows-x64.zip) | 30 MB |
 | **Linux / Steam Deck** (x86_64) | [`.tar.gz`](https://github.com/arsdaemonia-design/PortStation/releases/latest/download/PortStation-linux-x86_64.tar.gz) | 31 MB |
 | **macOS** (Apple Silicon) | [`.dmg`](https://github.com/arsdaemonia-design/PortStation/releases/latest/download/PortStation-macos-arm64.dmg) | 32 MB |
-| **Android** (ARM64) | [`.apk`](https://github.com/arsdaemonia-design/PortStation/releases/latest/download/PortStation-android-arm64.apk) | 48 MB |
+| **Android** (ARM64) | [`.apk`](https://github.com/arsdaemonia-design/PortStation/releases/latest/download/PortStation-android-arm64.apk) | 50 MB |
 
 En Windows no hay instalador: deja el `.exe` en una carpeta tuya donde se pueda escribir. Si Windows dice «editor desconocido», es porque no tiene firma digital. Puedes comprobar cada archivo con [`SHA256SUMS.txt`](https://github.com/arsdaemonia-design/PortStation/releases/latest/download/SHA256SUMS.txt).
 
