@@ -1,5 +1,7 @@
 # PortStation
 
+[![Descargas](https://img.shields.io/github/downloads/arsdaemonia-design/PortStation/total?label=descargas&color=d847ee&labelColor=0b0f17)](https://github.com/arsdaemonia-design/PortStation/releases)
+
 **[Ver el sitio](https://arsdaemonia-design.github.io/PortStation/)** · **[Descargar](https://github.com/arsdaemonia-design/PortStation/releases/latest)** · [English](#english)
 
 Un launcher gratis para tus ports nativos y tus consolas clásicas, en Windows, Linux, macOS y Android.
