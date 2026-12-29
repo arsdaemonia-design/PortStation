@@ -12,6 +12,10 @@ interface AndroidBridge {
   launchEmulator?: (emulator: string, romPath: string, folder: string) => string;
   openAppSettings?: (packageName: string) => boolean;
   launchPackage?: (packageName: string) => boolean;
+  /** Sideways and without the system bars, or back to normal. */
+  setImmersive?: (enabled: boolean) => void;
+  /** Section chosen by holding the icon of the app, once; empty when it was opened normally. */
+  takeShortcut?: () => string;
 }
 
 export const androidBridge = (): AndroidBridge | undefined =>

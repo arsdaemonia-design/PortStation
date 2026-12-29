@@ -4325,77 +4325,11 @@ body {
    ========================================================================== */
 .mobile-menu-toggle,
 .mobile-sidebar-close,
-.mobile-sidebar-backdrop,
-.portrait-orientation-overlay {
+.mobile-sidebar-backdrop {
   display: none;
 }
 
-@media (max-width: 768px) and (orientation: portrait) {
-  .portrait-orientation-overlay {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: fixed;
-    inset: 0;
-    z-index: 450;
-    padding: 1.5rem;
-    background: rgba(6, 10, 16, 0.92);
-    backdrop-filter: blur(10px);
-  }
-
-  .portrait-orientation-card {
-    max-width: 340px;
-    width: 100%;
-    background: linear-gradient(160deg, #111927 0%, #0a0f18 100%);
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    border-radius: 14px;
-    padding: 1.6rem 1.35rem;
-    text-align: center;
-    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.85), 0 0 24px rgba(56, 189, 248, 0.15);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.85rem;
-  }
-
-  .portrait-icon-wrap {
-    width: 74px;
-    height: 74px;
-    border-radius: 50%;
-    background: rgba(56, 189, 248, 0.12);
-    border: 1px solid rgba(56, 189, 248, 0.3);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #38bdf8;
-  }
-
-  .rotate-phone-icon {
-    animation: tiltPhoneLandscape 2.4s ease-in-out infinite;
-  }
-
-  .portrait-orientation-card h3 {
-    margin: 0;
-    font-size: 1.15rem;
-    font-weight: 800;
-    color: #f8fafc;
-  }
-
-  .portrait-orientation-card p {
-    margin: 0;
-    font-size: 0.82rem;
-    line-height: 1.5;
-    color: #94a3b8;
-  }
-}
-
-@keyframes tiltPhoneLandscape {
-  0%, 20% { transform: rotate(0deg); }
-  50%, 80% { transform: rotate(-90deg); }
-  100% { transform: rotate(0deg); }
-}
-
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-height: 500px) and (pointer: coarse) {
   .mobile-menu-toggle {
     display: inline-flex;
     align-items: center;
@@ -5884,4 +5818,328 @@ body {
 
 .card-footer-actions .btn-launch-stone {
   margin-left: auto;
+}
+
+/* ============================================================
+   PHONES: upright (narrow) and sideways (short). Tablets keep the layout above.
+   ============================================================ */
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  .portcave-topbar {
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+    padding: 0.35rem 0.6rem;
+  }
+
+  /* One thin line: the menu button, the search and the actions. */
+  .portcave-breadcrumb > :not(.mobile-menu-toggle) {
+    display: none;
+  }
+
+  .mobile-menu-toggle {
+    margin: 0;
+  }
+
+  .header-actions {
+    flex: 1 1 0;
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+
+  .portcave-search-wrap {
+    flex: 1 1 0;
+    order: 0;
+    width: auto;
+    min-width: 0;
+  }
+
+  .portcave-search-input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Only the icons: the names stay for screen readers. */
+  .header-actions > .btn,
+  .header-actions .interface-menu-btn,
+  .header-actions .btn-app-update-pill {
+    flex-shrink: 0;
+    justify-content: center;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    padding: 0.4rem;
+  }
+
+  .header-actions > .btn span,
+  .header-actions .interface-menu-btn span,
+  .header-actions .btn-app-update-pill span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .header-actions .cinema-action-label {
+    font-size: 0;
+  }
+
+  .btn-crystal-action,
+  .btn-crystal-action .crystal-btn-img {
+    height: 34px;
+  }
+
+  .interface-popover {
+    right: 0;
+    left: auto;
+  }
+
+  .explore-controls-panel {
+    gap: 0.5rem;
+    margin: 0.6rem 0.75rem 0;
+  }
+
+  .explore-filter-bar {
+    gap: 0.45rem;
+    padding: 0.5rem 0.6rem;
+  }
+
+  .explore-filter-bar .explore-filter-row {
+    gap: 0.45rem;
+  }
+
+  .explore-filter-bar .explore-filter-item label,
+  .explore-controls-panel:not(.is-open) .explore-filter-item,
+  .explore-controls-panel:not(.is-open) .explore-sync-btn,
+  .explore-controls-panel:not(.is-open) .explore-results-badge {
+    display: none;
+  }
+
+  .explore-filter-bar .explore-pills-group {
+    flex: 1;
+  }
+
+  .explore-pill-btn {
+    flex: 1;
+    padding: 0.35rem 0.4rem;
+  }
+
+  .explore-more-filters {
+    padding: 0.6rem;
+  }
+
+  .explore-select {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .portcave-main > div[style*="padding"] {
+    padding: 0.75rem !important;
+  }
+
+  .games-grid,
+  .catalog-ports-grid,
+  [data-density="compact"] .games-grid,
+  [data-density="compact"] .catalog-ports-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .station .console-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 0.5rem;
+  }
+
+  .station .console-tile-art,
+  .station .console-tile-art img {
+    height: 7em;
+  }
+
+  .catalog-top-right-badges .catalog-install-badge:not(.is-installed) {
+    display: none;
+  }
+}
+
+/* Sideways a whole row of covers fits on the screen. */
+@media (max-height: 500px) and (pointer: coarse) {
+  .games-grid,
+  .catalog-ports-grid,
+  [data-density="compact"] .games-grid,
+  [data-density="compact"] .catalog-ports-grid {
+    grid-template-columns: repeat(3, minmax(0, 10.25rem));
+    justify-content: space-evenly;
+  }
+
+  .station .console-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Settings fill the phone: a thin title, one row of tabs that slides, and the options. */
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  .modal-backdrop:has(> .settings-modal-container) {
+    padding: 0;
+  }
+
+  .settings-modal-container {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .settings-modal-header {
+    flex-shrink: 0;
+    padding: 0.45rem 0.9rem;
+  }
+
+  .settings-modal-title {
+    font-size: 0.98rem;
+  }
+
+  .settings-tabs-bar {
+    flex-wrap: nowrap;
+    padding: 0.45rem 0.75rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .settings-tab-btn {
+    flex-shrink: 0;
+    min-height: 2.4rem;
+    white-space: nowrap;
+  }
+
+  .settings-modal-body {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    padding: 0.9rem;
+  }
+
+  .settings-modal-body .settings-input,
+  .settings-modal-body .settings-select {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 2.6rem;
+  }
+
+  .settings-modal-body .settings-input-group {
+    flex-wrap: wrap;
+  }
+
+  .settings-modal-body .settings-input-group .settings-input {
+    flex: 1 1 11rem;
+  }
+
+  .settings-modal-body .btn {
+    min-height: 2.6rem;
+  }
+
+  .settings-modal-footer {
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+    padding: 0.45rem 0.9rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .console-settings-row {
+    padding: 0.35rem 0;
+  }
+
+  .console-settings-row .settings-select {
+    width: 100%;
+  }
+}
+
+/* Sideways the tabs go on the left, so that the options keep the height. */
+@media (max-height: 500px) and (pointer: coarse) {
+  .settings-modal-container:has(> .settings-tabs-bar) {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-columns: 13rem minmax(0, 1fr);
+  }
+
+  .settings-modal-container:has(> .settings-tabs-bar) .settings-modal-header {
+    grid-column: 1 / -1;
+  }
+
+  .settings-modal-container .settings-tabs-bar {
+    flex-direction: column;
+    gap: 0.25rem;
+    border: 0;
+    overflow: hidden auto;
+  }
+
+  .settings-tab-btn {
+    min-height: 2.1rem;
+  }
+
+  .settings-tabs-bar ~ .settings-modal-body {
+    grid-row: 2 / 4;
+    grid-column: 2;
+  }
+
+  .settings-tabs-bar ~ .settings-modal-footer {
+    flex-direction: column;
+    gap: 0.4rem;
+    grid-row: 3;
+    grid-column: 1;
+    padding: 0.45rem 0.75rem;
+  }
+
+  .settings-tabs-bar ~ .settings-modal-footer .btn {
+    justify-content: center;
+    width: 100%;
+  }
+
+  /* The side menu has it too. */
+  .settings-tabs-bar ~ .settings-modal-footer .btn-secondary {
+    display: none;
+  }
+}
+
+/* The sheet of a game on a phone: a small cover, so that the text and the downloads are seen first. */
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  .modal-left-col {
+    gap: 0.75rem;
+    max-width: none;
+  }
+
+  .modal-left-col .boxart-vault-container {
+    width: 9rem;
+    margin: 0 auto;
+    border-width: 8px;
+  }
+
+  .modal-left-col .vault-media-tag {
+    display: none;
+  }
+
+  .modal-header {
+    padding: 0.5rem 0.8rem;
+  }
+}
+
+@media (max-height: 500px) and (pointer: coarse) {
+  .modal-body {
+    grid-template-columns: 13rem minmax(0, 1fr);
+  }
+
+  .modal-container {
+    max-height: 100dvh;
+  }
+
+  .modal-backdrop {
+    padding: 0;
+  }
+}
+
+/* On a phone the hint of the controller would cover the buttons of the settings. */
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  body:has(.settings-tab-btn) .gamepad-hud-pill {
+    display: none;
+  }
 }

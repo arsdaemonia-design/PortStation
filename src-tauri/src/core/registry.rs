@@ -412,6 +412,7 @@ pub(crate) fn repair_known_bad_cover(existing: &mut serde_json::Value, seed: &se
 }
 
 const KNOWN_MOVED_REPO_URLS: &[&str] = &[
+    "https://github.com/fabioschmidt01/pokel-arecomp",
     "https://github.com/Shagg88/COGBox",
     "https://github.com/Shagg88/Athelas",
     "https://github.com/sal063/Ace-Combat-X-Recompilation",

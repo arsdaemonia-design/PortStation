@@ -13,7 +13,9 @@ export type PadAction =
   | 'rb'
   | 'lt'
   | 'rt'
-  | 'menu';
+  | 'menu'
+  | 'view'
+  | 'help';
 
 export interface GamepadState {
   connected: boolean;
@@ -88,6 +90,8 @@ export function useGamepadNavigation({
     lt: false,
     rt: false,
     menu: false,
+    view: false,
+    help: false,
   });
 
   // Sustained press timing for repeat rates (directional only)
@@ -162,6 +166,9 @@ export function useGamepadNavigation({
       lt: isPressed(6) || (raw && (pad.axes[2] ?? -1) > 0.5), // LT
       rt: isPressed(7) || (raw && (pad.axes[5] ?? -1) > 0.5), // RT
       menu: isPressed(9),    // Start / Options / Menu
+      view: isPressed(8),    // View / Select / Share
+      // Without the standard layout this number may be any button.
+      help: !raw && isPressed(11), // Right stick (R3)
     };
 
     return current;

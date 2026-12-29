@@ -6,6 +6,7 @@ import android.app.DownloadManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -19,16 +20,50 @@ import android.view.View
 import android.webkit.JavascriptInterface
 import android.webkit.URLUtil
 import android.webkit.WebView
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.pm.ShortcutInfoCompat
+import androidx.core.content.pm.ShortcutManagerCompat
+import androidx.core.graphics.drawable.IconCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import java.io.File
 import org.json.JSONObject
 
 class MainActivity : TauriActivity() {
   private var webView: WebView? = null
+  /** Section asked for by holding the icon of the app, until the interface takes it. */
+  @Volatile private var shortcut = ""
+
+  fun takeShortcut(): String = shortcut.also { shortcut = "" }
+
+  private fun addShortcuts() {
+    val sections = listOf("bigpicture" to "Big Picture", "station" to "Game Station", "explore" to "Explorar Ports")
+    val shortcuts = sections.mapIndexed { rank, (id, name) ->
+      ShortcutInfoCompat.Builder(this, id)
+        .setShortLabel(name)
+        .setRank(rank)
+        .setIcon(IconCompat.createWithResource(this, R.mipmap.ic_launcher))
+        .setIntent(Intent(this, MainActivity::class.java).setAction(Intent.ACTION_VIEW).putExtra(SHORTCUT, id))
+        .build()
+    }
+    try {
+      ShortcutManagerCompat.setDynamicShortcuts(this, shortcuts)
+    } catch (_: Exception) {
+      // Some launchers have none; the app works the same.
+    }
+  }
+
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    shortcut = intent.getStringExtra(SHORTCUT) ?: return
+    webView?.evaluateJavascript("window.dispatchEvent(new Event('portstation-shortcut'))", null)
+  }
+
   private val folderPicker = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
     if (uri != null) {
       try {
@@ -59,6 +94,15 @@ class MainActivity : TauriActivity() {
     return File(root, folder).takeIf { it.isDirectory }?.path
   }
 
+  /** Big Picture is always sideways, whatever the rotation lock of the device says. */
+  fun showImmersive(enabled: Boolean) = runOnUiThread {
+    requestedOrientation =
+      if (enabled) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+    val bars = WindowCompat.getInsetsController(window, window.decorView)
+    bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+    if (enabled) bars.hide(WindowInsetsCompat.Type.systemBars()) else bars.show(WindowInsetsCompat.Type.systemBars())
+  }
+
   fun pickFolder() = runOnUiThread { folderPicker.launch(null) }
 
   /**
@@ -82,8 +126,10 @@ class MainActivity : TauriActivity() {
     // Light icons over the dark background of the app.
     enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
     super.onCreate(savedInstanceState)
+    if (savedInstanceState == null) shortcut = intent.getStringExtra(SHORTCUT) ?: ""
+    addShortcuts()
     val content = findViewById<View>(android.R.id.content)
-    content.setBackgroundColor(Color.rgb(8, 12, 20))
+    content.setBackgroundColor(Color.rgb(10, 14, 21))
     // Keeps the interface out from under the clock, the camera and the navigation bar.
     ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
       val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
@@ -96,6 +142,14 @@ class MainActivity : TauriActivity() {
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
     this.webView = webView
+    // Goes one step back inside the app; on the first screen it leaves the app open behind.
+    onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+      override fun handleOnBackPressed() {
+        webView.evaluateJavascript("window.portstationBack ? window.portstationBack() : false") { handled ->
+          if (handled != "true") moveTaskToBack(true)
+        }
+      }
+    })
     val bridge = PortStationBridge(this)
     webView.addJavascriptInterface(bridge, "PortStationAndroid")
     webView.setDownloadListener { url, _, contentDisposition, mimeType, _ ->
@@ -104,6 +158,8 @@ class MainActivity : TauriActivity() {
     }
   }
 }
+
+private const val SHORTCUT = "portstation.open"
 
 class PortStationBridge(private val activity: MainActivity) {
   private fun isHttps(uri: Uri): Boolean =
@@ -121,6 +177,12 @@ class PortStationBridge(private val activity: MainActivity) {
     // They only name other files, which the emulator has to open by itself.
     val INDEX_FILES = setOf("cue", "m3u", "gdi", "ccd", "mds", "toc")
   }
+
+  @JavascriptInterface
+  fun takeShortcut(): String = activity.takeShortcut()
+
+  @JavascriptInterface
+  fun setImmersive(enabled: Boolean) = activity.showImmersive(enabled)
 
   @JavascriptInterface
   fun downloadFile(url: String, fileName: String): String {

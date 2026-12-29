@@ -68,6 +68,15 @@
   height: 100%;
 }
 
+/* The finger drags the consoles along. */
+.wheel {
+  touch-action: pan-y;
+}
+
+.wheel.is-dragging .wheel-item {
+  transition: none;
+}
+
 .big-picture .wheel-item {
   position: absolute;
   top: 0;
@@ -82,7 +91,7 @@
   border: 0;
   opacity: 0.55;
   cursor: pointer;
-  transform: translateX(calc(var(--offset) * var(--step))) scale(0.72);
+  transform: translateX(calc(var(--offset) * var(--step) + var(--drag, 0px))) scale(0.72);
   transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.28s;
 }
 
@@ -93,7 +102,7 @@
 
 .big-picture .wheel-item.is-selected {
   opacity: 1;
-  transform: none;
+  transform: translateX(var(--drag, 0px));
 }
 
 /* The centre already shows which one has the focus. */
@@ -276,5 +285,89 @@
 
   .browser-art {
     animation: none;
+  }
+}
+
+/* Phones, upright or sideways. */
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  .big-picture.is-carousel .big-title,
+  .big-picture.is-carousel .big-empty {
+    padding: 0.5em 4.4em 0.5em 1em;
+  }
+
+  /* One console at a time; its games are seen after opening it. */
+  .wheel-covers {
+    display: none;
+  }
+
+  .wheel-info {
+    height: auto;
+    padding: 1em;
+  }
+
+  /* Fades into the plain colour that Android leaves beside the camera. */
+  .wheel::before {
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--box) 58%, #0a0e15), #0a0e15);
+  }
+
+  .wheel-band,
+  .browser::before,
+  .browser-art {
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  }
+
+  .browser {
+    gap: 1em;
+    padding: 0.2em 1em 0;
+  }
+
+  .browser-list ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1em;
+  }
+}
+
+/* Sideways. */
+@media (max-height: 500px) and (pointer: coarse) {
+  .browser {
+    grid-template-columns: minmax(0, 30%) minmax(0, 1fr);
+  }
+
+  .browser-list ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .browser-panel {
+    padding: 0.9em;
+  }
+
+  .browser-panel img {
+    max-height: 8em;
+    margin-bottom: 0.6em;
+  }
+
+  .browser-text {
+    -webkit-line-clamp: 4;
+  }
+}
+
+/* Upright, the details go above the covers instead of beside them. */
+@media (max-width: 600px) {
+  .browser {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .browser-panel {
+    align-self: auto;
+    padding: 0.9em 1em;
+  }
+
+  .browser-panel img {
+    display: none;
+  }
+
+  .browser-text {
+    -webkit-line-clamp: 3;
   }
 }

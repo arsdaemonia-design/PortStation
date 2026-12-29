@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { CSSProperties, ReactNode, SyntheticEvent, WheelEvent } from 'react';
+import type { CSSProperties, ReactNode, SyntheticEvent, TouchEvent, WheelEvent } from 'react';
 import { consoleIcon } from '../station/consoleIcons';
 import { capturesOf } from '../station/GameSheet';
 import { useGameInfo } from '../station/gameInfo';
@@ -9,6 +9,8 @@ import './Carousel.css';
 /** Focus must rest on a game this long before its review is looked up. */
 const SETTLE_MS = 500;
 const WHEEL_STEP_MS = 140;
+/** A finger that moves less than this is a tap. */
+const SWIPE_PX = 30;
 /** Consoles drawn on each side of the centre. */
 const SIDE_ITEMS = 3;
 
@@ -42,8 +44,8 @@ export function ConsoleWheel({ items, selectedId, onSelect, onOpen }: {
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const pressed = useRef<number | null>(null);
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
   const lastStep = useRef(0);
+  const dragStart = useRef<number | null>(null);
   const index = Math.max(0, items.findIndex((item) => item.id === selectedId));
   const selected = items[index];
   if (!selected) return null;
@@ -62,27 +64,36 @@ export function ConsoleWheel({ items, selectedId, onSelect, onOpen }: {
     stepWheel(rootRef.current, event.deltaY + event.deltaX > 0 ? 1 : -1);
   };
 
+  const onTouchMove = (event: TouchEvent) => {
+    if (dragStart.current === null) return;
+    rootRef.current?.classList.add('is-dragging');
+    rootRef.current?.style.setProperty('--drag', `${event.touches[0].clientX - dragStart.current}px`);
+  };
+  const onTouchEnd = (event: TouchEvent) => {
+    const root = rootRef.current;
+    if (!root || dragStart.current === null) return;
+    const distance = event.type === 'touchcancel' ? 0 : event.changedTouches[0].clientX - dragStart.current;
+    dragStart.current = null;
+    root.classList.remove('is-dragging');
+    root.style.removeProperty('--drag');
+    if (Math.abs(distance) < SWIPE_PX) return;
+    const step = root.querySelector<HTMLElement>('.wheel-item')?.offsetWidth || distance;
+    const steps = -Math.sign(distance) * Math.max(1, Math.round(Math.abs(distance) / step));
+    stepWheel(root, steps);
+    // Android does not report the focus until the screen has been tapped once.
+    onSelect(items[(index + (steps % items.length) + items.length) % items.length].id);
+  };
+
   return (
     <div
       className="wheel"
       ref={rootRef}
       style={{ '--box': selected.accent } as CSSProperties}
       onWheel={onWheel}
-      onTouchStart={(event) => {
-        const touch = event.touches[0];
-        if (touch) touchStart.current = { x: touch.clientX, y: touch.clientY };
-      }}
-      onTouchEnd={(event) => {
-        const start = touchStart.current;
-        const touch = event.changedTouches[0];
-        touchStart.current = null;
-        if (!start || !touch || !rootRef.current) return;
-        const dx = touch.clientX - start.x;
-        const dy = touch.clientY - start.y;
-        if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
-          stepWheel(rootRef.current, dx < 0 ? 1 : -1);
-        }
-      }}
+      onTouchStart={(event) => { dragStart.current = event.touches[0].clientX; }}
+      onTouchMove={onTouchMove}
+      onTouchEnd={onTouchEnd}
+      onTouchCancel={onTouchEnd}
     >
       <div className="wheel-covers" aria-hidden="true">
         {selected.covers.map((cover) => <img key={cover} src={cover} alt="" onError={hideBroken} />)}

@@ -1,6 +1,6 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import type { FocusEvent, ReactNode } from 'react';
-import { ArrowLeft, Download, GalleryHorizontal, LayoutGrid, X } from 'lucide-react';
+import { ArrowLeft, Download, GalleryHorizontal, LayoutGrid, Menu, X } from 'lucide-react';
 import { PhysicalMediaCard } from '../../components/PhysicalMedia';
 import type { PadAction } from '../../hooks/useGamepadNavigation';
 import type { GameItem } from '../../types';
@@ -32,6 +32,8 @@ interface Props {
 
 export interface BigPictureHandle {
   handlePad: (action: PadAction) => void;
+  /** The back button of Android: one step back, and out when there is none left. */
+  goBack: () => void;
 }
 
 type Tab = 'ports' | 'consoles';
@@ -99,6 +101,8 @@ export const BigPicture = forwardRef<BigPictureHandle, Props>(function BigPictur
   const rootRef = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<Tab>(!hasStation || (ports.length && style === 'boxes') ? 'ports' : 'consoles');
   const isCarousel = style === 'carousel';
+  /** Only phones hide the menu. */
+  const [menuOpen, setMenuOpen] = useState(false);
   const [wheelId, setWheelId] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [limit, setLimit] = useState(PAGE_SIZE);
@@ -211,7 +215,15 @@ export const BigPicture = forwardRef<BigPictureHandle, Props>(function BigPictur
     else if (action === 'rb' && hasStation) show('consoles');
     else if (action === 'menu' && !playFocusedGame()) onExit();
   }, [sheetId, openId, tab, isCarousel, hasStation, onExit]);
-  useImperativeHandle(ref, () => ({ handlePad }), [handlePad]);
+  useImperativeHandle(ref, () => ({
+    handlePad,
+    goBack: () => {
+      if (menuOpen) setMenuOpen(false);
+      else if (sheetId) setSheetId(null);
+      else if (openId || (isCarousel && hasStation && tab === 'ports')) goBack();
+      else onExit();
+    },
+  }));
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -252,7 +264,10 @@ export const BigPicture = forwardRef<BigPictureHandle, Props>(function BigPictur
 
   return (
     <div className={`big-picture ${isCarousel ? 'is-carousel' : ''}`} ref={rootRef} role="dialog" aria-modal="true" aria-label="Big Picture" onFocus={(event) => { lastFocused.current = event.target; }}>
-      <header className="big-header">
+      <button type="button" data-pad className="big-menu-toggle" aria-label="Menú" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
+        {menuOpen ? <X size={22} /> : <Menu size={22} />}
+      </button>
+      <header className={`big-header ${menuOpen ? 'is-open' : ''}`} onClick={() => setMenuOpen(false)}>
         <strong>PortStation</strong>
         <nav>
           <button type="button" data-pad aria-pressed={tab === 'ports'} onClick={() => show('ports')}>Tus ports</button>
@@ -261,10 +276,10 @@ export const BigPicture = forwardRef<BigPictureHandle, Props>(function BigPictur
           )}
         </nav>
         <Clock />
-        <button type="button" data-pad onClick={() => onStyleChange(isCarousel ? 'boxes' : 'carousel')}>
-          {isCarousel ? <><LayoutGrid size={22} /> Cuadrícula</> : <><GalleryHorizontal size={22} /> Carrusel</>}
+        <button type="button" data-pad aria-label={isCarousel ? 'Cuadrícula' : 'Carrusel'} onClick={() => onStyleChange(isCarousel ? 'boxes' : 'carousel')}>
+          {isCarousel ? <><LayoutGrid size={22} /> <span className="big-label">Cuadrícula</span></> : <><GalleryHorizontal size={22} /> <span className="big-label">Carrusel</span></>}
         </button>
-        <button type="button" data-pad className="big-exit" onClick={onExit}><X size={22} /> Salir</button>
+        <button type="button" data-pad className="big-exit" aria-label="Salir" onClick={onExit}><X size={22} /> <span className="big-label">Salir</span></button>
       </header>
 
       <div className="big-content">
@@ -395,9 +410,9 @@ export const BigPicture = forwardRef<BigPictureHandle, Props>(function BigPictur
       <footer className="big-footer">
         <span role="status" className={station.error ? 'is-error' : ''}>{notice}</span>
         {padConnected ? (
-          <span>A Ver más · Start Jugar · B Volver · LB / RB Cambiar de sección · LT / RT {isCarousel && tab === 'consoles' && !open ? 'Saltar consolas' : 'Saltar filas'}</span>
+          <span className="big-pad-keys">A Ver más · Start Jugar · B Volver · View Salir · LB / RB Cambiar de sección · LT / RT {isCarousel && tab === 'consoles' && !open ? 'Saltar consolas' : 'Saltar filas'}</span>
         ) : (
-          <span>Flechas Mover · Re Pág / Av Pág Saltar filas · Intro Abrir · Esc Volver · F11 Salir</span>
+          <span className="big-keys">Flechas Mover · Re Pág / Av Pág Saltar filas · Intro Abrir · Esc Volver · F11 Salir</span>
         )}
       </footer>
     </div>

@@ -1,0 +1,28 @@
+.shortcuts-title {
+  margin: 0;
+}
+
+.shortcuts-list {
+  margin: 0;
+}
+
+.shortcuts-list > div {
+  display: grid;
+  grid-template-columns: minmax(8rem, 13rem) minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.shortcuts-list dt {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.shortcuts-list dd {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #a9b6c8;
+}

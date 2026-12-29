@@ -33,6 +33,7 @@ import {
   Shield,
   Key,
   Smartphone,
+  Keyboard,
   Monitor,
   Database,
   ArrowUpDown,
@@ -63,6 +64,7 @@ import { currentArea, enterArea, focusNewContent, handleMainPad, playFocusedGame
 import { handleSelectMenu } from './features/gamepad/selectMenu';
 import { useAutoCovers } from './features/library/useAutoCovers';
 import { AppearanceControls } from './features/settings/AppearanceControls';
+import { ShortcutsHelp } from './features/settings/ShortcutsHelp';
 import type { BigPictureStyle, CardDensity, UiAccent, UiSkin } from './features/settings/appearance';
 import { EditGameModal } from './components/EditGameModal';
 import { getDeveloperHistory } from './data/developerHistory';
@@ -74,6 +76,7 @@ import { StudioMemorial } from './components/StudioMemorial';
 import { consoleIconByName } from './features/station/consoleIcons';
 import { GameStation, GameStationHandle } from './features/station/GameStation';
 import { ConsoleSettings } from './features/station/ConsoleSettings';
+import { androidBridge } from './features/station/android';
 import { BigPicture, BigPictureHandle } from './features/bigpicture/BigPicture';
 import {
   DownloadScan,
@@ -131,7 +134,7 @@ interface ExtractedPackage {
   scripts: string[];
 }
 
-type SettingsTab = 'library' | 'consoles' | 'covers' | 'appearance' | 'updates' | 'security';
+type SettingsTab = 'library' | 'consoles' | 'covers' | 'appearance' | 'updates' | 'security' | 'shortcuts';
 
 interface DeadRepoEntry {
   id: string;
@@ -898,6 +901,7 @@ export const App: React.FC = () => {
   const [gameToolsOpen, setGameToolsOpen] = useState<boolean>(false);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const openedByShortcut = useRef(false);
 
   // PortCave Filter & Search
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -922,7 +926,6 @@ export const App: React.FC = () => {
   const [showSettingsModal, setShowSettingsModal] = useState<boolean>(false);
   const [showLegalModal, setShowLegalModal] = useState<boolean>(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState<boolean>(false);
-  const [dismissedPortraitWarning, setDismissedPortraitWarning] = useState<boolean>(false);
   const [newFolderDraft, setNewFolderDraft] = useState<string>('');
   const [settings, setSettings] = useState(() => {
     try {
@@ -1245,6 +1248,7 @@ export const App: React.FC = () => {
     if (isTauri && bigPicture !== wasBigPicture.current) {
       invoke('set_window_fullscreen', { enabled: bigPicture }).catch(console.error);
     }
+    if (bigPicture !== wasBigPicture.current) androidBridge()?.setImmersive?.(bigPicture);
     wasBigPicture.current = bigPicture;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'F11') return;
@@ -1883,7 +1887,8 @@ export const App: React.FC = () => {
             return prev;
           });
         }
-        if (info.os === 'android') {
+        // Holding the icon of the app may have already chosen another section.
+        if (info.os === 'android' && !openedByShortcut.current) {
           void handleLoadPortCatalog();
         }
       })
@@ -3170,13 +3175,94 @@ export const App: React.FC = () => {
 
   const bannerInfo = getActiveBannerInfo();
 
+  /** Some projects publish one release per system: the ones with a file for this device go first. */
+  const deviceReleasesFirst = <T extends { assets: Parameters<typeof groupReleaseAssets>[0] }>(releases: T[]): T[] => {
+    const os = platformInfo.os === 'linux' || platformInfo.os === 'macos' || platformInfo.os === 'android' ? platformInfo.os : 'windows';
+    const fits = (release: T) => groupReleaseAssets(release.assets, os, platformInfo.arch).recommended.length > 0;
+    return [...releases].sort((a, b) => Number(fits(b)) - Number(fits(a)));
+  };
+
+  const openLibrary = () => {
+    setActiveView('library');
+    setActiveFilter({ type: 'all', id: 'all', name: 'Todos los Juegos' });
+  };
+  const openShortcuts = () => {
+    setSettingsTab('shortcuts');
+    setShowSettingsModal(true);
+  };
+  const focusSearch = () => {
+    searchInputRef.current?.focus();
+    searchInputRef.current?.select();
+  };
+  const isDialogOpen = !!(
+    editingGame || artworkModalGame || showLegalModal || showSettingsModal || selectedCatalogPort || activeCuriosity || selectedGameForModal
+  );
+
+  /** What the shell asks for. Kept in a ref because it calls from outside React. */
+  const shellRef = useRef({ goBack: () => false as boolean, openShortcut: () => {}, onKey: (_event: KeyboardEvent) => {} });
+  shellRef.current = {
+    // The back button of Android. False when there is nothing left to go back to.
+    goBack: () => {
+      if (mobileSidebarOpen) setMobileSidebarOpen(false);
+      else if (isDialogOpen) handleGamepadAction('back');
+      else if (bigPicture) bigPictureRef.current?.goBack();
+      else if (showInterfaceMenu) setShowInterfaceMenu(false);
+      else if (activeView === 'station' && (stationRef.current?.handleSheet('back') || stationRef.current?.goBack())) return true;
+      else if (searchQuery) setSearchQuery('');
+      else if (activeView !== 'library' || activeFilter.type !== 'all') openLibrary();
+      else return false;
+      return true;
+    },
+    openShortcut: () => {
+      const target = androidBridge()?.takeShortcut?.();
+      if (!target) return;
+      openedByShortcut.current = target !== 'explore';
+      setBigPicture(target === 'bigpicture');
+      if (target === 'station') openStation();
+      else if (target === 'explore') void handleLoadPortCatalog();
+    },
+    onKey: (event) => {
+      if (isGameRunning || event.altKey) return;
+      const key = event.key.toLowerCase();
+      const withMod = event.ctrlKey || event.metaKey;
+      const typing = event.target instanceof Element && !!event.target.closest('input, textarea, select, [contenteditable]');
+      let action: (() => void) | undefined;
+      if (withMod && key === 'b') action = () => setBigPicture(!bigPicture);
+      else if (bigPicture || isDialogOpen) return;
+      else if (key === 'f1' || (key === '?' && !typing)) action = openShortcuts;
+      else if ((withMod && key === 'k') || (key === '/' && !withMod && !typing)) action = focusSearch;
+      else if (withMod && key === '1') action = openLibrary;
+      else if (withMod && key === '2') action = () => void handleLoadPortCatalog();
+      else if (withMod && key === '3' && hasStation) action = openStation;
+      else if (withMod && key === ',') action = () => setShowSettingsModal(true);
+      if (!action) return;
+      event.preventDefault();
+      action();
+    },
+  };
+  useEffect(() => {
+    const shell = window as unknown as { portstationBack?: () => boolean };
+    const openShortcut = () => shellRef.current.openShortcut();
+    const onKeyDown = (event: KeyboardEvent) => shellRef.current.onKey(event);
+    shell.portstationBack = () => shellRef.current.goBack();
+    window.addEventListener('portstation-shortcut', openShortcut);
+    window.addEventListener('keydown', onKeyDown);
+    openShortcut();
+    return () => {
+      delete shell.portstationBack;
+      window.removeEventListener('portstation-shortcut', openShortcut);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
+
   // Dedicated helper to measure real visual grid columns from the DOM
   // Gamepad Action Dispatcher
   const handleGamepadAction = useCallback(
     (action: PadAction) => {
       if (handleSelectMenu(action)) return;
       if (bigPicture) {
-        bigPictureRef.current?.handlePad(action);
+        if (action === 'view') setBigPicture(false);
+        else bigPictureRef.current?.handlePad(action);
         return;
       }
       // 1. Secondary Modals (highest priority)
@@ -3234,6 +3320,14 @@ export const App: React.FC = () => {
       if (activeView === 'station' && stationRef.current?.handleSheet(action)) return;
 
       // 3. Global Trigger & Face Button Shortcuts
+      if (action === 'view') {
+        setBigPicture(true);
+        return;
+      }
+      if (action === 'help') {
+        openShortcuts();
+        return;
+      }
       if (action === 'action_y') {
         searchInputRef.current?.focus();
         searchInputRef.current?.select();
@@ -3319,7 +3413,7 @@ export const App: React.FC = () => {
 
   /** Sits above everything else in Explorar, whatever the style of the interface. */
   const exploreControls = activeView === 'explore' && !catalogLoading && !catalogError ? (
-    <div className="explore-controls-panel">
+    <div className={`explore-controls-panel ${showExploreFilters ? 'is-open' : ''}`}>
       <div className="explore-filter-bar">
         <div className="explore-filter-row">
           {/* Status Pills */}
@@ -3382,7 +3476,7 @@ export const App: React.FC = () => {
           </button>
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
+            className="btn btn-secondary btn-sm explore-sync-btn"
             disabled={catalogSyncing}
             onClick={() => void handleSyncCatalog()}
             title="Buscar ports nuevos en GitHub"
@@ -3581,26 +3675,6 @@ export const App: React.FC = () => {
       data-accent={settings.uiAccent || 'crimson'}
       data-density={settings.cardDensity || 'comfortable'}
     >
-      {!dismissedPortraitWarning && (
-        <div className="portrait-orientation-overlay">
-          <div className="portrait-orientation-card">
-            <div className="portrait-icon-wrap">
-              <Smartphone size={44} className="rotate-phone-icon" />
-            </div>
-            <h3>Gira tu pantalla en horizontal</h3>
-            <p>
-              PortStation está diseñado como interfaz de consola portátil (modo horizontal / mando conectado) para explorar la bóveda y el catálogo con comodidad.
-            </p>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => setDismissedPortraitWarning(true)}
-            >
-              Continuar en vertical de todos modos
-            </button>
-          </div>
-        </div>
-      )}
       {mobileSidebarOpen && (
         <div
           className="mobile-sidebar-backdrop"
@@ -5848,7 +5922,7 @@ export const App: React.FC = () => {
                       </div>
                     ) : (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-                        {catalogReleaseChecks[selectedCatalogPort.id].releases.map((release) => {
+                        {deviceReleasesFirst(catalogReleaseChecks[selectedCatalogPort.id].releases).map((release) => {
                           const targetOs: 'windows' | 'linux' | 'macos' | 'android' =
                             platformInfo.os === 'linux' || platformInfo.os === 'macos' || platformInfo.os === 'android'
                               ? platformInfo.os
@@ -6084,6 +6158,15 @@ export const App: React.FC = () => {
                 onClick={() => setSettingsTab('security')}
               >
                 <ShieldCheck size={14} /> Seguridad y claves
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={settingsTab === 'shortcuts'}
+                className={`settings-tab-btn ${settingsTab === 'shortcuts' ? 'active' : ''}`}
+                onClick={() => setSettingsTab('shortcuts')}
+              >
+                <Keyboard size={14} /> Atajos
               </button>
             </div>
 
@@ -6781,6 +6864,7 @@ export const App: React.FC = () => {
               </div>
               </>)}
 
+              {settingsTab === 'shortcuts' && <ShortcutsHelp os={platformInfo.os} />}
               {settingsTab === 'appearance' && (<>
               <AppearanceControls value={settings} onChange={(patch) => setSettings({ ...settings, ...patch })} />
               {(settings.uiSkin || 'portcave') === 'portcave' && (<>
@@ -7143,6 +7227,7 @@ export const App: React.FC = () => {
                   <span className="pad-badge"><kbd>Y</kbd> Buscar</span>
                   <span className="pad-badge"><kbd>LT</kbd> Menú lateral</span>
                   <span className="pad-badge"><kbd>LB/RB</kbd> Vistas</span>
+                  <span className="pad-badge"><kbd>View</kbd> Big Picture</span>
                   {activeView === 'explore' && <span className="pad-badge"><kbd>Start</kbd> Ajustes</span>}
                 </>
               )}

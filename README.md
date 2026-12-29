@@ -30,7 +30,7 @@ En Windows no hay instalador: deja el `.exe` en una carpeta tuya donde se pueda 
 
 ## Qué hace
 
-- **Explorar Ports:** 321 proyectos de la comunidad, agrupados en 258 juegos (catálogo 2.25.0). Filtra por consola y por el sistema donde corren. El catálogo se actualiza sin reinstalar la app.
+- **Explorar Ports:** 617 proyectos de la comunidad, agrupados en 497 juegos (catálogo 2.27.0). Filtra por consola y por el sistema donde corren. El catálogo se actualiza sin reinstalar la app.
 - **Biblioteca:** encuentra tus ports, busca sus carátulas y te deja editar portadas, discos, cartuchos y notas.
 - **Game Station:** 45 consolas clásicas para tus ROMs.
   - En Windows instala y configura RetroArch y sus cores.
@@ -120,7 +120,7 @@ A **native port** is a console game that the community has recompiled or rewritt
 
 **Download:** [Windows](https://github.com/arsdaemonia-design/PortStation/releases/latest/download/PortStation-windows-x64.exe) · [Linux / Steam Deck](https://github.com/arsdaemonia-design/PortStation/releases/latest/download/PortStation-linux-x86_64.tar.gz) · [macOS, Apple Silicon](https://github.com/arsdaemonia-design/PortStation/releases/latest/download/PortStation-macos-arm64.dmg) · [Android](https://github.com/arsdaemonia-design/PortStation/releases/latest/download/PortStation-android-arm64.apk)
 
-- **Explorar Ports (Explore):** 321 community projects, grouped into 258 games (catalog 2.25.0), with filters by console and by the system they run on.
+- **Explorar Ports (Explore):** 617 community projects, grouped into 497 games (catalog 2.27.0), with filters by console and by the system they run on.
 - **Game Station:** 45 classic consoles for your ROMs, through RetroArch or your own emulators. 37 on Android.
 - **Big Picture (F11):** full screen for the TV, with a controller or the arrow keys.
 - **Careful downloads:** only from the registered repository, with optional VirusTotal checks using your own free key. Your ROMs are never sent.
