@@ -1,4 +1,4 @@
-// Regenerates docs/catalogo.js, the data of the website's console wheel, from the real catalog.
+// Regenerates docs/catalogo.js, the data of the website's console wheel, from the real catalog, and copies the console pictures.
 // Usage: node scripts/buildSiteCatalog.cjs
 const fs = require('node:fs');
 const path = require('node:path');
@@ -52,6 +52,8 @@ const wheel = consoles
 
 const data = { version: catalog.catalog_version, fecha: catalog.updated_at, proyectos: explorable.length, consolas: wheel };
 fs.writeFileSync(path.join(root, 'docs', 'catalogo.js'), `window.CATALOGO=${JSON.stringify(data)};\n`);
+// Each console in the wheel needs its picture on the site too.
+wheel.forEach(({ id }) => fs.copyFileSync(path.join(root, 'src/assets/consoles', `${id}.webp`), path.join(root, 'docs/img/consolas', `${id}.webp`)));
 const missing = new Set(explorable.flatMap((game) => game.original_platforms).filter((platform) => !used.has(platform)));
 console.log(`${explorable.length} projects, ${wheel.length} consoles. Without console: ${[...missing].join(', ') || 'none'}`);
 wheel.forEach(({ id, ports }) => console.log(id, ports.length));
