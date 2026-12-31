@@ -72,7 +72,10 @@ import { CURIOSITIES, getRandomCuriosity, Curiosity } from './data/curiosities';
 import { CuriosityCard, CuriosityToast, playCuriosityChime } from './components/CuriosityCard';
 import { hasCommunityPort, isAbandonware } from './utils/gameClassification';
 import { groupReleaseAssets } from './utils/assetMatcher';
+import { findSaga, listSagas, matchesSaga } from './utils/sagas';
 import { StudioMemorial } from './components/StudioMemorial';
+import { WhatsNew } from './features/updates/WhatsNew';
+import { APP_VERSION, hasUnseenNews, markNewsSeen } from './features/updates/news';
 import { consoleIconByName } from './features/station/consoleIcons';
 import { GameStation, GameStationHandle } from './features/station/GameStation';
 import { ConsoleSettings } from './features/station/ConsoleSettings';
@@ -269,6 +272,13 @@ const isOptionDead = (
   return Boolean(option.technicalNotes?.includes('HTTP 404') || option.technicalNotes?.includes('DMCA'));
 };
 
+/** Repository gone, or without any download yet: listed apart from the main catalog. */
+const isOptionPending = (
+  option: { id: string; technicalNotes?: string | null },
+  releaseChecks: Record<string, GitHubUpdateCheck>
+): boolean =>
+  isOptionDead(option, releaseChecks) || Boolean(option.technicalNotes?.includes('Todavía no publica descargas'));
+
 const getLatestReleaseTimestamp = (check?: GitHubUpdateCheck): number => {
   const pub = check?.releases?.[0]?.published_at;
   if (!pub) return 0;
@@ -388,7 +398,7 @@ type CatalogSortOption =
   | 'platform'
   | 'installed-first';
 
-type CatalogStatusFilter = 'all' | 'installed' | 'available';
+type CatalogStatusFilter = 'all' | 'installed' | 'available' | 'pending';
 type CatalogTargetFilter =
   | 'all'
   | 'multiplatform'
@@ -925,6 +935,7 @@ export const App: React.FC = () => {
   // Settings & Legal Modal State
   const [showSettingsModal, setShowSettingsModal] = useState<boolean>(false);
   const [showLegalModal, setShowLegalModal] = useState<boolean>(false);
+  const [showNews, setShowNews] = useState<boolean>(hasUnseenNews);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState<boolean>(false);
   const [newFolderDraft, setNewFolderDraft] = useState<string>('');
   const [settings, setSettings] = useState(() => {
@@ -1217,6 +1228,7 @@ export const App: React.FC = () => {
     setOpenCollectionPickerFor(null);
     setManualLinkProjectId('');
   }, [selectedGameForModal?.id, selectedCatalogPort?.id]);
+  const [showIncompatibleReleases, setShowIncompatibleReleases] = useState(false);
   const [showOtherCatalogAssets, setShowOtherCatalogAssets] = useState<Record<string, boolean>>({});
   const [activeModalTab, setActiveModalTab] = useState<'original' | 'port'>('original');
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
@@ -1241,6 +1253,12 @@ export const App: React.FC = () => {
   const [padplusStatus, setPadplusStatus] = useState<{ supported: boolean; path: string | null; running: boolean; autoStart: boolean } | null>(null);
   const [padplusError, setPadplusError] = useState<string | null>(null);
   const [bigPicture, setBigPicture] = useState<boolean>(() => settings.bigPictureOnStart === true);
+  // Big Picture covers the window, so the news wait until the user leaves it.
+  const newsOpen = showNews && !bigPicture;
+  const closeNews = () => {
+    markNewsSeen();
+    setShowNews(false);
+  };
   const bigPictureRef = useRef<BigPictureHandle>(null);
   const wasBigPicture = useRef(false);
   useEffect(() => {
@@ -1427,6 +1445,8 @@ export const App: React.FC = () => {
           setActiveCuriosity(null);
         } else if (curiosityToast) {
           setCuriosityToast(null);
+        } else if (newsOpen) {
+          closeNews();
         } else if (editingGame) {
           setEditingGame(null);
         } else if (artworkModalGame) {
@@ -1444,7 +1464,7 @@ export const App: React.FC = () => {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedGameForModal, selectedCatalogPort, showSettingsModal, showLegalModal, artworkModalGame, editingGame, activeCuriosity, curiosityToast]);
+  }, [selectedGameForModal, selectedCatalogPort, showSettingsModal, showLegalModal, newsOpen, artworkModalGame, editingGame, activeCuriosity, curiosityToast]);
 
   // Automatically scan on load to guarantee freshest seed metadata
   useEffect(() => {
@@ -1466,7 +1486,15 @@ export const App: React.FC = () => {
     ).PortStationAndroid;
   };
 
-  const handleScanReal = async (_targetPath?: string, rootsOverride?: ScanRoot[]) => {
+  // Whoever already uses Wine in some game keeps seeing the programs of Windows.
+  const showsWindowsPrograms: boolean =
+    settings.windowsPrograms ?? Object.values(gameLaunchOptions).some((options) => options.useWine);
+
+  const handleScanReal = async (
+    _targetPath?: string,
+    rootsOverride?: ScanRoot[],
+    windowsPrograms: boolean = showsWindowsPrograms,
+  ) => {
     const rootsToScan = rootsOverride?.length ? rootsOverride : roots;
     setScanning(true);
     setLaunchMessage(null);
@@ -1495,6 +1523,7 @@ export const App: React.FC = () => {
             const found = await invoke<GameItem[]>('scan_and_match', {
               rootPath: root.path,
               androidPackages,
+              windowsPrograms,
             });
             foundByRoot.set(root.id, found.length);
             for (const game of found) {
@@ -2369,7 +2398,11 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleOpenCatalogPortModal = (port: CatalogPort) => {
+  const handleOpenCatalogPortModal = (entry: CatalogPort) => {
+    // Open the repository that has a build for this device, not just the newest one.
+    const best = entry.projectOptions?.length ? sortOptionsForDevice(entry.projectOptions)[0] : null;
+    const port = best ? { ...entry, ...best, projectOptions: entry.projectOptions, mergeGroupId: entry.mergeGroupId } : entry;
+    setShowIncompatibleReleases(false);
     setSelectedCatalogPort(port);
     if (!catalogReleaseChecks[port.id] && port.repositoryUrl) {
       void handleLoadCatalogReleases(port);
@@ -2398,6 +2431,7 @@ export const App: React.FC = () => {
     const option = current.projectOptions.find((item) => item.id === projectId);
     if (!option) return;
     const selected = { ...current, ...option, projectOptions: current.projectOptions, mergeGroupId: current.mergeGroupId };
+    setShowIncompatibleReleases(false);
     setSelectedCatalogPort(selected);
     if (!catalogReleaseChecks[option.id] && option.repositoryUrl) {
       void handleLoadCatalogReleases(selected);
@@ -2981,9 +3015,21 @@ export const App: React.FC = () => {
   }, [games, visibleGames, isGameHidden, libraryQuickFilter, librarySort, favoriteGameIds, recentPlayedMap, searchQuery, activeFilter, collections, getCollectionKeysForGame, getSupportedPlatformsForGame]);
 
   const groupedCatalogPorts = React.useMemo(
-    () => groupCatalogPortEntries(catalogPorts, catalogReleaseChecks),
+    () => groupCatalogPortEntries(
+      catalogPorts.filter((port) => port.installed || !isOptionPending(port, catalogReleaseChecks)),
+      catalogReleaseChecks
+    ),
     [catalogPorts, catalogReleaseChecks]
   );
+  const pendingCatalogPorts = React.useMemo(
+    () => groupCatalogPortEntries(
+      catalogPorts.filter((port) => !port.installed && isOptionPending(port, catalogReleaseChecks)),
+      catalogReleaseChecks
+    ),
+    [catalogPorts, catalogReleaseChecks]
+  );
+
+  const catalogSagas = React.useMemo(() => listSagas(groupedCatalogPorts), [groupedCatalogPorts]);
 
   const availableCatalogPlatforms = React.useMemo(() => {
     const map = new Map<string, number>();
@@ -3026,7 +3072,8 @@ export const App: React.FC = () => {
 
   const filteredCatalogPorts = React.useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    const result = groupedCatalogPorts.filter((port) => {
+    const showPending = catalogStatusFilter === 'pending';
+    const result = (showPending ? pendingCatalogPorts : groupedCatalogPorts).filter((port) => {
       // 1. Search Query
       if (query) {
         const matchesQuery = [
@@ -3036,7 +3083,8 @@ export const App: React.FC = () => {
           port.author || '',
           port.developer || '',
           ...(port.projectOptions?.flatMap((option) => [option.projectTitle, option.author || '']) ?? []),
-          ...(port.subGames?.map((game) => game.title) ?? [])
+          ...(port.subGames?.map((game) => game.title) ?? []),
+          ...(port.supportedGames?.map((game) => game.title) ?? [])
         ].some((value) => value.toLowerCase().includes(query));
         if (!matchesQuery) return false;
       }
@@ -3052,7 +3100,9 @@ export const App: React.FC = () => {
 
       // 2b. Target OS filter. "Only" categories require a complete platform list;
       // unknown or partial metadata must never be presented as Windows-only, etc.
+      // Pending ports have nothing to download yet, so the system does not matter.
       const projectOptions = port.projectOptions ?? [port];
+      if (showPending) return true;
       if (catalogTargetFilter === 'multiplatform' && !projectOptions.some((option) => (option.supportedPlatforms?.length ?? 0) > 1)) return false;
       if (catalogTargetFilter === 'unknown' && projectOptions.some((option) => (option.supportedPlatforms?.length ?? 0) > 0)) return false;
       if (['windows', 'android', 'linux', 'macos'].includes(catalogTargetFilter)
@@ -3071,7 +3121,9 @@ export const App: React.FC = () => {
         const optionPlatforms = Array.from(
           new Set(projectOptions.flatMap((o) => o.supportedPlatforms || []))
         );
-        if (exploreCollectionFilter.startsWith('smart-')) {
+        if (exploreCollectionFilter.startsWith('saga-')) {
+          if (!matchesSaga(exploreCollectionFilter.slice(5), port)) return false;
+        } else if (exploreCollectionFilter.startsWith('smart-')) {
           const matched = matchesSmartCollection(exploreCollectionFilter, {
             id: port.mergeGroupId || port.id,
             title: port.title,
@@ -3134,7 +3186,7 @@ export const App: React.FC = () => {
     }
 
     return result;
-  }, [groupedCatalogPorts, searchQuery, catalogPlatformFilter, catalogTargetFilter, catalogStatusFilter, catalogSort, exploreCollectionFilter, collections]);
+  }, [groupedCatalogPorts, pendingCatalogPorts, searchQuery, catalogPlatformFilter, catalogTargetFilter, catalogStatusFilter, catalogSort, exploreCollectionFilter, collections]);
 
   // Find banner hero info for active filter (both corporate + console logos)
   const getActiveBannerInfo = () => {
@@ -3176,10 +3228,27 @@ export const App: React.FC = () => {
   const bannerInfo = getActiveBannerInfo();
 
   /** Some projects publish one release per system: the ones with a file for this device go first. */
-  const deviceReleasesFirst = <T extends { assets: Parameters<typeof groupReleaseAssets>[0] }>(releases: T[]): T[] => {
-    const os = platformInfo.os === 'linux' || platformInfo.os === 'macos' || platformInfo.os === 'android' ? platformInfo.os : 'windows';
-    const fits = (release: T) => groupReleaseAssets(release.assets, os, platformInfo.arch).recommended.length > 0;
-    return [...releases].sort((a, b) => Number(fits(b)) - Number(fits(a)));
+  const deviceOs: 'windows' | 'linux' | 'macos' | 'android' =
+    platformInfo.os === 'linux' || platformInfo.os === 'macos' || platformInfo.os === 'android' ? platformInfo.os : 'windows';
+  const deviceOsLabel = { windows: 'Windows', linux: 'Linux', macos: 'Mac', android: 'Android' }[deviceOs];
+  const releaseFitsDevice = (release: { assets: Parameters<typeof groupReleaseAssets>[0] }) =>
+    groupReleaseAssets(release.assets, deviceOs, platformInfo.arch).recommended.length > 0;
+
+  /** Repositories with a build for this device first, then the most recent ones. */
+  const sortOptionsForDevice = (options: CatalogProjectOption[]): CatalogProjectOption[] => {
+    const rank = (option: CatalogProjectOption) =>
+      option.installed ? 0 : isOptionDead(option, catalogReleaseChecks) ? 3 : option.supportedPlatforms?.includes(deviceOs) ? 1 : 2;
+    return sortProjectOptionsByFreshness(options, catalogReleaseChecks).sort((a, b) => rank(a) - rank(b));
+  };
+
+  const deviceReleasesFirst = <T extends { published_at?: string | null; assets: Parameters<typeof groupReleaseAssets>[0] }>(releases: T[]): T[] => {
+    const published = (release: T) => Date.parse(release.published_at ?? '') || 0;
+    const newest = [...releases].sort((a, b) => published(b) - published(a));
+    // The few newest with a build for this device, then the rest.
+    return [
+      ...newest.filter((release) => releaseFitsDevice(release)).slice(0, 5),
+      ...newest.filter((release) => !releaseFitsDevice(release)),
+    ];
   };
 
   const openLibrary = () => {
@@ -3195,7 +3264,7 @@ export const App: React.FC = () => {
     searchInputRef.current?.select();
   };
   const isDialogOpen = !!(
-    editingGame || artworkModalGame || showLegalModal || showSettingsModal || selectedCatalogPort || activeCuriosity || selectedGameForModal
+    newsOpen || editingGame || artworkModalGame || showLegalModal || showSettingsModal || selectedCatalogPort || activeCuriosity || selectedGameForModal
   );
 
   /** What the shell asks for. Kept in a ref because it calls from outside React. */
@@ -3266,6 +3335,11 @@ export const App: React.FC = () => {
         return;
       }
       // 1. Secondary Modals (highest priority)
+      if (newsOpen) {
+        if (action === 'back') closeNews();
+        else handleModalPad(action);
+        return;
+      }
       if (editingGame) {
         if (action === 'back') setEditingGame(null);
         else handleModalPad(action);
@@ -3370,6 +3444,7 @@ export const App: React.FC = () => {
       editingGame,
       artworkModalGame,
       showLegalModal,
+      newsOpen,
       showSettingsModal,
       activeCuriosity,
       selectedGameForModal,
@@ -3401,7 +3476,7 @@ export const App: React.FC = () => {
     const timer = setTimeout(syncFocusWithModal, 40);
     return () => clearTimeout(timer);
   }, [
-    padState.activated, bigPicture, activeCuriosity, editingGame, artworkModalGame, showLegalModal, showSettingsModal,
+    padState.activated, bigPicture, activeCuriosity, editingGame, artworkModalGame, showLegalModal, newsOpen, showSettingsModal,
     selectedCatalogPort, selectedGameForModal, gameToolsOpen, activeModalTab,
   ]);
   // A new screen starts on its first item.
@@ -3438,6 +3513,14 @@ export const App: React.FC = () => {
               onClick={() => setCatalogStatusFilter('available')}
             >
               Por Instalar ({groupedCatalogPorts.filter((p) => !p.installed).length})
+            </button>
+            <button
+              type="button"
+              className={`explore-pill-btn ${catalogStatusFilter === 'pending' ? 'active' : ''}`}
+              onClick={() => setCatalogStatusFilter('pending')}
+              title="Repositorios retirados o que todavía no publican descargas"
+            >
+              Caídos o pendientes ({pendingCatalogPorts.length})
             </button>
           </div>
           {/* Sort Selector */}
@@ -3487,7 +3570,7 @@ export const App: React.FC = () => {
           {catalogSyncResult && <span className="explore-sync-note">{catalogSyncResult.message}</span>}
         </div>
         <div className="explore-results-badge">
-          <span>Mostrando <strong style={{ color: '#f0f6fc' }}>{filteredCatalogPorts.length}</strong> de {groupedCatalogPorts.length} juegos</span>
+          <span>Mostrando <strong style={{ color: '#f0f6fc' }}>{filteredCatalogPorts.length}</strong> de {(catalogStatusFilter === 'pending' ? pendingCatalogPorts : groupedCatalogPorts).length} juegos</span>
           {(catalogSort !== 'alpha-asc' || catalogPlatformFilter !== 'all' || catalogTargetFilter !== 'all' || exploreCollectionFilter !== 'all' || catalogStatusFilter !== 'all' || searchQuery.trim()) && (
             <button
               type="button"
@@ -3528,6 +3611,23 @@ export const App: React.FC = () => {
                 <option key={plat} value={plat}>
                   {plat} ({count})
                 </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Saga filter */}
+          <div className="explore-filter-item">
+            <Layers size={14} color="#d2a8ff" />
+            <label htmlFor="catalog-saga-select" style={{ fontWeight: 600, color: '#e2e8f0' }}>Saga:</label>
+            <select
+              id="catalog-saga-select"
+              className="explore-select"
+              value={exploreCollectionFilter.startsWith('saga-') ? exploreCollectionFilter : 'all'}
+              onChange={(e) => setExploreCollectionFilter(e.target.value)}
+            >
+              <option value="all">Todas las sagas</option>
+              {catalogSagas.map((saga) => (
+                <option key={saga.id} value={`saga-${saga.id}`}>{saga.name} ({saga.count})</option>
               ))}
             </select>
           </div>
@@ -4109,7 +4209,10 @@ export const App: React.FC = () => {
         </header>
 
         {launchMessage && (
-          <div className="alert-banner" style={{ margin: '1rem 2rem 0' }}>
+          <div
+            className={`alert-banner${launchMessage.startsWith('No se pud') ? ' is-error' : ''}`}
+            style={{ margin: '1rem 2rem 0' }}
+          >
             {launchMessage}
           </div>
         )}
@@ -4373,7 +4476,7 @@ export const App: React.FC = () => {
 
                       <div className="catalog-top-right-badges">
                         <span className={`catalog-install-badge ${port.installed ? 'is-installed' : ''}`}>
-                          {port.installed ? 'INSTALADO' : 'DISPONIBLE'}
+                          {port.installed ? 'INSTALADO' : catalogStatusFilter !== 'pending' ? 'DISPONIBLE' : (port.projectOptions ?? [port]).every((option) => isOptionDead(option, catalogReleaseChecks)) ? 'CAÍDO' : 'PENDIENTE'}
                         </span>
                         {variantsCount > 1 && (
                           <span className="catalog-repos-badge">{variantsCount} repos</span>
@@ -4779,7 +4882,7 @@ export const App: React.FC = () => {
                         <FileEdit size={15} /> Editar ficha y metadatos
                       </button>
                       <button role="menuitem" onClick={() => { setGameToolsOpen(false); handleChangeExe(selectedGameForModal); }}>
-                        <FileEdit size={15} /> Cambiar ejecutable (.exe)
+                        <FileEdit size={15} /> Cambiar ejecutable{platformInfo.os === 'windows' ? ' (.exe)' : platformInfo.os === 'macos' ? ' (.app)' : ''}
                       </button>
                       <button role="menuitem" onClick={() => { setGameToolsOpen(false); handleOpenGameFolder(selectedGameForModal); }}>
                         <FolderOpen size={15} /> Abrir carpeta del juego
@@ -4955,7 +5058,8 @@ export const App: React.FC = () => {
                             }
                           />
                         </label>
-                        {(platformInfo.os === 'linux' || platformInfo.os === 'macos') && (
+                        {(platformInfo.os === 'linux' || platformInfo.os === 'macos') &&
+                          /\.(?:exe|bat|cmd)$/i.test(selectedGameForModal.executablePath || '') && (
                           <div className="launch-option-wine-group">
                             <label className="launch-option-checkbox">
                               <input
@@ -5672,7 +5776,7 @@ export const App: React.FC = () => {
                     return (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', width: '100%' }}>
                         <div className="settings-platform-badge" style={{ justifyContent: 'center', width: '100%' }}>
-                          <Sparkles size={14} /> Port Disponible para Descarga
+                          {isOptionPending(selectedCatalogPort, catalogReleaseChecks) ? <><AlertTriangle size={14} /> Sin descarga por ahora</> : <><Sparkles size={14} /> Port Disponible para Descarga</>}
                         </div>
                         {catalogDownloaded[selectedCatalogPort.id] && (
                           <>
@@ -5718,10 +5822,10 @@ export const App: React.FC = () => {
                   {(selectedCatalogPort.projectOptions?.length ?? 0) > 1 && (
                     <div className="catalog-repos-section">
                       <span className="catalog-repos-header">
-                        Repositorios disponibles ({selectedCatalogPort.projectOptions!.length}) · ordenados por más actualizado
+                        Repositorios disponibles ({selectedCatalogPort.projectOptions!.length}) · primero los de {deviceOsLabel}
                       </span>
                       <div className="catalog-repos-list">
-                        {sortProjectOptionsByFreshness(selectedCatalogPort.projectOptions!, catalogReleaseChecks).map((option, optIdx) => {
+                        {sortOptionsForDevice(selectedCatalogPort.projectOptions!).map((option, optIdx) => {
                           const rc = catalogReleaseChecks[option.id];
                           const latestRel = rc?.releases?.[0];
                           const dead = isOptionDead(option, catalogReleaseChecks);
@@ -5730,7 +5834,7 @@ export const App: React.FC = () => {
                             <button
                               key={option.id}
                               type="button"
-                              className={`catalog-repo-option-row ${isSelected ? 'is-selected' : ''} ${dead ? 'is-dead' : ''}`}
+                              className={`catalog-repo-option-row ${isSelected ? 'is-selected' : ''} ${dead ? 'is-dead' : ''} ${option.supportedPlatforms?.length && !option.supportedPlatforms.includes(deviceOs) ? 'is-other-os' : ''}`}
                               onClick={() => handleSelectCatalogProject(option.id)}
                             >
                               <div className="catalog-repo-option-main">
@@ -5739,7 +5843,7 @@ export const App: React.FC = () => {
                               </div>
                               <div className="catalog-repo-option-badges">
                                 {(option.supportedPlatforms ?? []).map((os) => (
-                                  <span key={os} className="hover-sheet-os-pill">{formatShortOsLabel(os)}</span>
+                                  <span key={os} className={`hover-sheet-os-pill ${os === deviceOs ? 'is-device' : ''}`}>{formatShortOsLabel(os)}</span>
                                 ))}
                                 {option.installed && <span className="repo-opt-pill is-installed">Instalado</span>}
                                 {dead ? (
@@ -5798,7 +5902,7 @@ export const App: React.FC = () => {
                 )}
 
                 {selectedCatalogPort.supportedGames && selectedCatalogPort.supportedGames.length > 0 && (
-                  <details className="catalog-supported-games" open>
+                  <details className="catalog-supported-games" key={selectedCatalogPort.id} open={selectedCatalogPort.supportedGames.length <= 12}>
                     <summary>
                       <span>Juegos compatibles ({selectedCatalogPort.supportedGames.length})</span>
                       <ChevronDown size={15} />
@@ -5922,14 +6026,46 @@ export const App: React.FC = () => {
                       </div>
                     ) : (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-                        {deviceReleasesFirst(catalogReleaseChecks[selectedCatalogPort.id].releases).map((release) => {
-                          const targetOs: 'windows' | 'linux' | 'macos' | 'android' =
-                            platformInfo.os === 'linux' || platformInfo.os === 'macos' || platformInfo.os === 'android'
-                              ? platformInfo.os
-                              : 'windows';
+                        {(() => {
+                          const releases = catalogReleaseChecks[selectedCatalogPort.id].releases;
+                          const incompatible = releases.filter((release) => !releaseFitsDevice(release)).length;
+                          if (incompatible === 0) return null;
+                          const none = incompatible === releases.length;
+                          const alternative = none
+                            ? sortOptionsForDevice(selectedCatalogPort.projectOptions ?? []).find(
+                                (option) =>
+                                  option.id !== selectedCatalogPort.id &&
+                                  option.supportedPlatforms?.includes(deviceOs) &&
+                                  !isOptionDead(option, catalogReleaseChecks)
+                              )
+                            : undefined;
+                          return (
+                            <div className={`release-device-note ${none ? 'is-warning' : ''}`}>
+                              <span>
+                                {none && <AlertTriangle size={14} />}
+                                {none
+                                  ? `Este proyecto no tiene descarga para ${deviceOsLabel} en sus últimas versiones.`
+                                  : `Se muestran las versiones con descarga para ${deviceOsLabel}.`}
+                              </span>
+                              <div>
+                                {alternative && (
+                                  <button type="button" className="btn btn-primary btn-sm" onClick={() => handleSelectCatalogProject(alternative.id)}>
+                                    Usar {alternative.projectTitle}
+                                  </button>
+                                )}
+                                <button type="button" className="btn-link" aria-expanded={showIncompatibleReleases} onClick={() => setShowIncompatibleReleases((prev) => !prev)}>
+                                  {showIncompatibleReleases ? 'Ocultar' : 'Ver'} las de otros sistemas ({incompatible})
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })()}
+                        {deviceReleasesFirst(catalogReleaseChecks[selectedCatalogPort.id].releases)
+                          .filter((release) => showIncompatibleReleases || releaseFitsDevice(release))
+                          .map((release) => {
                           const grouped = groupReleaseAssets(
                             release.assets,
-                            targetOs,
+                            deviceOs,
                             platformInfo.arch
                           );
                           const osLabel =
@@ -6009,21 +6145,7 @@ export const App: React.FC = () => {
                                     })}
                                   </div>
                                 </div>
-                              ) : (
-                                <div style={{ padding: '0.55rem 0.75rem', background: 'rgba(210, 153, 34, 0.08)', border: '1px solid rgba(210, 153, 34, 0.25)', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#d29922', fontSize: '0.78rem' }}>
-                                    <AlertTriangle size={13} />
-                                    <span>Sin binario directo empaquetado para {osLabel} en esta versión.</span>
-                                  </div>
-                                  <button
-                                    className="btn-link"
-                                    style={{ fontSize: '0.74rem' }}
-                                    onClick={() => handleOpenBrowser(release.url)}
-                                  >
-                                    Revisar GitHub ↗
-                                  </button>
-                                </div>
-                              )}
+                              ) : null}
 
                               {/* Other platform assets */}
                               {grouped.otherPlatforms.length > 0 && (
@@ -6082,6 +6204,45 @@ export const App: React.FC = () => {
                     </div>
                   )}
                 </div>
+
+                {(() => {
+                  const saga = findSaga(selectedCatalogPort);
+                  const openKey = selectedCatalogPort.mergeGroupId || selectedCatalogPort.id;
+                  const related = saga
+                    ? groupedCatalogPorts.filter((port) => (port.mergeGroupId || port.id) !== openKey && matchesSaga(saga.id, port))
+                    : [];
+                  if (!saga || related.length === 0) return null;
+                  return (
+                    <section className="catalog-saga">
+                      <div className="catalog-saga-header">
+                        <h4>Más de {saga.name}</h4>
+                        <button
+                          type="button"
+                          className="btn-link"
+                          onClick={() => {
+                            setSelectedCatalogPort(null);
+                            setActiveView('explore');
+                            setSearchQuery('');
+                            setExploreCollectionFilter(`saga-${saga.id}`);
+                            setCatalogTargetFilter('all');
+                            setCatalogPlatformFilter('all');
+                            setCatalogStatusFilter('all');
+                          }}
+                        >
+                          Ver la saga ({related.length + 1})
+                        </button>
+                      </div>
+                      <div className="catalog-saga-track">
+                        {related.map((port) => (
+                          <button key={port.mergeGroupId || port.id} type="button" className="catalog-saga-card" onClick={() => handleOpenCatalogPortModal(port)}>
+                            {port.boxArtUrl ? <img src={port.boxArtUrl} alt="" loading="lazy" /> : <span className="catalog-saga-empty"><Gamepad2 size={22} /></span>}
+                            <span>{port.title}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </section>
+                  );
+                })()}
               </div>
             </div>
           </div>
@@ -6194,11 +6355,12 @@ export const App: React.FC = () => {
                       <Sparkles size={15} color="#38bdf8" /> Actualizar PortStation
                     </label>
                     <p className="settings-desc">
-                      Busca en GitHub la versión para tu sistema.
+                      Busca en GitHub la versión para tu sistema.{' '}
+                      <button type="button" className="news-link" onClick={() => setShowNews(true)}>Ver novedades</button>
                     </p>
                   </div>
                   <div className="app-update-version-chips">
-                    <span className="chip-current">Instalado: v{appUpdateResult?.currentVersion ?? '…'}</span>
+                    <span className="chip-current">Instalado: v{appUpdateResult?.currentVersion ?? APP_VERSION}</span>
                     {appUpdateResult?.latestVersion && (
                       <span className="chip-latest">Último: {appUpdateResult.latestVersion}</span>
                     )}
@@ -6642,6 +6804,24 @@ export const App: React.FC = () => {
                       <FolderOpen size={14} /> Explorar carpeta...
                     </button>
                   </div>
+                  {(platformInfo.os === 'macos' || platformInfo.os === 'linux') && (
+                    <div className="settings-toggle-row" style={{ marginTop: '0.75rem' }}>
+                      <div>
+                        <div className="settings-label">Mostrar juegos de Windows (.exe)</div>
+                        <p className="settings-desc">
+                          Solo si usas Wine o Proton. Apagado, la biblioteca enseña únicamente lo que se abre en {platformInfo.os === 'macos' ? 'Mac' : 'Linux'}.
+                        </p>
+                      </div>
+                      <input
+                        type="checkbox"
+                        checked={showsWindowsPrograms}
+                        onChange={(e) => {
+                          setSettings({ ...settings, windowsPrograms: e.target.checked });
+                          void handleScanReal(undefined, undefined, e.target.checked);
+                        }}
+                      />
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -7153,6 +7333,15 @@ export const App: React.FC = () => {
         </div>
       )}
 
+      {newsOpen && (
+        <WhatsNew
+          system={`${deviceOsLabel} (${platformInfo.arch})`}
+          catalogVersion={catalogInfo?.catalogVersion}
+          onOpenLink={handleOpenBrowser}
+          onClose={closeNews}
+        />
+      )}
+
       {/* Artwork & Physical Media Customizer Modal */}
       {artworkModalGame && (
         <ArtworkManagerModal
@@ -7214,7 +7403,7 @@ export const App: React.FC = () => {
                   <span className="pad-badge"><kbd>B</kbd> Cerrar Ficha</span>
                   <span className="pad-badge"><kbd>LB/RB</kbd> Subfichas</span>
                 </>
-              ) : showSettingsModal || showLegalModal || editingGame || artworkModalGame || selectedCatalogPort ? (
+              ) : newsOpen || showSettingsModal || showLegalModal || editingGame || artworkModalGame || selectedCatalogPort ? (
                 <>
                   <span className="pad-badge"><kbd>A</kbd> Elegir</span>
                   <span className="pad-badge"><kbd>B</kbd> Cerrar</span>

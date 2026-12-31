@@ -417,18 +417,13 @@ fn catalog_release_download_prefix(repository_url: &str) -> Result<String, Strin
     }
 }
 
+/// Stable releases first, so the first one is still the latest version, followed by the
+/// previews: some projects only publish the build for a system in one of them.
 fn releases_for_version_display(releases: Vec<GitHubReleaseInfo>) -> Vec<GitHubReleaseInfo> {
-    let stable: Vec<_> = releases
-        .iter()
-        .filter(|release| !release.prerelease)
-        .take(5)
-        .cloned()
-        .collect();
-    if stable.is_empty() {
-        releases.into_iter().take(5).collect()
-    } else {
-        stable
-    }
+    let (previews, mut ordered): (Vec<_>, Vec<_>) =
+        releases.into_iter().partition(|release| release.prerelease);
+    ordered.extend(previews);
+    ordered
 }
 
 fn is_explorable_port(method: &PortMethod, repository_url: Option<&str>) -> bool {
@@ -602,6 +597,7 @@ fn check_github_updates(
                     "up_to_date"
                 } else if releases
                     .iter()
+                    .filter(|release| release.prerelease == releases[0].prerelease)
                     .position(|release| normalize(&release.tag_name) == current_normalized)
                     .is_some_and(|position| position > 0)
                 {
@@ -1791,8 +1787,11 @@ fn scan_android_installed_ports(
 fn scan_and_match(
     root_path: String,
     android_packages: Option<Vec<String>>,
+    windows_programs: Option<bool>,
     state: State<AppState>,
 ) -> Result<Vec<DetectedGameDTO>, String> {
+    // On macOS and Linux the programs of Windows only appear when the user asks for them.
+    let with_wine = windows_programs.unwrap_or(false);
     let registry = EmbeddedSeedRegistry::new();
 
     if cfg!(target_os = "android") || android_packages.is_some() {
@@ -1809,7 +1808,7 @@ fn scan_and_match(
         .scan_directory(root)?
         .into_iter()
         .filter(|cand| {
-            if !port_scan::runs_here(&cand.filename) {
+            if !port_scan::runs_here(&cand.filename, with_wine) {
                 return false;
             }
             if let Some(ref self_exe) = self_exe_canon {
@@ -1913,9 +1912,13 @@ fn scan_and_match(
                 if let Ok(saved_list) = db.list_installations() {
                     if let Some(existing) = saved_list.into_iter().find(|i| &i.id == proj_id) {
                         // An installer picked by an older scan gives way to the game itself.
-                        let keep = existing.status == MatchStatus::USER_CONFIRMED
+                        // So does the build of another system when there is one for macOS.
+                        let is_app = |path: &str| path.to_lowercase().ends_with(".app");
+                        let keep = (existing.status == MatchStatus::USER_CONFIRMED
                             || port_scan::launch_rank(&existing.executable_path) > 0
-                            || port_scan::launch_rank(&cand.path) == 0;
+                            || port_scan::launch_rank(&cand.path) == 0)
+                            && (!is_app(&cand.path) || is_app(&existing.executable_path))
+                            && port_scan::runs_here(&existing.executable_path, with_wine);
                         if keep && Path::new(&existing.executable_path).exists() {
                             final_exec_path = existing.executable_path;
                             final_working_dir = existing.working_dir;
@@ -1993,7 +1996,11 @@ fn scan_and_match(
         .and_then(|db| db.list_installations().ok())
         .unwrap_or_default()
         .into_iter()
-        .filter(|inst| inst.id.starts_with("unidentified-") && Path::new(&inst.executable_path).exists())
+        .filter(|inst| {
+            inst.id.starts_with("unidentified-")
+                && port_scan::runs_here(&inst.executable_path, with_wine)
+                && Path::new(&inst.executable_path).exists()
+        })
         .map(|inst| (inst.id.clone(), inst))
         .collect();
 
@@ -2017,7 +2024,7 @@ fn scan_and_match(
             }
             let c_lower = c.filename.to_lowercase();
             let f_lower = folder_name.to_lowercase();
-            let base_name = c_lower.replace(".exe", "");
+            let base_name = c_lower.replace(".exe", "").replace(".app", "");
             if base_name.len() > 3 && f_lower.contains(&base_name) {
                 score += 30; // Matches folder name
             }
@@ -2039,7 +2046,7 @@ fn scan_and_match(
                 unverified_id = format!("unidentified-{slug}-{copy}");
                 copy += 1;
             }
-            let title = if folder.is_file() {
+            let title = if folder.is_file() || folder == Path::new(&chosen.path) {
                 folder.file_stem().map(|n| n.to_string_lossy().to_string())
             } else {
                 None
@@ -2645,7 +2652,7 @@ fn get_executable_sha256(executable_path: String) -> Result<String, String> {
     if !path.exists() {
         return Err(format!("El archivo no existe: {}", executable_path));
     }
-    compute_sha256_of_file(path)
+    compute_sha256_of_file(&station::program_path(&executable_path))
 }
 
 pub fn get_platform_info_internal() -> PlatformInfo {
@@ -3054,6 +3061,7 @@ fn check_app_update(
         "up_to_date"
     } else if releases
         .iter()
+        .filter(|release| release.prerelease == releases[0].prerelease)
         .position(|r| normalize(&r.tag_name) == current_norm)
         .is_some_and(|pos| pos > 0)
     {
@@ -3843,9 +3851,8 @@ mod tests {
             release("windows-v2.6.0", false),
             release("v2.5.0", false),
         ]);
-        assert_eq!(selected.len(), 2);
-        assert_eq!(selected[0].tag_name, "windows-v2.6.0");
-        assert_eq!(selected[1].tag_name, "v2.5.0");
+        let tags: Vec<_> = selected.iter().map(|release| release.tag_name.as_str()).collect();
+        assert_eq!(tags, ["windows-v2.6.0", "v2.5.0", "macos-v2.6.0-apple-silicon-test1"]);
     }
 
     #[test]

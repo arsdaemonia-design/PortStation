@@ -24,7 +24,7 @@ export function isAuxiliaryAsset(name: string): boolean {
   const lower = name.toLowerCase();
 
   // Descriptors and update feeds
-  if (/\.(?:json|ya?ml|blockmap|zsync)$/i.test(lower)) return true;
+  if (/\.(?:json|ya?ml|blockmap|zsync|txt|md|manifest)$/i.test(lower)) return true;
 
   // Checksums, hashes, and signatures
   if (/(?:\.(?:sha(?:1|224|256|384|512)?|md5|sig|asc|minisig|signature)(?:\.txt)?$)/i.test(lower)) return true;

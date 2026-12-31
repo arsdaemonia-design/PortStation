@@ -48,7 +48,7 @@ fn is_safe_partial_exe_match(candidate_stem: &str, rule_stem: &str) -> bool {
 }
 
 fn strip_executable_suffix(lower_name: &str) -> Option<&str> {
-    for suffix in [".exe", ".appimage", ".elf", ".bin", ".sh", ".bat", ".cmd"] {
+    for suffix in [".exe", ".appimage", ".elf", ".bin", ".sh", ".bat", ".cmd", ".command", ".app"] {
         if let Some(stem) = lower_name.strip_suffix(suffix) {
             return Some(stem);
         }
@@ -290,8 +290,13 @@ impl Matcher for HeuristicMatcher {
                 }
             }
 
+            // The executables on record are those of Windows, so they say nothing about an
+            // application of macOS; only the exact name of its folder does.
+            let is_mac_app = lower_filename.ends_with(".app");
+
             for proj in &self.projects {
-                if proj.detection.verified && !proj.detection.executables.is_empty() {
+                let has_executables = proj.detection.verified && !proj.detection.executables.is_empty();
+                if has_executables && !is_mac_app {
                     continue;
                 }
                 let mut rule_slugs: Vec<String> = Vec::new();
@@ -329,13 +334,11 @@ impl Matcher for HeuristicMatcher {
                     }
                 }
 
-                // Do not fall back to folder-only matching for projects whose verified executable list already rejected this binary
-                let allow_folder_fallback = !(proj.detection.verified && !proj.detection.executables.is_empty());
-                if tier2_score == 0 && allow_folder_fallback {
+                if tier2_score == 0 {
                     for fslug in &folder_slugs {
                         if let Some(matched) = rule_slugs
                             .iter()
-                            .find(|r| fslug == *r || (r.len() >= 8 && fslug.starts_with(r.as_str())))
+                            .find(|r| fslug == *r || (!has_executables && r.len() >= 8 && fslug.starts_with(r.as_str())))
                             .or_else(|| is_id(fslug).then_some(&id_slug))
                         {
                             tier2_score = if is_generic_exe { 45 } else { 65 };
@@ -687,6 +690,28 @@ mod tests {
             eval_appimage.matched_project_id.as_deref(),
             Some("ghostship")
         );
+    }
+
+    #[test]
+    fn test_matcher_recognizes_mac_apps_by_their_folder() {
+        let matcher = HeuristicMatcher::default();
+        let cases = [
+            ("recarbon-macos/ReCarbon.app", "recarbon-macos"),
+            ("demons-souls-recomp/Soulbrandt.app", "demons-souls-recomp"),
+            ("def-jam-fight-for-ny-recompiled/Def Jam Recompiled.app", "def-jam-fight-for-ny-recompiled"),
+            ("soulcalibur-2-xbox-recomp/Soulcalibur II Recomp.app", "soulcalibur-2-xbox-recomp"),
+        ];
+        for (path, project) in cases {
+            let candidate = CandidateFile {
+                path: format!("/Volumes/SSD/Games/Ports/Mac/{path}"),
+                filename: path.rsplit('/').next().unwrap().to_string(),
+                size: 0,
+                is_executable: true,
+            };
+            let result = matcher.evaluate_candidate(&candidate, None);
+            assert_eq!(result.matched_project_id.as_deref(), Some(project), "{path}");
+            assert_eq!(result.status, MatchStatus::RECOGNIZED, "{path}");
+        }
     }
 
     #[test]

@@ -96,10 +96,31 @@ impl LocalFileScanner {
             || lower.ends_with(".appimage")
             || lower.ends_with(".sh")
             || lower.ends_with(".elf")
+            || lower.ends_with(".command")
+    }
+
+    /// An application of macOS is a folder, but it counts as one program.
+    pub fn is_mac_app(path: &Path) -> bool {
+        path.extension().is_some_and(|extension| extension.eq_ignore_ascii_case("app"))
+            && path.join("Contents/MacOS").is_dir()
+    }
+
+    /// Programs of macOS without a bundle; libraries and object files share the first bytes.
+    pub fn has_mach_o_magic(header: &[u8]) -> bool {
+        if header.len() < 16 {
+            return false;
+        }
+        let word = |at: usize| [header[at], header[at + 1], header[at + 2], header[at + 3]];
+        match word(0) {
+            [0xCF, 0xFA, 0xED, 0xFE] => u32::from_le_bytes(word(12)) == 2,
+            // Java classes start the same way, followed by a version of 45 or more.
+            [0xCA, 0xFE, 0xBA, 0xBE] => (1..20).contains(&u32::from_be_bytes(word(4))),
+            _ => false,
+        }
     }
 
     #[cfg(unix)]
-    fn is_unix_elf_executable(path: &Path, metadata: &std::fs::Metadata, filename: &str) -> bool {
+    fn is_unix_program(path: &Path, metadata: &std::fs::Metadata, filename: &str) -> bool {
         use std::io::Read;
         use std::os::unix::fs::PermissionsExt;
 
@@ -113,11 +134,15 @@ impl LocalFileScanner {
         let Ok(mut file) = std::fs::File::open(path) else {
             return false;
         };
-        let mut header = [0u8; 4];
+        let mut header = [0u8; 16];
         if file.read_exact(&mut header).is_err() {
             return false;
         }
-        Self::has_elf_magic(&header)
+        if cfg!(target_os = "macos") {
+            Self::has_mach_o_magic(&header)
+        } else {
+            Self::has_elf_magic(&header)
+        }
     }
 }
 
@@ -129,7 +154,7 @@ impl Scanner for LocalFileScanner {
 
         let mut results = Vec::new();
 
-        let walker = WalkDir::new(root_path)
+        let mut walker = WalkDir::new(root_path)
             .follow_links(false)
             .into_iter()
             .filter_entry(|e| {
@@ -140,7 +165,26 @@ impl Scanner for LocalFileScanner {
                 }
             });
 
-        for entry in walker.filter_map(|e| e.ok()) {
+        while let Some(entry) = walker.next() {
+            let Ok(entry) = entry else {
+                continue;
+            };
+            if entry.file_type().is_dir() && Self::is_mac_app(entry.path()) {
+                // Its inner scripts and tools are not games.
+                walker.skip_current_dir();
+                let filename = entry.file_name().to_string_lossy().to_string();
+                if cfg!(target_os = "macos")
+                    && !Self::is_ignored_executable_name(&filename.to_lowercase())
+                {
+                    results.push(CandidateFile {
+                        path: entry.path().to_string_lossy().to_string(),
+                        filename,
+                        size: 0,
+                        is_executable: true,
+                    });
+                }
+                continue;
+            }
             if entry.file_type().is_file() {
                 let path = entry.path();
                 let fname = entry.file_name().to_string_lossy();
@@ -149,7 +193,7 @@ impl Scanner for LocalFileScanner {
                 let mut is_exec = Self::is_candidate_executable(&fname);
                 #[cfg(unix)]
                 if !is_exec {
-                    is_exec = Self::is_unix_elf_executable(path, &metadata, &fname);
+                    is_exec = Self::is_unix_program(path, &metadata, &fname);
                 }
 
                 if is_exec {
@@ -204,6 +248,32 @@ mod tests {
         assert!(LocalFileScanner::is_candidate_executable(
             "DefJamLauncher.exe"
         ));
+    }
+
+    #[test]
+    fn mac_apps_count_as_one_program() {
+        let temp = tempdir().unwrap();
+        let app = temp.path().join("recarbon-macos/ReCarbon.app");
+        std::fs::create_dir_all(app.join("Contents/MacOS")).unwrap();
+        std::fs::create_dir_all(app.join("Contents/Resources")).unwrap();
+        File::create(app.join("Contents/Resources/fetch.bat")).unwrap();
+        File::create(app.join("Contents/Resources/setup.sh")).unwrap();
+
+        let found = LocalFileScanner::new().scan_directory(temp.path()).unwrap();
+        let names: Vec<&str> = found.iter().map(|file| file.filename.as_str()).collect();
+        assert_eq!(names, if cfg!(target_os = "macos") { vec!["ReCarbon.app"] } else { vec![] });
+    }
+
+    #[test]
+    fn mach_o_programs_are_told_apart_from_libraries_and_java() {
+        let thin = |kind: u8| {
+            [0xCF, 0xFA, 0xED, 0xFE, 12, 0, 0, 1, 0, 0, 0, 0, kind, 0, 0, 0]
+        };
+        assert!(LocalFileScanner::has_mach_o_magic(&thin(2)));
+        assert!(!LocalFileScanner::has_mach_o_magic(&thin(6)));
+        let shared = |count: u8| [0xCA, 0xFE, 0xBA, 0xBE, 0, 0, 0, count, 0, 0, 0, 0, 0, 0, 0, 0];
+        assert!(LocalFileScanner::has_mach_o_magic(&shared(2)));
+        assert!(!LocalFileScanner::has_mach_o_magic(&shared(61)));
     }
 
     #[test]

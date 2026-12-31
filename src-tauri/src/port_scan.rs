@@ -9,7 +9,8 @@ const CATEGORY_FOLDERS: [&str; 14] = [
     "recomps", "decomps", "games", "juegos", "descargas", "downloads",
 ];
 
-/// Prefers the game over scripts, and scripts over installers and helpers.
+/// Prefers applications of macOS (only found there), then the game over scripts, and
+/// scripts over installers and helpers.
 pub fn launch_rank(path: &str) -> u8 {
     let name = path.rsplit(['/', '\\']).next().unwrap_or(path).to_lowercase();
     let helper = ["setup", "install", "extract", "updat", "unins", "config", "redist"]
@@ -17,17 +18,24 @@ pub fn launch_rank(path: &str) -> u8 {
         .any(|word| name.contains(word));
     match name.rsplit_once('.').map(|(_, extension)| extension) {
         _ if helper => 0,
-        Some("bat" | "cmd" | "sh") => 1,
+        Some("app") => 3,
+        Some("bat" | "cmd" | "sh" | "command") => 1,
         _ => 2,
     }
 }
 
-/// Files that this system can start. A Windows library often holds Linux builds and mods.
-pub fn runs_here(filename: &str) -> bool {
+/// Files that this system can start. `with_wine` also accepts the programs of Windows.
+pub fn runs_here(filename: &str, with_wine: bool) -> bool {
+    runs_on(std::env::consts::OS, filename, with_wine)
+}
+
+fn runs_on(system: &str, filename: &str, with_wine: bool) -> bool {
     let extension = filename.rsplit_once('.').map(|(_, extension)| extension.to_lowercase());
     match extension.as_deref() {
-        Some("exe" | "bat" | "cmd") => true,
-        Some("elf" | "appimage" | "sh") => !cfg!(windows),
+        Some("exe" | "bat" | "cmd") => system == "windows" || with_wine,
+        Some("elf" | "appimage" | "sh") => !matches!(system, "windows" | "macos"),
+        Some("app" | "command") => system == "macos",
+        // Without a known extension the scanner has already read the format of the file.
         _ => true,
     }
 }
@@ -80,8 +88,21 @@ mod tests {
         assert!(launch_rank("C:\\a\\splatterhouse.exe") > launch_rank("C:\\a\\install.bat"));
         assert!(launch_rank("RingOut.exe") > launch_rank("RingOut.cmd"));
         assert!(launch_rank("run.sh") > launch_rank("Longshot-setup.exe"));
+        assert!(launch_rank("/a/ReCarbon.app") > launch_rank("/a/ReCarbon.exe"));
         // The folder name does not matter.
         assert_eq!(launch_rank("/ports/install/game"), 2);
+    }
+
+    #[test]
+    fn each_system_only_shows_its_own_programs() {
+        let files = ["game.exe", "play.bat", "game.AppImage", "run.sh", "Game.app", "Play-Mac.command"];
+        let shown = |system: &str, with_wine: bool| -> Vec<&str> {
+            files.into_iter().filter(|file| runs_on(system, file, with_wine)).collect()
+        };
+        assert_eq!(shown("windows", false), ["game.exe", "play.bat"]);
+        assert_eq!(shown("linux", false), ["game.AppImage", "run.sh"]);
+        assert_eq!(shown("macos", false), ["Game.app", "Play-Mac.command"]);
+        assert_eq!(shown("macos", true), ["game.exe", "play.bat", "Game.app", "Play-Mac.command"]);
     }
 
     #[test]

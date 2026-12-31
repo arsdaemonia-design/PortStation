@@ -147,7 +147,7 @@ fn external_applications() -> Vec<PathBuf> {
 }
 
 /// The file picker returns the bundle on macOS; the program is inside it.
-fn program_path(path: &str) -> PathBuf {
+pub(crate) fn program_path(path: &str) -> PathBuf {
     let path = PathBuf::from(path);
     if !path.extension().is_some_and(|extension| extension.eq_ignore_ascii_case("app")) {
         return path;

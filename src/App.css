@@ -178,6 +178,12 @@ body {
   animation: fadeIn 0.2s ease;
 }
 
+.alert-banner.is-error {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.55);
+  color: #fca5a5;
+}
+
 /* Console Classification Filter Bar */
 .console-filter-bar {
   display: flex;
@@ -5915,11 +5921,12 @@ body {
   }
 
   .explore-filter-bar .explore-pills-group {
-    flex: 1;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
   }
 
   .explore-pill-btn {
-    flex: 1;
+    flex: 1 0 auto;
     padding: 0.35rem 0.4rem;
   }
 
@@ -6142,4 +6149,89 @@ body {
   body:has(.settings-tab-btn) .gamepad-hud-pill {
     display: none;
   }
+}
+
+/* Port sheet: device-first releases and sagas */
+.hover-sheet-os-pill.is-device {
+  background: rgba(46, 160, 67, 0.25);
+  color: #7ee787;
+}
+
+.catalog-repo-option-row.is-other-os:not(.is-selected) {
+  opacity: 0.6;
+}
+
+.release-device-note,
+.release-device-note > span,
+.release-device-note > div {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.release-device-note {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  color: #8b949e;
+  font-size: 0.78rem;
+}
+
+.release-device-note.is-warning {
+  padding: 0.65rem 0.8rem;
+  border: 1px solid rgba(210, 153, 34, 0.3);
+  border-radius: 8px;
+  background: rgba(210, 153, 34, 0.08);
+  color: #e3b341;
+}
+
+.catalog-saga {
+  min-width: 0;
+}
+
+.catalog-saga-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.6rem;
+}
+
+.catalog-saga-header h4 {
+  margin: 0;
+  color: #fff;
+  font-size: 0.95rem;
+}
+
+.catalog-saga-track {
+  display: flex;
+  gap: 0.65rem;
+  overflow-x: auto;
+  padding-bottom: 0.4rem;
+}
+
+.catalog-saga-card {
+  flex: 0 0 92px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #c9d1d9;
+  font-size: 0.72rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.catalog-saga-card img,
+.catalog-saga-empty {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 122px;
+  margin-bottom: 0.3rem;
+  border-radius: 6px;
+  background: #161b22;
+  object-fit: cover;
+}
+
+.catalog-saga-card:hover img,
+.catalog-saga-card:focus-visible img {
+  outline: 2px solid #58a6ff;
 }
