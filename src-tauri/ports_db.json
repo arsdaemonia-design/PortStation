@@ -1,5 +1,5 @@
 {
-  "catalog_version": "2.27.0",
+  "catalog_version": "2.28.0",
   "games": [
     {
       "artwork": {
@@ -549,7 +549,7 @@
           "url": "https://github.com/novapowers0/DBZ-Budokai-3-HD-Collection"
         },
         "requires_original_assets": true,
-        "technical_notes": "Port para PC extraído del ejecutable nativo de Budokai HD Collection.",
+        "technical_notes": "Port para PC extraído del ejecutable nativo de Budokai HD Collection. Última versión con descarga para macOS: v1.5.7.2 (30/11/2026).",
         "supported_platforms": [
           "windows",
           "linux",
@@ -641,6 +641,7 @@
           "verified": true
         },
         "features": [
+          "Descargas para Windows",
           "Recompilación estática de Xbox 360 a código x86_64 nativo",
           "Resolución 4K sin las caídas de frames del hardware original",
           "Soporte nativo para ratón y teclado y mandos actuales"
@@ -656,12 +657,11 @@
           "url": "https://github.com/psxrestore/Condemned2Recomp"
         },
         "requires_original_assets": true,
-        "technical_notes": "Port nativo para PC generado con recompiler estático para arquitecturas Xenon PowerPC.",
+        "technical_notes": "Port nativo para PC generado con recompiler estático para arquitecturas Xenon PowerPC. No publica versión para Linux.",
         "supported_platforms": [
-          "windows",
-          "linux"
+          "windows"
         ],
-        "supported_platforms_complete": false
+        "supported_platforms_complete": true
       },
       "release_year": 2008,
       "sub_games": null,
@@ -747,6 +747,7 @@
           "verified": true
         },
         "features": [
+          "Descargas para Windows y Linux",
           "Recompilación nativa x86-64 desde binario original de Xbox 360",
           "Render directo a DirectX 12 / Vulkan a 60 FPS",
           "Soporte cooperativo en pantalla dividida en PC"
@@ -762,11 +763,10 @@
           "url": "https://github.com/nikolaygorb/ArmyOfTwoRecomp"
         },
         "requires_original_assets": true,
-        "technical_notes": "Port para PC ensamblado desde el ejecutable xex recompiled.",
+        "technical_notes": "Port para PC ensamblado desde el ejecutable xex recompiled. No publica versión para macOS: hay que compilarla desde su código.",
         "supported_platforms": [
           "windows",
-          "linux",
-          "macos"
+          "linux"
         ],
         "supported_platforms_complete": true
       },
@@ -1081,7 +1081,7 @@
           "url": "https://github.com/linkssy2/RoadRash64Recompiled"
         },
         "requires_original_assets": true,
-        "technical_notes": "Port nativo para PC generado mediante N64 Recomp. ⚠️ Aviso: El repositorio original en GitHub fue retirado (HTTP 404). Se conserva la ficha para instalaciones locales existentes.",
+        "technical_notes": "Port nativo para PC generado mediante N64 Recomp.",
         "supported_platforms": [
           "windows",
           "linux"
@@ -1187,7 +1187,7 @@
           "url": "https://github.com/jackpoison-prog/RingOut"
         },
         "requires_original_assets": true,
-        "technical_notes": "Port nativo compilado con dolrecomp a partir de ISO GameCube (GRSEAF).",
+        "technical_notes": "Port nativo compilado con dolrecomp a partir de ISO GameCube (GRSEAF). Última versión con descarga para macOS: v2.0.2-mac-preview (02/12/2026).",
         "supported_platforms": [
           "windows",
           "linux",
@@ -1491,6 +1491,7 @@
         "author_avatar_url": "https://github.com/HarbourMasters.png",
         "port_art_url": "https://raw.githubusercontent.com/HarbourMasters/Ghostship/develop/logo.png",
         "features": [
+          "Descargas para Windows, Linux, macOS y Android",
           "Port nativo para PC basado en LibUltraShip",
           "Widescreen, 60+ FPS, controles modernos y soporte HD",
           "Release Nautilus Alfa v3.0.0 publicada"
@@ -1512,7 +1513,8 @@
         "supported_platforms": [
           "windows",
           "linux",
-          "macos"
+          "macos",
+          "android"
         ],
         "supported_platforms_complete": true
       },
@@ -2174,9 +2176,9 @@
           "verified": true
         },
         "features": [
+          "Descargas para Windows y Linux",
           "Decompilación y port nativo para PC",
-          "Escalado, controles configurables y compatibilidad con mods",
-          "Windows, Linux y macOS"
+          "Escalado, controles configurables y compatibilidad con mods"
         ],
         "id": "starship",
         "method": "DECOMP_NATIVE",
@@ -2189,13 +2191,12 @@
           "url": "https://github.com/HarbourMasters/Starship"
         },
         "requires_original_assets": true,
-        "technical_notes": "Requiere una ROM compatible de Star Fox 64 para generar los assets del juego. La release Barnard Alfa v2.0.0 está publicada; sigue en desarrollo activo.",
+        "technical_notes": "Requiere una ROM compatible de Star Fox 64 para generar los assets del juego. La release Barnard Alfa v2.0.0 está publicada; sigue en desarrollo activo. Para macOS no hay descarga en sus versiones publicadas; su README enlaza una compilación automática.",
         "supported_platforms": [
           "windows",
-          "linux",
-          "macos"
+          "linux"
         ],
-        "supported_platforms_complete": false
+        "supported_platforms_complete": true
       },
       "release_year": 1997,
       "sub_games": null,
@@ -2878,6 +2879,7 @@
         "author_avatar_url": null,
         "port_art_url": "https://www.powerupgaming.ca/cdn/shop/products/402360_front.jpg?v=1733843441",
         "features": [
+          "Descargas para Windows y Linux",
           "Cliente nativo de Windows con traducción gráfica a Vulkan",
           "DLSS y FSR; frecuencia de cuadros y resolución configurables",
           "El juego y sus datos no se distribuyen con el proyecto"
@@ -2896,9 +2898,10 @@
           "verified": true
         },
         "supported_platforms": [
-          "windows"
+          "windows",
+          "linux"
         ],
-        "supported_platforms_complete": false
+        "supported_platforms_complete": true
       },
       "merge_group_id": "bloodborne"
     },
@@ -4430,11 +4433,12 @@
         "author_avatar_url": null,
         "port_art_url": "https://upload.wikimedia.org/wikipedia/en/9/95/Darkwatch.jpg",
         "features": [
+          "Descargas para Linux y Windows",
           "Port de PC impulsado por XboxXBERecomp",
           "Paquete HD de texturas opcional (ZIP multiparte) y build Linux vía Proton experimental",
           "Requiere tus propios archivos de Xbox"
         ],
-        "technical_notes": "Release v0.6 revisada 2026-10-26. ⚠️ Aviso: El repositorio original en GitHub fue retirado (HTTP 404). Se conserva la ficha para instalaciones locales existentes.",
+        "technical_notes": "Release v0.6 revisada 2026-10-26.",
         "detection": {
           "executables": [
             "Darkwatch Darker Edition.exe",
@@ -4447,9 +4451,10 @@
           "verified": true
         },
         "supported_platforms": [
-          "linux"
+          "linux",
+          "windows"
         ],
-        "supported_platforms_complete": false
+        "supported_platforms_complete": true
       }
     },
     {
@@ -4586,7 +4591,7 @@
           "Windows, Linux y macOS; sitio oficial foxhollow.dev",
           "Requiere tu propia copia del juego"
         ],
-        "technical_notes": "Repositorio activo (v1.0.30) pero sus releases de GitHub no traen archivos; la descarga se hace desde foxhollow.dev. Sin reglas de detección verificadas. ⚠️ Aviso: Todavía no publica descargas; hay que compilarlo desde su código.",
+        "technical_notes": "Repositorio activo (v1.0.30) pero sus releases de GitHub no traen archivos; la descarga se hace desde foxhollow.dev. Sin reglas de detección verificadas.",
         "detection": {
           "executables": [],
           "folder_patterns": [],
@@ -4679,11 +4684,11 @@
         "author_avatar_url": null,
         "port_art_url": "https://upload.wikimedia.org/wikipedia/en/8/8e/Need_for_Speed_Most_Wanted_Box_Art.jpg",
         "features": [
-          "Recompilación estática para Windows x64 (y Android)",
+          "Descargas para Windows",
           "Requiere tus propios archivos del juego",
           "Launcher integrado"
         ],
-        "technical_notes": "Release v1.0.1 revisada 2026-10-26.",
+        "technical_notes": "Release v1.0.1 revisada 2026-10-26. No publica versión para Android: hay que compilarla desde su código.",
         "detection": {
           "executables": [
             "NFSMW Recomp.exe"
@@ -4696,10 +4701,9 @@
           "verified": true
         },
         "supported_platforms": [
-          "windows",
-          "android"
+          "windows"
         ],
-        "supported_platforms_complete": false
+        "supported_platforms_complete": true
       },
       "merge_group_id": "need-for-speed-most-wanted-2005"
     },
@@ -4837,7 +4841,7 @@
           "Requiere tu propia ROM",
           "Releases con SHA256SUMS"
         ],
-        "technical_notes": "Release v0.3.15 revisada 2026-10-26.",
+        "technical_notes": "Release v0.3.15 revisada 2026-10-26. Última versión con descarga para macOS: v0.4.16 (29/11/2026).",
         "detection": {
           "executables": [
             "SuperMetroidSNESRecomp.exe"
@@ -5204,6 +5208,7 @@
         "author_avatar_url": "https://github.com/OverkillLabs3.png",
         "port_art_url": "https://i5.walmartimages.com/asr/a8a361ae-7e64-4389-be88-5af13cc2872d.36a6eb1df1ca983e5b88f072314273d0.jpeg?odnBg=FFFFFF&odnHeight=612&odnWidth=612",
         "features": [
+          "Descargas para Windows, Linux y macOS",
           "Recompilación estática del código PowerPC de Xbox 360 para Windows x64",
           "Controles reales de teclado y ratón, además de mandos",
           "Límite de FPS configurable, SMAA, FSR y ajustes de calidad",
@@ -5224,9 +5229,11 @@
           "verified": true
         },
         "supported_platforms": [
-          "windows"
+          "windows",
+          "linux",
+          "macos"
         ],
-        "supported_platforms_complete": false
+        "supported_platforms_complete": true
       }
     },
     {
@@ -5310,13 +5317,13 @@
         "author_avatar_url": "https://github.com/elmasas.png",
         "port_art_url": "https://www.powerupgaming.ca/cdn/shop/products/Grand-Theft-Auto-Liberty-City-Stories.jpg?v=1732006621",
         "features": [
+          "Descargas para Windows",
           "Port nativo basado en PSPRecomp y recompilación estática",
-          "Builds de Windows y Linux desde el código fuente",
           "Vulkan en Linux y SDL2 para ventana/audio",
           "Resolución de escritorio, ajustes de resolución interna y configuración de textura",
           "Campaña completa no confirmada; tratar como port en desarrollo"
         ],
-        "technical_notes": "Repositorio público actual consultado: elmasas/lcs-recomp. Recompilación estática basada en PSPRecomp; releases de Windows y builds Linux desde el código fuente. El juego llega a gameplay, pero la campaña completa no está confirmada como validada. No distribuye los archivos originales. Detección de ejecutable pendiente de verificación manual.",
+        "technical_notes": "Repositorio público actual consultado: elmasas/lcs-recomp. Recompilación estática basada en PSPRecomp; releases de Windows y builds Linux desde el código fuente. El juego llega a gameplay, pero la campaña completa no está confirmada como validada. No distribuye los archivos originales. Detección de ejecutable pendiente de verificación manual. No publica versión para Linux.",
         "detection": {
           "executables": [],
           "folder_patterns": [
@@ -5328,10 +5335,9 @@
           "verified": false
         },
         "supported_platforms": [
-          "windows",
-          "linux"
+          "windows"
         ],
-        "supported_platforms_complete": false
+        "supported_platforms_complete": true
       },
       "merge_group_id": "gta-liberty-city-stories"
     },
@@ -5735,11 +5741,11 @@
         "author_avatar_url": "https://github.com/chrissotraidis.png",
         "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/master/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20-%20The%20Wind%20Waker%20%28USA%29.png",
         "features": [
+          "Descargas para Windows y Linux",
           "Recompilación estática del Wind Waker original de GameCube",
-          "Windows listo para descargar; macOS Apple Silicon e iPhone/iPad requieren compilar la app; Apple TV experimental",
           "Controles táctiles, soporte de mandos, mods y opciones modernas de presentación"
         ],
-        "technical_notes": "El desarrollo continúa en el repositorio BlueWake tras la migración anunciada en octubre de 2026. El repositorio anterior conserva historial, pero las nuevas releases y reportes se dirigen a BlueWake. Requiere una copia propia compatible de Wind Waker para GameCube.",
+        "technical_notes": "El desarrollo continúa en el repositorio BlueWake tras la migración anunciada en octubre de 2026. El repositorio anterior conserva historial, pero las nuevas releases y reportes se dirigen a BlueWake. Requiere una copia propia compatible de Wind Waker para GameCube. No publica versión para macOS: hay que compilarla desde su código.",
         "detection": {
           "executables": [
             "BlueWake.exe"
@@ -5753,10 +5759,9 @@
         },
         "supported_platforms": [
           "windows",
-          "linux",
-          "macos"
+          "linux"
         ],
-        "supported_platforms_complete": false
+        "supported_platforms_complete": true
       },
       "release_year": 2002,
       "sub_games": null,
@@ -5844,7 +5849,7 @@
           "Windows x64, macOS Apple Silicon y Linux x64; Linux ARM64 experimental",
           "Widescreen y randomizer; beta publicada el 26 de octubre de 2026"
         ],
-        "technical_notes": "Beta: requiere los archivos exefs/romfs de una copia propia de Link's Awakening para Switch (1.0.0, 1.0.1 o 1.1.0). Linux ARM64 es experimental. No es un port terminado sin errores y no distribuye recursos del juego. No se asignó una URL de portada directa porque no se validó una URL de arte exacta; se dejan las fuentes de artwork para resolución posterior.",
+        "technical_notes": "Beta: requiere los archivos exefs/romfs de una copia propia de Link's Awakening para Switch (1.0.0, 1.0.1 o 1.1.0). Linux ARM64 es experimental. No es un port terminado sin errores y no distribuye recursos del juego. No se asignó una URL de portada directa porque no se validó una URL de arte exacta; se dejan las fuentes de artwork para resolución posterior. Última versión con descarga para macOS: nightly, que se actualiza a menudo.",
         "detection": {
           "executables": [
             "LASRecomp.exe"
@@ -6155,11 +6160,12 @@
         "author_avatar_url": "https://github.com/snesrev.png",
         "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Super_Nintendo_Entertainment_System/master/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20-%20A%20Link%20to%20the%20Past%20%28USA%29.png",
         "features": [
+          "Descargas para Windows",
           "Reimplementación en C del juego de SNES mediante ingeniería inversa; no es recompilación estática del código de SNES",
           "Jugable de principio a fin según el README; requiere ROM propia para extraer recursos, luego no necesita la ROM para jugar",
           "Opciones de widescreen, shaders, resolución vertical ampliada y audio MSU-1"
         ],
-        "technical_notes": "El autor describe un clon reverse-engineered de Zelda 3, alrededor de 70–80k líneas de C, que reimplementa todas las partes originales y es jugable de principio a fin. El repositorio incluye solución/proyecto de Visual Studio y un script con Tiny C Compiler. No asumir soporte oficial de macOS/Android; la compilación documentada es principalmente Windows.",
+        "technical_notes": "El autor describe un clon reverse-engineered de Zelda 3, alrededor de 70–80k líneas de C, que reimplementa todas las partes originales y es jugable de principio a fin. El repositorio incluye solución/proyecto de Visual Studio y un script con Tiny C Compiler. No asumir soporte oficial de macOS/Android; la compilación documentada es principalmente Windows. No publica versión para macOS ni Linux: hay que compilarla desde su código.",
         "detection": {
           "executables": [
             "zelda3.exe"
@@ -6172,9 +6178,7 @@
           "verified": false
         },
         "supported_platforms": [
-          "windows",
-          "linux",
-          "macos"
+          "windows"
         ],
         "supported_platforms_complete": true
       },
@@ -6619,7 +6623,7 @@
           "Los tres juegos se pueden terminar de principio a fin.",
           "Windows, Linux y macOS; mando reasignable y mejoras visuales opcionales."
         ],
-        "technical_notes": "Recompendium (https://recompendium.com/es/), revisado 2026-10-29; la ficha lo marca Totalmente jugable. Requiere datos de una copia propia salvo que se indique lo contrario. No se fijan reglas de detección hasta confirmar el ejecutable real. Requiere los datos de las copias propias de los juegos.",
+        "technical_notes": "Recompendium (https://recompendium.com/es/), revisado 2026-10-29; la ficha lo marca Totalmente jugable. Requiere datos de una copia propia salvo que se indique lo contrario. No se fijan reglas de detección hasta confirmar el ejecutable real. Requiere los datos de las copias propias de los juegos. Última versión con descarga para macOS: trx-1.12 (02/11/2026).",
         "detection": {
           "executables": [],
           "folder_patterns": [
@@ -6756,9 +6760,9 @@
         "author_avatar_url": "https://github.com/ZDoom.png",
         "port_art_url": "https://i.ebayimg.com/images/g/2qIAAeSwgyNookQS/s-l1200.jpg",
         "features": [
+          "Descargas para Windows, macOS y Linux",
           "Port del motor Build que reúne Duke Nukem 3D, Blood, Shadow Warrior, Redneck Rampage y Exhumed.",
-          "Reconoce ediciones, expansiones y shareware.",
-          "OpenGL/Vulkan; builds para Windows y macOS."
+          "Reconoce ediciones, expansiones y shareware."
         ],
         "technical_notes": "Recompendium (https://recompendium.com/es/), revisado 2026-10-29; la ficha lo marca Totalmente jugable. Requiere datos de una copia propia salvo que se indique lo contrario. No se fijan reglas de detección hasta confirmar el ejecutable real. Requiere los datos de tu copia; algunas versiones shareware son gratuitas.",
         "detection": {
@@ -6771,7 +6775,8 @@
         },
         "supported_platforms": [
           "windows",
-          "macos"
+          "macos",
+          "linux"
         ],
         "supported_platforms_complete": true
       }
@@ -6902,11 +6907,12 @@
         "author_avatar_url": "https://github.com/RSDKModding.png",
         "port_art_url": "https://multimedia.bbycastatic.ca/multimedia/products/1500x1500/143/14379/14379711.jpg",
         "features": [
+          "Descargas para Windows y Linux",
           "Decompilación completa en C del juego y del motor Retro Engine v5.",
           "Cargador de mods integrado y builds multiplataforma.",
           "Requiere recursos de una copia oficial de Sonic Mania."
         ],
-        "technical_notes": "Recompendium (https://recompendium.com/es/), revisado 2026-10-29; la ficha lo marca Totalmente jugable. Requiere datos de una copia propia salvo que se indique lo contrario. No se fijan reglas de detección hasta confirmar el ejecutable real. La edición de Netflix no es compatible.",
+        "technical_notes": "Recompendium (https://recompendium.com/es/), revisado 2026-10-29; la ficha lo marca Totalmente jugable. Requiere datos de una copia propia salvo que se indique lo contrario. No se fijan reglas de detección hasta confirmar el ejecutable real. La edición de Netflix no es compatible. No publica versión para Android: hay que compilarla desde su código.",
         "detection": {
           "executables": [],
           "folder_patterns": [
@@ -6917,10 +6923,9 @@
         },
         "supported_platforms": [
           "windows",
-          "linux",
-          "android"
+          "linux"
         ],
-        "supported_platforms_complete": false
+        "supported_platforms_complete": true
       }
     },
     {
@@ -7283,7 +7288,7 @@
           "Campaña completa probada y renderizador Vulkan nativo.",
           "Controles de teclado y ratón; juego cooperativo en red local."
         ],
-        "technical_notes": "Recompendium (https://recompendium.com/es/), revisado 2026-10-29; la ficha lo marca Totalmente jugable. Requiere datos de una copia propia salvo que se indique lo contrario. No se fijan reglas de detección hasta confirmar el ejecutable real. La ficha registra recorridos completos de las nueve misiones. Requiere el disco original de Xbox 360. ⚠️ Aviso: Todavía no publica descargas; hay que compilarlo desde su código.",
+        "technical_notes": "Recompendium (https://recompendium.com/es/), revisado 2026-10-29; la ficha lo marca Totalmente jugable. Requiere datos de una copia propia salvo que se indique lo contrario. No se fijan reglas de detección hasta confirmar el ejecutable real. La ficha registra recorridos completos de las nueve misiones. Requiere el disco original de Xbox 360. La descarga se hace desde su web, skullburglar.stz.sh.",
         "detection": {
           "executables": [],
           "folder_patterns": [
@@ -7375,11 +7380,11 @@
         "author_avatar_url": "https://github.com/zaps166.png",
         "port_art_url": "",
         "features": [
-          "Port multiplataforma para Windows, Linux, macOS y Android.",
+          "Descargas para Windows, Linux y Android",
           "Reconstruye el código original y conserva compatibilidad con sus datos.",
           "Requiere Need for Speed II: Special Edition; la edición estándar no sirve."
         ],
-        "technical_notes": "Recompendium (https://recompendium.com/es/), revisado 2026-10-29; la ficha lo marca Totalmente jugable. Requiere datos de una copia propia salvo que se indique lo contrario. No se fijan reglas de detección hasta confirmar el ejecutable real. Requiere copiar los datos del CD original de Special Edition.",
+        "technical_notes": "Recompendium (https://recompendium.com/es/), revisado 2026-10-29; la ficha lo marca Totalmente jugable. Requiere datos de una copia propia salvo que se indique lo contrario. No se fijan reglas de detección hasta confirmar el ejecutable real. Requiere copiar los datos del CD original de Special Edition. Su única versión para macOS es de 2016 y de 32 bits; no funciona desde macOS Catalina.",
         "detection": {
           "executables": [],
           "folder_patterns": [
@@ -7391,7 +7396,6 @@
         "supported_platforms": [
           "windows",
           "linux",
-          "macos",
           "android"
         ],
         "supported_platforms_complete": true
@@ -7474,7 +7478,7 @@
           "Modos del juego reportados completos y juego en línea mediante servidor comunitario.",
           "La preparación para Windows descarga herramientas y recompila desde ISO propia."
         ],
-        "technical_notes": "Recompendium (https://recompendium.com/es/), revisado 2026-10-29; la ficha lo marca Totalmente jugable. Requiere datos de una copia propia salvo que se indique lo contrario. No se fijan reglas de detección hasta confirmar el ejecutable real. Requiere ISO estadounidense propia (SLUS-21126).",
+        "technical_notes": "Recompendium (https://recompendium.com/es/), revisado 2026-10-29; la ficha lo marca Totalmente jugable. Requiere datos de una copia propia salvo que se indique lo contrario. No se fijan reglas de detección hasta confirmar el ejecutable real. Requiere ISO estadounidense propia (SLUS-21126). Última versión con descarga para macOS: v1.4.1 (20/10/2026).",
         "detection": {
           "executables": [],
           "folder_patterns": [
@@ -7816,12 +7820,13 @@
         "author_avatar_url": "https://github.com/smm2recomp.png",
         "port_art_url": "https://upload.wikimedia.org/wikipedia/en/c/c7/Super_Mario_Maker_2.jpg",
         "features": [
+          "Descargas para Windows, Linux, macOS y iOS",
           "Recompilación estática AArch64 (Switch) a C nativo con renderizado Vulkan/Metal",
           "Reincorporación del modo Desafío 100 Mario clásico de SMM1",
           "Compatibilidad con servidores comunitarios de niveles independientes y auto-alojados",
           "Mods retro de SMM1 activables (champiñón raro, disfraces, etc.)"
         ],
-        "technical_notes": "Requiere volcado legal propio del juego con actualización v3.0.3 y claves de sistema. No redistribuye archivos de Nintendo.",
+        "technical_notes": "Requiere volcado legal propio del juego con actualización v3.0.3 y claves de sistema. No redistribuye archivos de Nintendo. No publica versión para Android: hay que compilarla desde su código.",
         "detection": {
           "executables": [],
           "folder_patterns": [],
@@ -7832,10 +7837,9 @@
           "windows",
           "linux",
           "macos",
-          "android",
           "ios"
         ],
-        "supported_platforms_complete": false
+        "supported_platforms_complete": true
       }
     },
     {
@@ -8305,6 +8309,7 @@
         "author_avatar_url": "https://github.com/tangerineturtle1.png",
         "port_art_url": null,
         "features": [
+          "Descargas para Windows y Linux",
           "Recompilación estática a aplicación x86-64 con Vulkan; versión del juego compatible: 1.1.1",
           "Windows; instalador que construye y actualiza el juego desde los archivos propios",
           "Release 0.9.1: soporte de mods desde el launcher, lista de pipelines precargada y replay en varios hilos",
@@ -8319,7 +8324,8 @@
           "verified": false
         },
         "supported_platforms": [
-          "windows"
+          "windows",
+          "linux"
         ],
         "supported_platforms_complete": true
       },
@@ -13224,14 +13230,14 @@
         "author_avatar_url": "https://github.com/gradenGnostic.png",
         "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Boxarts/Pokemon%20-%20Emerald%20Version%20%28USA%2C%20Europe%29.png",
         "features": [
+          "Descargas para Windows y Linux",
           "Port nativo SDL2 multiplataforma",
           "Audio mixer mejorado y soporte experimental 2.5D"
         ],
-        "technical_notes": "Basado en la decompilación pokeemerald con soporte Windows, Linux y Android.",
+        "technical_notes": "Basado en la decompilación pokeemerald con soporte Windows, Linux y Android. No publica versión para Android: hay que compilarla desde su código.",
         "supported_platforms": [
           "windows",
-          "linux",
-          "android"
+          "linux"
         ],
         "supported_platforms_complete": true,
         "detection": {
@@ -14022,13 +14028,13 @@
         "author_avatar_url": "https://github.com/wipeout-phantom-edition.png",
         "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Wipeout%20%28USA%29.png",
         "features": [
+          "Descargas para Windows",
           "Renderizado nativo en alta resolución",
           "Framerate desbloqueado y soporte de mando"
         ],
-        "technical_notes": "Requiere los archivos originales del primer WipEout.",
+        "technical_notes": "Requiere los archivos originales del primer WipEout. No publica versión para Linux.",
         "supported_platforms": [
-          "windows",
-          "linux"
+          "windows"
         ],
         "supported_platforms_complete": true,
         "detection": {
@@ -14291,16 +14297,18 @@
         "author_avatar_url": "https://github.com/arcanite24.png",
         "port_art_url": "https://upload.wikimedia.org/wikipedia/en/7/77/Forza_Horizon_boxart.jpg",
         "features": [
+          "Descargas para Windows, Linux, macOS y Android",
           "Recompilación estática de Xbox 360",
           "Preview jugable nativa en PC"
         ],
-        "technical_notes": "Requiere copia original de Forza Horizon (Xbox 360).",
+        "technical_notes": "Requiere copia original de Forza Horizon (Xbox 360). Última versión con descarga para macOS: v0.9.5 (20/11/2026).",
         "supported_platforms": [
           "windows",
           "linux",
-          "macos"
+          "macos",
+          "android"
         ],
-        "supported_platforms_complete": false,
+        "supported_platforms_complete": true,
         "detection": {
           "executables": [],
           "folder_patterns": [],
@@ -14381,6 +14389,7 @@
         "author_avatar_url": "https://github.com/Shagg88.png",
         "port_art_url": "https://images.launchbox-app.com/d69d0ec5-dcfb-4e02-ba1b-d66d9032b8f6.jpg",
         "features": [
+          "Descargas para Windows y Linux",
           "Un launcher administra las recompilaciones nativas de Gears of War, Gears of War 2, Gears of War 3 y Gears of War: Judgment.",
           "El proyecto declara los cuatro juegos jugables; las pruebas de Gears of War 2 cubren todos sus capítulos.",
           "Multijugador online entre usuarios de COGBox; cooperativo local en pantalla dividida.",
@@ -14416,7 +14425,7 @@
             "box_art_url": "https://i5.walmartimages.com/asr/a8a361ae-7e64-4389-be88-5af13cc2872d.36a6eb1df1ca983e5b88f072314273d0.jpeg?odnBg=FFFFFF&odnHeight=612&odnWidth=612"
           }
         ],
-        "technical_notes": "Requisito de COGBox: Gears of War necesita Title Update 5 (versión 0.0.5.1); Gears of War 2, Title Update 6 (0.0.6.5); Gears of War 3, Title Update 6 (0.0.6.11); y Gears of War: Judgment, Title Update 4 (0.0.4.9). Necesitas una copia propia de cada juego y su actualización oficial compatible; el disco sin actualizar no está soportado. Usa siempre CogBox.exe para añadir los archivos y lanzar cada juego: ejecutar los binarios por separado omite la configuración, parches y funciones del launcher. Verifica en el README los IDs de título y versiones probadas. PortStation no distribuye juegos ni actualizaciones.",
+        "technical_notes": "Requisito de COGBox: Gears of War necesita Title Update 5 (versión 0.0.5.1); Gears of War 2, Title Update 6 (0.0.6.5); Gears of War 3, Title Update 6 (0.0.6.11); y Gears of War: Judgment, Title Update 4 (0.0.4.9). Necesitas una copia propia de cada juego y su actualización oficial compatible; el disco sin actualizar no está soportado. Usa siempre CogBox.exe para añadir los archivos y lanzar cada juego: ejecutar los binarios por separado omite la configuración, parches y funciones del launcher. Verifica en el README los IDs de título y versiones probadas. PortStation no distribuye juegos ni actualizaciones. No tiene versión nativa para macOS: algunos jugadores la usan con CrossOver, de forma experimental.",
         "detection": {
           "executables": [
             "CogBox.exe"
@@ -14430,8 +14439,7 @@
         },
         "supported_platforms": [
           "windows",
-          "linux",
-          "macos"
+          "linux"
         ],
         "supported_platforms_complete": true
       }
@@ -15231,9 +15239,9 @@
         "author_avatar_url": "https://github.com/TheDemandingNinja.png",
         "port_art_url": "https://pikmin.wiki.gallery/images/8/84/Pikmin_4_Box_Art.jpg",
         "features": [
+          "Descargas para Windows y Linux",
           "Recompilación estática x86-64 con renderer Vulkan.",
-          "Alpha para testers, build v0.2.0 solo para Windows: inicia y permite jugar la primera zona; muchas funciones siguen incompletas.",
-          "Linux figura como planeado, no como build disponible."
+          "Alpha para testers, build v0.2.0 solo para Windows: inicia y permite jugar la primera zona; muchas funciones siguen incompletas."
         ],
         "supported_games": [],
         "technical_notes": "Requiere archivos propios de Pikmin 4 versión 2.0.0 con la actualización aplicada. Más de 30 FPS es experimental y puede alterar movimiento y tiempos; el proyecto recomienda el límite original de 30 FPS.",
@@ -15244,7 +15252,8 @@
           "verified": false
         },
         "supported_platforms": [
-          "windows"
+          "windows",
+          "linux"
         ],
         "supported_platforms_complete": true
       },
@@ -15345,12 +15354,12 @@
         "author_avatar_url": "https://github.com/Yash-Singh1.png",
         "port_art_url": "https://cdn.mobygames.com/covers/5499887-wipeout-xl-playstation-front-cover.png",
         "features": [
+          "Descargas para Windows, macOS, Linux y iOS",
           "Reescritura basada en decompilaciones de PS1 y PC, con mejoras gráficas y controles modernos.",
-          "Releases precompiladas para Windows y macOS; Linux, Android e iOS requieren compilar desde el código.",
           "También ofrece compilación para navegador; el usuario debe alojar los archivos y aportar su propio disco."
         ],
         "supported_games": [],
-        "technical_notes": "Requiere una copia propia de WipEout XL (EE. UU.) o WipEout 2097 (Europa), en formato de disco admitido. La versión de navegador y las compilaciones móviles requieren preparación propia; no son descargas listas desde PortStation.",
+        "technical_notes": "Requiere una copia propia de WipEout XL (EE. UU.) o WipEout 2097 (Europa), en formato de disco admitido. La versión de navegador y las compilaciones móviles requieren preparación propia; no son descargas listas desde PortStation. No publica versión para Android: hay que compilarla desde su código.",
         "detection": {
           "executables": [],
           "folder_patterns": [],
@@ -15361,7 +15370,6 @@
           "windows",
           "macos",
           "linux",
-          "android",
           "ios"
         ],
         "supported_platforms_complete": true
@@ -15654,7 +15662,7 @@
           "Multiplataforma: Windows, Linux, macOS e iOS",
           "Soporte ultrawide y mejoras visuales"
         ],
-        "technical_notes": "Requiere tu propia copia de Xbox 360. Proyecto oficial SpeedBreaker.",
+        "technical_notes": "Requiere tu propia copia de Xbox 360. Proyecto oficial SpeedBreaker. Última versión con descarga para macOS: v0.2.11 (31/12/2026).",
         "detection": {
           "executables": [
             "SpeedBreaker.exe"
@@ -15716,11 +15724,11 @@
         "author_avatar_url": "https://github.com/codepdbh.png",
         "port_art_url": "https://upload.wikimedia.org/wikipedia/en/8/8e/Need_for_Speed_Most_Wanted_Box_Art.jpg",
         "features": [
+          "Descargas para Android",
           "Recompilación estática del ejecutable original x86 de PC",
-          "Builds nativas para Windows y Android (ARM64/ARMv7)",
           "Compatible con mods de datos y multijugador LAN"
         ],
-        "technical_notes": "Parte de NFS Android Evolved; requiere los archivos de datos originales de NFS Most Wanted (2005) PC.",
+        "technical_notes": "Parte de NFS Android Evolved; requiere los archivos de datos originales de NFS Most Wanted (2005) PC. No publica versión para Windows.",
         "detection": {
           "executables": [],
           "folder_patterns": [
@@ -15731,7 +15739,6 @@
           "verified": false
         },
         "supported_platforms": [
-          "windows",
           "android"
         ],
         "supported_platforms_complete": true
@@ -15777,11 +15784,11 @@
         "author_avatar_url": "https://github.com/codepdbh.png",
         "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
         "features": [
+          "Descargas para Android",
           "Recompilación estática de Xbox 360 usando ReXGlue",
-          "Renderizado Vulkan con soporte para Windows x64 y Android ARM64",
           "Requiere archivos originales de Xbox 360"
         ],
-        "technical_notes": "Variante optimizada con backend Vulkan para Android y escritorio.",
+        "technical_notes": "Variante optimizada con backend Vulkan para Android y escritorio. No publica versión para Windows.",
         "detection": {
           "executables": [],
           "folder_patterns": [
@@ -15791,7 +15798,6 @@
           "verified": false
         },
         "supported_platforms": [
-          "windows",
           "android"
         ],
         "supported_platforms_complete": true
@@ -15837,11 +15843,11 @@
         "author_avatar_url": "https://github.com/Sampreeth004.png",
         "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/master/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20%28USA%29.png",
         "features": [
+          "Descargas para Android",
           "Recompilación estática Xbox 360 a C++ mediante ReXGlue SDK",
-          "Soporte de compilación para Windows y Android",
           "Resolución mejorada y controles modernos"
         ],
-        "technical_notes": "Requiere los datos de una copia propia de Need for Speed: Carbon (Xbox 360).",
+        "technical_notes": "Requiere los datos de una copia propia de Need for Speed: Carbon (Xbox 360). No publica versión para Windows.",
         "detection": {
           "executables": [],
           "folder_patterns": [
@@ -15851,7 +15857,6 @@
           "verified": false
         },
         "supported_platforms": [
-          "windows",
           "android"
         ],
         "supported_platforms_complete": true
@@ -16982,11 +16987,11 @@
         "author_avatar_url": "https://github.com/MatyMeatBoy.png",
         "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Boxarts/Shining%20Soul%20II%20%28USA%29.png",
         "features": [
+          "Descargas para Windows",
           "Recompilación estática de GBA con modo panorámico adaptativo 16:9",
-          "Multijugador Link Cable de 2 a 4 jugadores en PC",
-          "Builds para Windows y Linux"
+          "Multijugador Link Cable de 2 a 4 jugadores en PC"
         ],
-        "technical_notes": "Requiere tu propia ROM de Shining Soul II (GBA). ⚠️ Aviso: Su autor archivó el repositorio y ya no lo actualiza.",
+        "technical_notes": "Requiere tu propia ROM de Shining Soul II (GBA). ⚠️ Aviso: Su autor archivó el repositorio y ya no lo actualiza. No publica versión para Linux.",
         "detection": {
           "executables": [
             "ShiningSoul2Recomp.exe"
@@ -16999,8 +17004,7 @@
           "verified": true
         },
         "supported_platforms": [
-          "windows",
-          "linux"
+          "windows"
         ],
         "supported_platforms_complete": true
       }
@@ -17286,7 +17290,7 @@
           "También incluye soporte experimental para GTA Vice City Stories",
           "Requiere compilación local desde tu ISO"
         ],
-        "technical_notes": "Proyecto experimental sin binaries precompilados todavía en releases. ⚠️ Aviso: Su autor archivó el repositorio y ya no lo actualiza.",
+        "technical_notes": "Proyecto experimental sin binaries precompilados todavía en releases. ⚠️ Aviso: Su autor archivó el repositorio y ya no lo actualiza. Todavía no publica descargas.",
         "detection": {
           "executables": [],
           "folder_patterns": [
@@ -18301,11 +18305,11 @@
         "author_avatar_url": "https://github.com/Nycolazs.png",
         "port_art_url": "https://i5.walmartimages.com/asr/6a44dcd7-94f2-4c9b-99c7-8e957c55bf1f.75d966aa79f2c39b272065d1802823d4.jpeg?odnBg=FFFFFF&odnHeight=2000&odnWidth=2000",
         "features": [
+          "Descargas para macOS y Android",
           "Recompilación estática ARM64 con backend Vulkan / Metal",
-          "Builds publicadas para Android ARM64, macOS ARM64 y Windows",
           "Basado en LASRecomp"
         ],
-        "technical_notes": "Requiere tu propia copia legal de The Legend of Zelda: Echoes of Wisdom.",
+        "technical_notes": "Requiere tu propia copia legal de The Legend of Zelda: Echoes of Wisdom. No publica versión para Windows.",
         "detection": {
           "executables": [],
           "folder_patterns": [
@@ -18315,7 +18319,6 @@
           "verified": false
         },
         "supported_platforms": [
-          "windows",
           "macos",
           "android"
         ],
@@ -18362,9 +18365,9 @@
         "author_avatar_url": "https://github.com/mstan.png",
         "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Super_Nintendo_Entertainment_System/master/Named_Boxarts/Super%20Mario%20RPG%20-%20Legend%20of%20the%20Seven%20Stars%20%28USA%29.png",
         "features": [
+          "Descargas para Windows y Linux",
           "Recompilación estática de la versión de SNES",
-          "Launcher recomp-ui con soporte panorámico experimental",
-          "Builds ligeras para Windows x64"
+          "Launcher recomp-ui con soporte panorámico experimental"
         ],
         "technical_notes": "Requiere tu propia ROM legal de Super Mario RPG (SNES).",
         "detection": {
@@ -18377,7 +18380,8 @@
           "verified": false
         },
         "supported_platforms": [
-          "windows"
+          "windows",
+          "linux"
         ],
         "supported_platforms_complete": true
       },
@@ -18860,11 +18864,11 @@
         "author_avatar_url": "https://github.com/djyt.png",
         "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Mega_Drive_-_Genesis/master/Named_Boxarts/OutRun%20%28USA%2C%20Europe%29.png",
         "features": [
+          "Descargas para Windows",
           "Motor reescrito en C++ desde el ensamblador 68000/Z80 original",
-          "60 FPS, panorámico real y pistas personalizadas",
-          "Disponible para Windows, Linux y macOS"
+          "60 FPS, panorámico real y pistas personalizadas"
         ],
-        "technical_notes": "Requiere tus propias ROMs de arcade de OutRun.",
+        "technical_notes": "Requiere tus propias ROMs de arcade de OutRun. No publica versión para macOS ni Linux: hay que compilarla desde su código.",
         "detection": {
           "executables": [],
           "folder_patterns": [
@@ -18874,9 +18878,7 @@
           "verified": false
         },
         "supported_platforms": [
-          "windows",
-          "linux",
-          "macos"
+          "windows"
         ],
         "supported_platforms_complete": true
       }
@@ -19278,6 +19280,7 @@
         "author_avatar_url": "https://github.com/Nicolasalucin.png",
         "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Boxarts/Saint%20Seiya%20-%20The%20Sanctuary%20%28Europe%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.png",
         "features": [
+          "Descargas para Windows y Android",
           "Modo historia, versus y equipos 3 contra 3",
           "Juego en línea por sala con código",
           "Documentación en español"
@@ -19296,7 +19299,8 @@
           "verified": true
         },
         "supported_platforms": [
-          "windows"
+          "windows",
+          "android"
         ],
         "supported_platforms_complete": true
       }
@@ -19704,6 +19708,7 @@
         "author_avatar_url": "https://github.com/TheWishin.png",
         "port_art_url": "https://upload.wikimedia.org/wikipedia/en/d/d0/PSP-TekkenDarkRessurectionUSversion-FrontCover.jpg",
         "features": [
+          "Descargas para Windows y Linux",
           "Todos los modos a 60 FPS",
           "Juego en línea con sala propia",
           "Lanzador en español"
@@ -19721,7 +19726,8 @@
           "verified": true
         },
         "supported_platforms": [
-          "windows"
+          "windows",
+          "linux"
         ],
         "supported_platforms_complete": true
       }
@@ -19954,7 +19960,7 @@
           "Juego en línea con rollback y panorámico",
           "También admite Red Earth y los dos JoJo de CPS-3"
         ],
-        "technical_notes": "Requiere tus propias ROMs arcade (sfiiin, sfiii2n, sfiii3nr1).",
+        "technical_notes": "Requiere tus propias ROMs arcade (sfiiin, sfiii2n, sfiii3nr1). Última versión con descarga para macOS: v1.0.0 (24/12/2026).",
         "detection": {
           "executables": [
             "sf3comp-launcher.exe",
@@ -21599,7 +21605,7 @@
           "Juego en línea con rollback",
           "Entrenamiento y repeticiones"
         ],
-        "technical_notes": "Requiere tu propia ROM arcade (kofxi.zip).",
+        "technical_notes": "Requiere tu propia ROM arcade (kofxi.zip). Última versión con descarga para macOS: v0.9.23 (17/12/2026).",
         "detection": {
           "executables": [
             "KOFXI.exe"
@@ -22283,7 +22289,7 @@
         "author_avatar_url": "https://github.com/KaikoClanworth1.png",
         "port_art_url": "https://upload.wikimedia.org/wikipedia/en/7/79/Wwe_svr_11_cover_art.jpg",
         "features": [
-          "APK para Android en 64 bits (ARM64)"
+          "Descargas para Android y Windows"
         ],
         "technical_notes": "Requiere los archivos de tu propia copia del juego. Consulta en el repositorio la región y la versión compatibles.",
         "detection": {
@@ -22293,7 +22299,8 @@
           "verified": false
         },
         "supported_platforms": [
-          "android"
+          "android",
+          "windows"
         ],
         "supported_platforms_complete": true
       }
@@ -22337,8 +22344,7 @@
         "author_avatar_url": "https://github.com/iMrBurn.png",
         "port_art_url": "https://upload.wikimedia.org/wikipedia/en/0/00/WWE_%2712_box_art.jpg",
         "features": [
-          "APK para Android en 64 bits (ARM64)",
-          "También para iOS"
+          "Descargas para Android, iOS y Windows"
         ],
         "technical_notes": "Requiere los archivos de tu propia copia del juego. Consulta en el repositorio la región y la versión compatibles.",
         "detection": {
@@ -22349,7 +22355,8 @@
         },
         "supported_platforms": [
           "android",
-          "ios"
+          "ios",
+          "windows"
         ],
         "supported_platforms_complete": true
       }
@@ -26971,7 +26978,7 @@
           "APK para Android en 64 bits (ARM64)",
           "También para Windows, Linux y macOS"
         ],
-        "technical_notes": "Requiere los archivos de tu propia copia del juego. Consulta en el repositorio la región y la versión compatibles.",
+        "technical_notes": "Requiere los archivos de tu propia copia del juego. Consulta en el repositorio la región y la versión compatibles. Última versión con descarga para macOS: v0.5.6 (31/12/2026).",
         "detection": {
           "executables": [],
           "folder_patterns": [],
@@ -28391,7 +28398,7 @@
           "APK para Android en 64 bits (ARM64)",
           "También para macOS"
         ],
-        "technical_notes": "Requiere los archivos de tu propia copia del juego. Consulta en el repositorio la región y la versión compatibles.",
+        "technical_notes": "Requiere los archivos de tu propia copia del juego. Consulta en el repositorio la región y la versión compatibles. Última versión con descarga para macOS: v26.03.28.0-stable (28/03/2026).",
         "detection": {
           "executables": [],
           "folder_patterns": [],
@@ -29641,7 +29648,7 @@
           "APK para Android en 64 bits (ARM64)",
           "También para Windows, Linux y macOS"
         ],
-        "technical_notes": "Requiere los archivos de tu propia copia del juego. Consulta en el repositorio la región y la versión compatibles.",
+        "technical_notes": "Requiere los archivos de tu propia copia del juego. Consulta en el repositorio la región y la versión compatibles. Última versión con descarga para macOS: v2.0.0 (21/11/2026).",
         "detection": {
           "executables": [],
           "folder_patterns": [],
@@ -31036,9 +31043,9 @@
         "author_avatar_url": "https://github.com/zolaware.png",
         "port_art_url": "https://upload.wikimedia.org/wikipedia/en/f/f7/Blue_Dragon_Box_Art.jpeg",
         "features": [
-          "Descargas para Windows y Linux"
+          "Descargas para Windows, Linux y macOS"
         ],
-        "technical_notes": "Requiere los archivos de tu propia copia del juego. Consulta en el repositorio la región y la versión compatibles.",
+        "technical_notes": "Requiere los archivos de tu propia copia del juego. Consulta en el repositorio la región y la versión compatibles. Última versión con descarga para macOS: v1.6.0 (15/12/2026).",
         "detection": {
           "executables": [],
           "folder_patterns": [],
@@ -31047,7 +31054,8 @@
         },
         "supported_platforms": [
           "windows",
-          "linux"
+          "linux",
+          "macos"
         ],
         "supported_platforms_complete": true
       },
@@ -32265,9 +32273,9 @@
         "author_avatar_url": "https://github.com/ThatGuyMcd.png",
         "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/master/Named_Boxarts/Diddy%20Kong%20Racing%20(USA)%20(En%2CFr).png",
         "features": [
-          "Descargas para Windows y Linux"
+          "Descargas para Windows, Linux y macOS"
         ],
-        "technical_notes": "Requiere los archivos de tu propia copia del juego. Consulta en el repositorio la región y la versión compatibles.",
+        "technical_notes": "Requiere los archivos de tu propia copia del juego. Consulta en el repositorio la región y la versión compatibles. La última versión con descarga para macOS es la 1.0.22.",
         "detection": {
           "executables": [],
           "folder_patterns": [],
@@ -32276,7 +32284,8 @@
         },
         "supported_platforms": [
           "windows",
-          "linux"
+          "linux",
+          "macos"
         ],
         "supported_platforms_complete": true
       },
@@ -32378,7 +32387,7 @@
         "features": [
           "Descargas para Windows, Linux, macOS y iOS"
         ],
-        "technical_notes": "Requiere los archivos de tu propia copia del juego. Consulta en el repositorio la región y la versión compatibles.",
+        "technical_notes": "Requiere los archivos de tu propia copia del juego. Consulta en el repositorio la región y la versión compatibles. Última versión con descarga para macOS: 1.14.0 (24/10/2026).",
         "detection": {
           "executables": [],
           "folder_patterns": [],
@@ -35199,7 +35208,7 @@
         "author_avatar_url": "https://github.com/mstan.png",
         "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Super_Nintendo_Entertainment_System/master/Named_Boxarts/Mega%20Man%20X2%20%28USA%29.png",
         "features": [
-          "Descargas para Windows"
+          "Descargas para Windows y Linux"
         ],
         "technical_notes": "Requiere los archivos de tu propia copia del juego. Consulta en el repositorio la región y la versión compatibles.",
         "detection": {
@@ -35209,7 +35218,8 @@
           "verified": false
         },
         "supported_platforms": [
-          "windows"
+          "windows",
+          "linux"
         ],
         "supported_platforms_complete": true
       }
@@ -35582,7 +35592,7 @@
         "author_avatar_url": "https://github.com/bryantmh.png",
         "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/master/Named_Boxarts/Rush%202%20-%20Extreme%20Racing%20USA%20%28USA%29.png",
         "features": [
-          "Descargas para Linux y macOS"
+          "Descargas para Linux, macOS y Windows"
         ],
         "technical_notes": "Requiere los archivos de tu propia copia del juego. Consulta en el repositorio la región y la versión compatibles.",
         "detection": {
@@ -35593,7 +35603,8 @@
         },
         "supported_platforms": [
           "linux",
-          "macos"
+          "macos",
+          "windows"
         ],
         "supported_platforms_complete": true
       }
@@ -38331,6 +38342,2002 @@
         ],
         "supported_platforms_complete": true
       }
+    },
+    {
+      "id": "metal-slug-gunrun",
+      "title": "Metal Slug (colección GunRun)",
+      "original_platforms": [
+        "Arcade",
+        "Xbox 360"
+      ],
+      "release_year": 1996,
+      "developer": "SNK",
+      "synopsis": "Metal Slug 1, 2, 2 Turbo, X, 3, 4, 5, 6 y XX en un solo launcher.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Metal%20Slug%20-%20Super%20Vehicle-001.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Metal%20Slug%20-%20Super%20Vehicle-001.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Metal%20Slug%20-%20Super%20Vehicle-001.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "metal-slug-gunrun",
+        "name": "GunRun",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/deaconblue5/GunRun",
+          "owner": "deaconblue5",
+          "name": "GunRun"
+        },
+        "repository_url": "https://github.com/deaconblue5/GunRun",
+        "requires_original_assets": true,
+        "author": "deaconblue5",
+        "author_avatar_url": "https://github.com/deaconblue5.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Metal%20Slug%20-%20Super%20Vehicle-001.png",
+        "features": [
+          "Descargas para Windows y Linux",
+          "Panorámico real, 60 fps y HDR",
+          "Entrenamiento y modo de puntuación"
+        ],
+        "technical_notes": "Requiere tus propias ROMs con los nombres de MAME, además de neogeo.zip para los juegos de Neo Geo. La versión para Mac está prevista, pero aún no existe.",
+        "detection": {
+          "executables": [
+            "GunRun.exe"
+          ],
+          "folder_patterns": [],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true,
+        "supported_games": [
+          {
+            "id": "metal-slug",
+            "title": "Metal Slug",
+            "original_platform": "Arcade",
+            "release_year": 1996,
+            "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Metal%20Slug%20-%20Super%20Vehicle-001.png"
+          },
+          {
+            "id": "metal-slug-2",
+            "title": "Metal Slug 2",
+            "original_platform": "Arcade",
+            "release_year": 1998,
+            "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Metal%20Slug%202%20-%20Super%20Vehicle-001_II.png"
+          },
+          {
+            "id": "metal-slug-2-turbo",
+            "title": "Metal Slug 2 Turbo",
+            "original_platform": "Arcade",
+            "release_year": null,
+            "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Metal%20Slug%202%20-%20Super%20Vehicle-001_II.png"
+          },
+          {
+            "id": "metal-slug-x",
+            "title": "Metal Slug X",
+            "original_platform": "Arcade",
+            "release_year": 1999,
+            "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Metal%20Slug%20X%20-%20Super%20Vehicle-001.png"
+          },
+          {
+            "id": "metal-slug-3",
+            "title": "Metal Slug 3",
+            "original_platform": "Arcade",
+            "release_year": 2000,
+            "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Metal%20Slug%203.png"
+          },
+          {
+            "id": "metal-slug-4",
+            "title": "Metal Slug 4",
+            "original_platform": "Arcade",
+            "release_year": 2002,
+            "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Metal%20Slug%204.png"
+          },
+          {
+            "id": "metal-slug-5",
+            "title": "Metal Slug 5",
+            "original_platform": "Arcade",
+            "release_year": 2003,
+            "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Metal%20Slug%205.png"
+          },
+          {
+            "id": "metal-slug-6",
+            "title": "Metal Slug 6",
+            "original_platform": "Arcade",
+            "release_year": 2006,
+            "box_art_url": "https://upload.wikimedia.org/wikipedia/en/e/ec/MetalSlug6.jpg"
+          },
+          {
+            "id": "metal-slug-xx",
+            "title": "Metal Slug XX",
+            "original_platform": "Xbox 360",
+            "release_year": 2010,
+            "box_art_url": "https://upload.wikimedia.org/wikipedia/en/9/9a/Metal_Slug_7_Coverart.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "metal-slug-3d-recomp",
+      "title": "Metal Slug 3D",
+      "original_platforms": [
+        "PlayStation 2"
+      ],
+      "release_year": 2006,
+      "developer": "SNK Playmore",
+      "synopsis": "La entrega en 3D que solo salió en Japón, con menús en inglés.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/0/01/Metal_slug_3d_cover.jpg",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/0/01/Metal_slug_3d_cover.jpg",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/0/01/Metal_slug_3d_cover.jpg"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "metal-slug-3d-recomp",
+        "name": "MetalSlug3D-Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/MrBrentSke/MetalSlug3D-Recomp",
+          "owner": "MrBrentSke",
+          "name": "MetalSlug3D-Recomp"
+        },
+        "repository_url": "https://github.com/MrBrentSke/MetalSlug3D-Recomp",
+        "requires_original_assets": true,
+        "author": "MrBrentSke",
+        "author_avatar_url": "https://github.com/MrBrentSke.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/0/01/Metal_slug_3d_cover.jpg",
+        "features": [
+          "Descargas para Windows",
+          "Gráficos nuevos y panorámico",
+          "Dos jugadores en un PC"
+        ],
+        "technical_notes": "Versión alfa. Requiere tu propia copia japonesa del disco (SLPS-25650). Sus versiones se publican como preliminares.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "metal-slug-advance-extra",
+      "title": "Metal Slug Advance",
+      "original_platforms": [
+        "Game Boy Advance"
+      ],
+      "release_year": 2004,
+      "developer": "SNK Playmore",
+      "synopsis": "La aventura portátil de Walter y Tyra, con la vista más amplia del arcade.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Boxarts/Metal%20Slug%20Advance%20%28USA%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Boxarts/Metal%20Slug%20Advance%20%28USA%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Boxarts/Metal%20Slug%20Advance%20%28USA%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "metal-slug-advance-extra",
+        "name": "Slug-extra-advance",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/nahuelx32/Slug-extra-advance",
+          "owner": "nahuelx32",
+          "name": "Slug-extra-advance"
+        },
+        "repository_url": "https://github.com/nahuelx32/Slug-extra-advance",
+        "requires_original_assets": true,
+        "author": "nahuelx32",
+        "author_avatar_url": "https://github.com/nahuelx32.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Boxarts/Metal%20Slug%20Advance%20%28USA%29.png",
+        "features": [
+          "Descargas para Windows",
+          "Dos jugadores en un PC",
+          "Cuatro modos de juego"
+        ],
+        "technical_notes": "Beta. Requiere tu propia ROM del cartucho y la BIOS de Game Boy Advance. Sus versiones se publican como preliminares.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "neogeo-neogecomp",
+      "title": "Neo Geo: colección Neogecomp",
+      "original_platforms": [
+        "Arcade"
+      ],
+      "release_year": 1990,
+      "developer": "SNK",
+      "synopsis": "181 juegos de Neo Geo en un solo launcher, con Metal Slug 1, 2, X, 3, 4 y 5.",
+      "box_art_url": "https://raw.githubusercontent.com/tmcleroy/neogecomp/HEAD/docs/screenshots/titles.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/tmcleroy/neogecomp/HEAD/docs/screenshots/titles.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/tmcleroy/neogecomp/HEAD/docs/screenshots/titles.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "neogeo-neogecomp",
+        "name": "neogecomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/tmcleroy/neogecomp",
+          "owner": "tmcleroy",
+          "name": "neogecomp"
+        },
+        "repository_url": "https://github.com/tmcleroy/neogecomp",
+        "requires_original_assets": true,
+        "author": "tmcleroy",
+        "author_avatar_url": "https://github.com/tmcleroy.png",
+        "port_art_url": "https://raw.githubusercontent.com/tmcleroy/neogecomp/HEAD/docs/screenshots/titles.png",
+        "features": [
+          "Descargas para Windows, Linux, macOS y Android",
+          "Juego en línea con rollback",
+          "Entrenamiento en los juegos de lucha",
+          "Funciona en Mac con Apple Silicon o Intel"
+        ],
+        "technical_notes": "Descarga de 1 a 2 GB. Requiere tus propias ROMs de MAME y la BIOS neogeo. En Mac necesita macOS 13; la primera vez, ábrelo con clic derecho y Abrir.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "linux",
+          "macos",
+          "android"
+        ],
+        "supported_platforms_complete": true,
+        "supported_games": [
+          {
+            "id": "neogeo-kof94",
+            "title": "The King of Fighters '94",
+            "original_platform": "Neo Geo",
+            "release_year": 1994
+          },
+          {
+            "id": "neogeo-kof95",
+            "title": "The King of Fighters '95",
+            "original_platform": "Neo Geo",
+            "release_year": 1995
+          },
+          {
+            "id": "neogeo-kof96",
+            "title": "The King of Fighters '96",
+            "original_platform": "Neo Geo",
+            "release_year": 1996
+          },
+          {
+            "id": "neogeo-kof97",
+            "title": "The King of Fighters '97",
+            "original_platform": "Neo Geo",
+            "release_year": 1997
+          },
+          {
+            "id": "neogeo-kog",
+            "title": "King of Gladiator",
+            "original_platform": "Neo Geo",
+            "release_year": 1997
+          },
+          {
+            "id": "neogeo-kof98",
+            "title": "The King of Fighters '98: The Slugfest",
+            "original_platform": "Neo Geo",
+            "release_year": 1998
+          },
+          {
+            "id": "neogeo-kof99",
+            "title": "The King of Fighters '99: Millennium Battle",
+            "original_platform": "Neo Geo",
+            "release_year": 1999
+          },
+          {
+            "id": "neogeo-kof2000",
+            "title": "The King of Fighters 2000",
+            "original_platform": "Neo Geo",
+            "release_year": 2000
+          },
+          {
+            "id": "neogeo-kof2001",
+            "title": "The King of Fighters 2001",
+            "original_platform": "Neo Geo",
+            "release_year": 2001
+          },
+          {
+            "id": "neogeo-kf2k1pls",
+            "title": "The King of Fighters 2001 Plus",
+            "original_platform": "Neo Geo",
+            "release_year": 2002
+          },
+          {
+            "id": "neogeo-kof2002",
+            "title": "The King of Fighters 2002",
+            "original_platform": "Neo Geo",
+            "release_year": 2002
+          },
+          {
+            "id": "neogeo-kf2k2mp2",
+            "title": "The King of Fighters 2002 Magic Plus II",
+            "original_platform": "Neo Geo",
+            "release_year": 2002
+          },
+          {
+            "id": "neogeo-kof2003",
+            "title": "The King of Fighters 2003",
+            "original_platform": "Neo Geo",
+            "release_year": 2003
+          },
+          {
+            "id": "neogeo-kf2k3upl",
+            "title": "The King of Fighters 2004 Ultra Plus",
+            "original_platform": "Neo Geo",
+            "release_year": 2003
+          },
+          {
+            "id": "neogeo-svc",
+            "title": "SNK vs. Capcom: SVC Chaos",
+            "original_platform": "Neo Geo",
+            "release_year": 2003
+          },
+          {
+            "id": "neogeo-svcplus",
+            "title": "SNK vs. Capcom: SVC Chaos Plus",
+            "original_platform": "Neo Geo",
+            "release_year": 2003
+          },
+          {
+            "id": "neogeo-svcsplus",
+            "title": "SNK vs. Capcom: SVC Chaos Super Plus",
+            "original_platform": "Neo Geo",
+            "release_year": 2003
+          },
+          {
+            "id": "neogeo-rotd",
+            "title": "Rage of the Dragons",
+            "original_platform": "Neo Geo",
+            "release_year": 2002
+          },
+          {
+            "id": "neogeo-lastblad",
+            "title": "The Last Blade",
+            "original_platform": "Neo Geo",
+            "release_year": 1997
+          },
+          {
+            "id": "neogeo-lastbld2",
+            "title": "The Last Blade 2",
+            "original_platform": "Neo Geo",
+            "release_year": 1998
+          },
+          {
+            "id": "neogeo-fatfury1",
+            "title": "Fatal Fury: King of Fighters",
+            "original_platform": "Neo Geo",
+            "release_year": 1991
+          },
+          {
+            "id": "neogeo-fatfury2",
+            "title": "Fatal Fury 2",
+            "original_platform": "Neo Geo",
+            "release_year": 1992
+          },
+          {
+            "id": "neogeo-fatfursp",
+            "title": "Fatal Fury Special",
+            "original_platform": "Neo Geo",
+            "release_year": 1993
+          },
+          {
+            "id": "neogeo-fatfury3",
+            "title": "Fatal Fury 3: Road to the Final Victory",
+            "original_platform": "Neo Geo",
+            "release_year": 1995
+          },
+          {
+            "id": "neogeo-rbff1",
+            "title": "Real Bout Fatal Fury",
+            "original_platform": "Neo Geo",
+            "release_year": 1995
+          },
+          {
+            "id": "neogeo-rbffspec",
+            "title": "Real Bout Fatal Fury Special",
+            "original_platform": "Neo Geo",
+            "release_year": 1997
+          },
+          {
+            "id": "neogeo-rbff2",
+            "title": "Real Bout Fatal Fury 2: The Newcomers",
+            "original_platform": "Neo Geo",
+            "release_year": 1998
+          },
+          {
+            "id": "neogeo-garou",
+            "title": "Garou: Mark of the Wolves",
+            "original_platform": "Neo Geo",
+            "release_year": 1999
+          },
+          {
+            "id": "neogeo-wh1",
+            "title": "World Heroes",
+            "original_platform": "Neo Geo",
+            "release_year": 1992
+          },
+          {
+            "id": "neogeo-wh2",
+            "title": "World Heroes 2",
+            "original_platform": "Neo Geo",
+            "release_year": 1993
+          },
+          {
+            "id": "neogeo-wh2j",
+            "title": "World Heroes 2 Jet",
+            "original_platform": "Neo Geo",
+            "release_year": 1994
+          },
+          {
+            "id": "neogeo-whp",
+            "title": "World Heroes Perfect",
+            "original_platform": "Neo Geo",
+            "release_year": 1995
+          },
+          {
+            "id": "neogeo-wakuwak7",
+            "title": "Waku Waku 7",
+            "original_platform": "Neo Geo",
+            "release_year": 1996
+          },
+          {
+            "id": "neogeo-breakers",
+            "title": "Breakers",
+            "original_platform": "Neo Geo",
+            "release_year": 1996
+          },
+          {
+            "id": "neogeo-breakrev",
+            "title": "Breakers Revenge",
+            "original_platform": "Neo Geo",
+            "release_year": 1998
+          },
+          {
+            "id": "neogeo-matrim",
+            "title": "Power Instinct Matrimelee",
+            "original_platform": "Neo Geo",
+            "release_year": 2003
+          },
+          {
+            "id": "neogeo-samsho",
+            "title": "Samurai Shodown",
+            "original_platform": "Neo Geo",
+            "release_year": 1993
+          },
+          {
+            "id": "neogeo-samsho2",
+            "title": "Samurai Shodown II",
+            "original_platform": "Neo Geo",
+            "release_year": 1994
+          },
+          {
+            "id": "neogeo-samsho3",
+            "title": "Samurai Shodown III: Blades of Blood",
+            "original_platform": "Neo Geo",
+            "release_year": 1995
+          },
+          {
+            "id": "neogeo-samsho4",
+            "title": "Samurai Shodown IV: Amakusa's Revenge",
+            "original_platform": "Neo Geo",
+            "release_year": 1996
+          },
+          {
+            "id": "neogeo-samsho5",
+            "title": "Samurai Shodown V",
+            "original_platform": "Neo Geo",
+            "release_year": 2003
+          },
+          {
+            "id": "neogeo-samsh5sp",
+            "title": "Samurai Shodown V Special",
+            "original_platform": "Neo Geo",
+            "release_year": 2004
+          },
+          {
+            "id": "neogeo-karnovr",
+            "title": "Karnov's Revenge",
+            "original_platform": "Neo Geo",
+            "release_year": 1994
+          },
+          {
+            "id": "neogeo-aof2",
+            "title": "Art of Fighting 2",
+            "original_platform": "Neo Geo",
+            "release_year": 1994
+          },
+          {
+            "id": "neogeo-aodk",
+            "title": "Aggressors of Dark Kombat",
+            "original_platform": "Neo Geo",
+            "release_year": 1994
+          },
+          {
+            "id": "neogeo-aof",
+            "title": "Art of Fighting",
+            "original_platform": "Neo Geo",
+            "release_year": 1992
+          },
+          {
+            "id": "neogeo-kabukikl",
+            "title": "Far East of Eden: Kabuki Klash",
+            "original_platform": "Neo Geo",
+            "release_year": 1995
+          },
+          {
+            "id": "neogeo-savagere",
+            "title": "Savage Reign",
+            "original_platform": "Neo Geo",
+            "release_year": 1995
+          },
+          {
+            "id": "neogeo-doubledr",
+            "title": "Double Dragon",
+            "original_platform": "Neo Geo",
+            "release_year": 1995
+          },
+          {
+            "id": "neogeo-galaxyfg",
+            "title": "Galaxy Fight: Universal Warriors",
+            "original_platform": "Neo Geo",
+            "release_year": 1995
+          },
+          {
+            "id": "neogeo-aof3",
+            "title": "Art of Fighting 3: The Path of the Warrior",
+            "original_platform": "Neo Geo",
+            "release_year": 1996
+          },
+          {
+            "id": "neogeo-ninjamas",
+            "title": "Ninja Master's",
+            "original_platform": "Neo Geo",
+            "release_year": 1996
+          },
+          {
+            "id": "neogeo-kizuna",
+            "title": "Kizuna Encounter: Super Tag Battle",
+            "original_platform": "Neo Geo",
+            "release_year": 1996
+          },
+          {
+            "id": "neogeo-ragnagrd",
+            "title": "Ragnagard",
+            "original_platform": "Neo Geo",
+            "release_year": 1996
+          },
+          {
+            "id": "neogeo-gowcaizr",
+            "title": "Voltage Fighter Gowcaizer",
+            "original_platform": "Neo Geo",
+            "release_year": 1995
+          },
+          {
+            "id": "neogeo-fightfev",
+            "title": "Fight Fever",
+            "original_platform": "Neo Geo",
+            "release_year": 1994
+          },
+          {
+            "id": "neogeo-3countb",
+            "title": "3 Count Bout",
+            "original_platform": "Neo Geo",
+            "release_year": 1993
+          },
+          {
+            "id": "neogeo-legendos",
+            "title": "Legend of Success Joe",
+            "original_platform": "Neo Geo",
+            "release_year": 1991
+          },
+          {
+            "id": "neogeo-bstars2",
+            "title": "Baseball Stars 2",
+            "original_platform": "Neo Geo",
+            "release_year": 1992
+          },
+          {
+            "id": "neogeo-bstars",
+            "title": "Baseball Stars Professional",
+            "original_platform": "Neo Geo",
+            "release_year": 1990
+          },
+          {
+            "id": "neogeo-2020bb",
+            "title": "2020 Super Baseball",
+            "original_platform": "Neo Geo",
+            "release_year": 1991
+          },
+          {
+            "id": "neogeo-fbfrenzy",
+            "title": "Football Frenzy",
+            "original_platform": "Neo Geo",
+            "release_year": 1992
+          },
+          {
+            "id": "neogeo-socbrawl",
+            "title": "Soccer Brawl",
+            "original_platform": "Neo Geo",
+            "release_year": 1991
+          },
+          {
+            "id": "neogeo-turfmast",
+            "title": "Neo Turf Masters",
+            "original_platform": "Neo Geo",
+            "release_year": 1996
+          },
+          {
+            "id": "neogeo-tpgolf",
+            "title": "Top Player's Golf",
+            "original_platform": "Neo Geo",
+            "release_year": 1990
+          },
+          {
+            "id": "neogeo-lbowling",
+            "title": "League Bowling",
+            "original_platform": "Neo Geo",
+            "release_year": 1990
+          },
+          {
+            "id": "neogeo-neodrift",
+            "title": "Neo Drift Out: New Technology",
+            "original_platform": "Neo Geo",
+            "release_year": 1996
+          },
+          {
+            "id": "neogeo-overtop",
+            "title": "Over Top",
+            "original_platform": "Neo Geo",
+            "release_year": 1996
+          },
+          {
+            "id": "neogeo-ridhero",
+            "title": "Riding Hero",
+            "original_platform": "Neo Geo",
+            "release_year": 1990
+          },
+          {
+            "id": "neogeo-trally",
+            "title": "Thrash Rally",
+            "original_platform": "Neo Geo",
+            "release_year": 1991
+          },
+          {
+            "id": "neogeo-x99gp",
+            "title": "X-99 GP",
+            "original_platform": "Neo Geo",
+            "release_year": 2026
+          },
+          {
+            "id": "neogeo-stakwin",
+            "title": "Stakes Winner",
+            "original_platform": "Neo Geo",
+            "release_year": 1995
+          },
+          {
+            "id": "neogeo-stakwin2",
+            "title": "Stakes Winner 2",
+            "original_platform": "Neo Geo",
+            "release_year": 1996
+          },
+          {
+            "id": "neogeo-sengoku",
+            "title": "Sengoku",
+            "original_platform": "Neo Geo",
+            "release_year": 1991
+          },
+          {
+            "id": "neogeo-sengoku2",
+            "title": "Sengoku 2",
+            "original_platform": "Neo Geo",
+            "release_year": 1993
+          },
+          {
+            "id": "neogeo-sengoku3",
+            "title": "Sengoku 3",
+            "original_platform": "Neo Geo",
+            "release_year": 2001
+          },
+          {
+            "id": "neogeo-goldnaxeng",
+            "title": "Golden Axe Neo Geo",
+            "original_platform": "Neo Geo",
+            "release_year": 2025
+          },
+          {
+            "id": "neogeo-roboarmy",
+            "title": "Robo Army",
+            "original_platform": "Neo Geo",
+            "release_year": 1991
+          },
+          {
+            "id": "neogeo-mutnat",
+            "title": "Mutation Nation",
+            "original_platform": "Neo Geo",
+            "release_year": 1992
+          },
+          {
+            "id": "neogeo-burningf",
+            "title": "Burning Fight",
+            "original_platform": "Neo Geo",
+            "release_year": 1991
+          },
+          {
+            "id": "neogeo-kotm",
+            "title": "King of the Monsters",
+            "original_platform": "Neo Geo",
+            "release_year": 1991
+          },
+          {
+            "id": "neogeo-kotm2",
+            "title": "King of the Monsters 2",
+            "original_platform": "Neo Geo",
+            "release_year": 1992
+          },
+          {
+            "id": "neogeo-superspy",
+            "title": "The Super Spy",
+            "original_platform": "Neo Geo",
+            "release_year": 1990
+          },
+          {
+            "id": "neogeo-eightman",
+            "title": "Eight Man",
+            "original_platform": "Neo Geo",
+            "release_year": 1991
+          },
+          {
+            "id": "neogeo-ncombat",
+            "title": "Ninja Combat",
+            "original_platform": "Neo Geo",
+            "release_year": 1990
+          },
+          {
+            "id": "neogeo-crsword",
+            "title": "Crossed Swords",
+            "original_platform": "Neo Geo",
+            "release_year": 1991
+          },
+          {
+            "id": "neogeo-crswd2bl",
+            "title": "Crossed Swords II",
+            "original_platform": "Neo Geo",
+            "release_year": 1995
+          },
+          {
+            "id": "neogeo-s1945p",
+            "title": "Strikers 1945 Plus",
+            "original_platform": "Neo Geo",
+            "release_year": 1999
+          },
+          {
+            "id": "neogeo-sonicwi2",
+            "title": "Aero Fighters 2",
+            "original_platform": "Neo Geo",
+            "release_year": 1994
+          },
+          {
+            "id": "neogeo-sonicwi3",
+            "title": "Aero Fighters 3",
+            "original_platform": "Neo Geo",
+            "release_year": 1995
+          },
+          {
+            "id": "neogeo-blazstar",
+            "title": "Blazing Star",
+            "original_platform": "Neo Geo",
+            "release_year": 1998
+          },
+          {
+            "id": "neogeo-androdun",
+            "title": "Andro Dunos",
+            "original_platform": "Neo Geo",
+            "release_year": 1992
+          },
+          {
+            "id": "neogeo-lresort",
+            "title": "Last Resort",
+            "original_platform": "Neo Geo",
+            "release_year": 1992
+          },
+          {
+            "id": "neogeo-preisle2",
+            "title": "Prehistoric Isle 2",
+            "original_platform": "Neo Geo",
+            "release_year": 1999
+          },
+          {
+            "id": "neogeo-pulstar",
+            "title": "Pulstar",
+            "original_platform": "Neo Geo",
+            "release_year": 1995
+          },
+          {
+            "id": "neogeo-viewpoin",
+            "title": "Viewpoint",
+            "original_platform": "Neo Geo",
+            "release_year": 1992
+          },
+          {
+            "id": "neogeo-zedblade",
+            "title": "Zed Blade",
+            "original_platform": "Neo Geo",
+            "release_year": 1994
+          },
+          {
+            "id": "neogeo-alpham2",
+            "title": "Alpha Mission II",
+            "original_platform": "Neo Geo",
+            "release_year": 1991
+          },
+          {
+            "id": "neogeo-gpilots",
+            "title": "Ghost Pilots",
+            "original_platform": "Neo Geo",
+            "release_year": 1991
+          },
+          {
+            "id": "neogeo-ironclad",
+            "title": "Ironclad",
+            "original_platform": "Neo Geo",
+            "release_year": 1996
+          },
+          {
+            "id": "neogeo-ncommand",
+            "title": "Ninja Commando",
+            "original_platform": "Neo Geo",
+            "release_year": 1992
+          },
+          {
+            "id": "neogeo-shocktro",
+            "title": "Shock Troopers",
+            "original_platform": "Neo Geo",
+            "release_year": 1997
+          },
+          {
+            "id": "neogeo-shocktr2",
+            "title": "Shock Troopers: 2nd Squad",
+            "original_platform": "Neo Geo",
+            "release_year": 1998
+          },
+          {
+            "id": "neogeo-tophuntr",
+            "title": "Top Hunter: Roddy & Cathy",
+            "original_platform": "Neo Geo",
+            "release_year": 1994
+          },
+          {
+            "id": "neogeo-maglord",
+            "title": "Magician Lord",
+            "original_platform": "Neo Geo",
+            "release_year": 1990
+          },
+          {
+            "id": "neogeo-ganryu",
+            "title": "Ganryu",
+            "original_platform": "Neo Geo",
+            "release_year": 1999
+          },
+          {
+            "id": "neogeo-spinmast",
+            "title": "Spin Master",
+            "original_platform": "Neo Geo",
+            "release_year": 1993
+          },
+          {
+            "id": "neogeo-nam1975",
+            "title": "NAM-1975",
+            "original_platform": "Neo Geo",
+            "release_year": 1990
+          },
+          {
+            "id": "neogeo-cyberlip",
+            "title": "Cyber-Lip",
+            "original_platform": "Neo Geo",
+            "release_year": 1990
+          },
+          {
+            "id": "neogeo-bjourney",
+            "title": "Blue's Journey",
+            "original_platform": "Neo Geo",
+            "release_year": 1990
+          },
+          {
+            "id": "neogeo-b2b",
+            "title": "Bang Bang Busters",
+            "original_platform": "Neo Geo",
+            "release_year": 2000
+          },
+          {
+            "id": "neogeo-zupapa",
+            "title": "Zupapa!",
+            "original_platform": "Neo Geo",
+            "release_year": 2001
+          },
+          {
+            "id": "neogeo-nitd",
+            "title": "Nightmare in the Dark",
+            "original_platform": "Neo Geo",
+            "release_year": 2000
+          },
+          {
+            "id": "neogeo-diggerma",
+            "title": "Digger Man",
+            "original_platform": "Neo Geo",
+            "release_year": 2000
+          },
+          {
+            "id": "neogeo-irrmaze",
+            "title": "The Irritating Maze",
+            "original_platform": "Neo Geo",
+            "release_year": 1997
+          },
+          {
+            "id": "neogeo-mslug",
+            "title": "Metal Slug",
+            "original_platform": "Neo Geo",
+            "release_year": 1996
+          },
+          {
+            "id": "neogeo-mslug2",
+            "title": "Metal Slug 2",
+            "original_platform": "Neo Geo",
+            "release_year": 1998
+          },
+          {
+            "id": "neogeo-mslugx",
+            "title": "Metal Slug X",
+            "original_platform": "Neo Geo",
+            "release_year": 1999
+          },
+          {
+            "id": "neogeo-mslug3",
+            "title": "Metal Slug 3",
+            "original_platform": "Neo Geo",
+            "release_year": 2000
+          },
+          {
+            "id": "neogeo-mslug4",
+            "title": "Metal Slug 4",
+            "original_platform": "Neo Geo",
+            "release_year": 2002
+          },
+          {
+            "id": "neogeo-mslug5",
+            "title": "Metal Slug 5",
+            "original_platform": "Neo Geo",
+            "release_year": 2003
+          },
+          {
+            "id": "neogeo-wjammers",
+            "title": "Windjammers",
+            "original_platform": "Neo Geo",
+            "release_year": 1994
+          },
+          {
+            "id": "neogeo-strhoop",
+            "title": "Street Hoop",
+            "original_platform": "Neo Geo",
+            "release_year": 1994
+          },
+          {
+            "id": "neogeo-sdodgeb",
+            "title": "Super Dodge Ball",
+            "original_platform": "Neo Geo",
+            "release_year": 1996
+          },
+          {
+            "id": "neogeo-magdrop3",
+            "title": "Magical Drop III",
+            "original_platform": "Neo Geo",
+            "release_year": 1997
+          },
+          {
+            "id": "neogeo-magdrop2",
+            "title": "Magical Drop II",
+            "original_platform": "Neo Geo",
+            "release_year": 1996
+          },
+          {
+            "id": "neogeo-pbobblen",
+            "title": "Puzzle Bobble",
+            "original_platform": "Neo Geo",
+            "release_year": 1994
+          },
+          {
+            "id": "neogeo-pbobbl2n",
+            "title": "Puzzle Bobble 2",
+            "original_platform": "Neo Geo",
+            "release_year": 1999
+          },
+          {
+            "id": "neogeo-puzzledp",
+            "title": "Puzzle De Pon!",
+            "original_platform": "Neo Geo",
+            "release_year": 1995
+          },
+          {
+            "id": "neogeo-popbounc",
+            "title": "Pop 'n Bounce",
+            "original_platform": "Neo Geo",
+            "release_year": 1997
+          },
+          {
+            "id": "neogeo-flipshot",
+            "title": "Battle Flip Shot",
+            "original_platform": "Neo Geo",
+            "release_year": 1998
+          },
+          {
+            "id": "neogeo-miexchng",
+            "title": "Money Puzzle Exchanger",
+            "original_platform": "Neo Geo",
+            "release_year": 1997
+          },
+          {
+            "id": "neogeo-joyjoy",
+            "title": "Puzzled",
+            "original_platform": "Neo Geo",
+            "release_year": 1990
+          },
+          {
+            "id": "neogeo-panicbom",
+            "title": "Panic Bomber",
+            "original_platform": "Neo Geo",
+            "release_year": 1994
+          },
+          {
+            "id": "neogeo-gururin",
+            "title": "Gururin",
+            "original_platform": "Neo Geo",
+            "release_year": 1994
+          },
+          {
+            "id": "neogeo-totc",
+            "title": "Treasure of the Caribbean",
+            "original_platform": "Neo Geo",
+            "release_year": 1994
+          },
+          {
+            "id": "neogeo-ghostlop",
+            "title": "Ghostlop",
+            "original_platform": "Neo Geo",
+            "release_year": 1996
+          },
+          {
+            "id": "neogeo-zintrckb",
+            "title": "Zintrick",
+            "original_platform": "Neo Geo",
+            "release_year": 1996
+          },
+          {
+            "id": "neogeo-pnyaa",
+            "title": "Pochi and Nyaa",
+            "original_platform": "Neo Geo",
+            "release_year": 2003
+          },
+          {
+            "id": "neogeo-bangbead",
+            "title": "Bang Bead",
+            "original_platform": "Neo Geo",
+            "release_year": 2000
+          },
+          {
+            "id": "neogeo-neomrdo",
+            "title": "Neo Mr. Do!",
+            "original_platform": "Neo Geo",
+            "release_year": 1996
+          },
+          {
+            "id": "neogeo-neobombe",
+            "title": "Neo Bomberman",
+            "original_platform": "Neo Geo",
+            "release_year": 1997
+          },
+          {
+            "id": "neogeo-twinspri",
+            "title": "Twinkle Star Sprites",
+            "original_platform": "Neo Geo",
+            "release_year": 1996
+          },
+          {
+            "id": "neogeo-ssideki",
+            "title": "Super Sidekicks",
+            "original_platform": "Neo Geo",
+            "release_year": 1992
+          },
+          {
+            "id": "neogeo-ssideki2",
+            "title": "Super Sidekicks 2",
+            "original_platform": "Neo Geo",
+            "release_year": 1994
+          },
+          {
+            "id": "neogeo-ssideki3",
+            "title": "Super Sidekicks 3",
+            "original_platform": "Neo Geo",
+            "release_year": 1995
+          },
+          {
+            "id": "neogeo-ssideki4",
+            "title": "The Ultimate 11",
+            "original_platform": "Neo Geo",
+            "release_year": 1996
+          },
+          {
+            "id": "neogeo-neocup98",
+            "title": "Neo-Geo Cup '98: The Road to the Victory",
+            "original_platform": "Neo Geo",
+            "release_year": 1998
+          },
+          {
+            "id": "neogeo-goalx3",
+            "title": "Goal! Goal! Goal!",
+            "original_platform": "Neo Geo",
+            "release_year": 1995
+          },
+          {
+            "id": "neogeo-pgoal",
+            "title": "Pleasure Goal: 5 on 5 Mini Soccer",
+            "original_platform": "Neo Geo",
+            "release_year": 1996
+          },
+          {
+            "id": "neogeo-pspikes2",
+            "title": "Power Spikes II",
+            "original_platform": "Neo Geo",
+            "release_year": 1994
+          },
+          {
+            "id": "neogeo-quizdais",
+            "title": "Quiz Daisousa Sen: The Last Count Down",
+            "original_platform": "Neo Geo",
+            "release_year": 1991
+          },
+          {
+            "id": "neogeo-quizdai2",
+            "title": "Quiz Meitantei Neo & Geo: Quiz Daisousa Sen Part 2",
+            "original_platform": "Neo Geo",
+            "release_year": 1992
+          },
+          {
+            "id": "neogeo-quizkof",
+            "title": "Quiz King of Fighters",
+            "original_platform": "Neo Geo",
+            "release_year": 1995
+          },
+          {
+            "id": "neogeo-marukodq",
+            "title": "Chibi Maruko-chan: Maruko Deluxe Quiz",
+            "original_platform": "Neo Geo",
+            "release_year": 1995
+          },
+          {
+            "id": "neogeo-mahretsu",
+            "title": "Mahjong Kyo Retsuden",
+            "original_platform": "Neo Geo",
+            "release_year": 1990
+          },
+          {
+            "id": "neogeo-minasan",
+            "title": "Minna-san no Okagesama Desu! Dai Sugoroku Taikai",
+            "original_platform": "Neo Geo",
+            "release_year": 1990
+          },
+          {
+            "id": "neogeo-bakatono",
+            "title": "Bakatonosama Mahjong Manyuuki",
+            "original_platform": "Neo Geo",
+            "release_year": 1991
+          },
+          {
+            "id": "neogeo-janshin",
+            "title": "Janshin Densetsu: Quest of Jongmaster",
+            "original_platform": "Neo Geo",
+            "release_year": 1994
+          },
+          {
+            "id": "neogeo-froman2b",
+            "title": "Idol Mahjong Final Romance 2",
+            "original_platform": "Neo Geo",
+            "release_year": 1995
+          },
+          {
+            "id": "neogeo-moshougi",
+            "title": "Shougi no Tatsujin: Master of Shougi",
+            "original_platform": "Neo Geo",
+            "release_year": 1995
+          },
+          {
+            "id": "neogeo-vliner",
+            "title": "V-Liner",
+            "original_platform": "Neo Geo",
+            "release_year": 2001
+          },
+          {
+            "id": "neogeo-jockeygp",
+            "title": "Jockey Grand Prix",
+            "original_platform": "Neo Geo",
+            "release_year": 2001
+          }
+        ]
+      }
+    },
+    {
+      "id": "samurai-shodown-64-resho64",
+      "title": "Samurai Shodown 64",
+      "original_platforms": [
+        "Arcade"
+      ],
+      "release_year": 1997,
+      "developer": "SNK",
+      "synopsis": "El primer Samurai Shodown en 3D, rescatado de la placa Hyper Neo Geo 64.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/e/e9/Samurai_Shodown_64_%28flyer%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/e/e9/Samurai_Shodown_64_%28flyer%29.png",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/e/e9/Samurai_Shodown_64_%28flyer%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "samurai-shodown-64-resho64",
+        "name": "ReSho64",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/QuietClubGames/ReSho64",
+          "owner": "QuietClubGames",
+          "name": "ReSho64"
+        },
+        "repository_url": "https://github.com/QuietClubGames/ReSho64",
+        "requires_original_assets": true,
+        "author": "QuietClubGames",
+        "author_avatar_url": "https://github.com/QuietClubGames.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/e/e9/Samurai_Shodown_64_%28flyer%29.png",
+        "features": [
+          "Descargas para Windows",
+          "Panorámico"
+        ],
+        "technical_notes": "Requiere las ROMs o los archivos de tu propia copia. Consulta en el repositorio la versión exacta.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "samurai-shodown-64-warriors-rage-resho64-2",
+      "title": "Samurai Shodown 64: Warriors Rage",
+      "original_platforms": [
+        "Arcade"
+      ],
+      "release_year": 1998,
+      "developer": "SNK",
+      "synopsis": "La segunda entrega en 3D para Hyper Neo Geo 64.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/0/0b/Samurai_Shodown_64_-_Warriors_Rage_Flyer.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/0/0b/Samurai_Shodown_64_-_Warriors_Rage_Flyer.png",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/0/0b/Samurai_Shodown_64_-_Warriors_Rage_Flyer.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "samurai-shodown-64-warriors-rage-resho64-2",
+        "name": "ReSho64-2",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/QuietClubGames/ReSho64-2",
+          "owner": "QuietClubGames",
+          "name": "ReSho64-2"
+        },
+        "repository_url": "https://github.com/QuietClubGames/ReSho64-2",
+        "requires_original_assets": true,
+        "author": "QuietClubGames",
+        "author_avatar_url": "https://github.com/QuietClubGames.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/0/0b/Samurai_Shodown_64_-_Warriors_Rage_Flyer.png",
+        "features": [
+          "Descargas para Windows"
+        ],
+        "technical_notes": "Requiere las ROMs o los archivos de tu propia copia. Consulta en el repositorio la versión exacta.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "time-crisis-4-recomp",
+      "title": "Time Crisis 4",
+      "original_platforms": [
+        "Arcade"
+      ],
+      "release_year": 2006,
+      "developer": "Namco",
+      "synopsis": "Acción con pistola y coberturas en la versión arcade de System 256.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/3/3f/Time_Crisis_4_Flyer.jpg",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/3/3f/Time_Crisis_4_Flyer.jpg",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/3/3f/Time_Crisis_4_Flyer.jpg"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "time-crisis-4-recomp",
+        "name": "Time-Crisis-4-Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/davidptrssvea/Time-Crisis-4-Recomp",
+          "owner": "davidptrssvea",
+          "name": "Time-Crisis-4-Recomp"
+        },
+        "repository_url": "https://github.com/davidptrssvea/Time-Crisis-4-Recomp",
+        "requires_original_assets": true,
+        "author": "davidptrssvea",
+        "author_avatar_url": "https://github.com/davidptrssvea.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/3/3f/Time_Crisis_4_Flyer.jpg",
+        "features": [
+          "Descargas para Windows",
+          "Dos cabinas en un PC o en red local",
+          "4K y panorámico"
+        ],
+        "technical_notes": "Requiere las ROMs o los archivos de tu propia copia. Consulta en el repositorio la versión exacta.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "time-crisis-3-recomp",
+      "title": "Time Crisis 3",
+      "original_platforms": [
+        "Arcade"
+      ],
+      "release_year": 2002,
+      "developer": "Namco",
+      "synopsis": "Dos agentes, cuatro armas y coberturas a golpe de pedal.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/f/f8/Time_Crisis_3_Flyer.jpeg",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/f/f8/Time_Crisis_3_Flyer.jpeg",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/f/f8/Time_Crisis_3_Flyer.jpeg"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "time-crisis-3-recomp",
+        "name": "Time-Crisis-3-Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/davidptrssvea/Time-Crisis-3-Recomp",
+          "owner": "davidptrssvea",
+          "name": "Time-Crisis-3-Recomp"
+        },
+        "repository_url": "https://github.com/davidptrssvea/Time-Crisis-3-Recomp",
+        "requires_original_assets": true,
+        "author": "davidptrssvea",
+        "author_avatar_url": "https://github.com/davidptrssvea.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/f/f8/Time_Crisis_3_Flyer.jpeg",
+        "features": [
+          "Descargas para Windows",
+          "Pantalla dividida y red local"
+        ],
+        "technical_notes": "Requiere tus propios archivos arcade y la BIOS de System 246.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "outrun-2-sp-sdx-recomp",
+      "title": "OutRun 2 SP SDX",
+      "original_platforms": [
+        "Arcade"
+      ],
+      "release_year": 2006,
+      "developer": "Sega AM2",
+      "synopsis": "La versión de cabina doble de OutRun 2, con versus en un solo PC.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/2/22/Outruncover.jpg",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/2/22/Outruncover.jpg",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/2/22/Outruncover.jpg"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "outrun-2-sp-sdx-recomp",
+        "name": "OutRun-2-SP-SDX-Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/davidptrssvea/OutRun-2-SP-SDX-Recomp",
+          "owner": "davidptrssvea",
+          "name": "OutRun-2-SP-SDX-Recomp"
+        },
+        "repository_url": "https://github.com/davidptrssvea/OutRun-2-SP-SDX-Recomp",
+        "requires_original_assets": true,
+        "author": "davidptrssvea",
+        "author_avatar_url": "https://github.com/davidptrssvea.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/2/22/Outruncover.jpg",
+        "features": [
+          "Descargas para Windows",
+          "Pantalla dividida en 4K"
+        ],
+        "technical_notes": "Requiere las ROMs o los archivos de tu propia copia. Consulta en el repositorio la versión exacta. Sus versiones se publican como preliminares.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "cobra-the-arcade-recomp",
+      "title": "Cobra: The Arcade",
+      "original_platforms": [
+        "Arcade"
+      ],
+      "release_year": 2005,
+      "developer": "Namco",
+      "synopsis": "Juego de disparos con pistola basado en el manga Cobra.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/7/7e/Cobra_tankou_vol_1.jpg",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/7/7e/Cobra_tankou_vol_1.jpg",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/7/7e/Cobra_tankou_vol_1.jpg"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "cobra-the-arcade-recomp",
+        "name": "Cobra-The-Arcade-Recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/davidptrssvea/Cobra-The-Arcade-Recomp",
+          "owner": "davidptrssvea",
+          "name": "Cobra-The-Arcade-Recomp"
+        },
+        "repository_url": "https://github.com/davidptrssvea/Cobra-The-Arcade-Recomp",
+        "requires_original_assets": true,
+        "author": "davidptrssvea",
+        "author_avatar_url": "https://github.com/davidptrssvea.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/7/7e/Cobra_tankou_vol_1.jpg",
+        "features": [
+          "Descargas para Windows",
+          "Pantalla dividida"
+        ],
+        "technical_notes": "Requiere las ROMs o los archivos de tu propia copia. Consulta en el repositorio la versión exacta. Sus versiones se publican como preliminares.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "ghost-squad-recomp",
+      "title": "Ghost Squad",
+      "original_platforms": [
+        "Arcade"
+      ],
+      "release_year": 2004,
+      "developer": "Sega",
+      "synopsis": "Misiones de un comando antiterrorista en la placa Sega Chihiro.",
+      "box_art_url": "https://upload.wikimedia.org/wikipedia/en/d/d7/Ghost_Squad_arcade_flyer.jpg",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://upload.wikimedia.org/wikipedia/en/d/d7/Ghost_Squad_arcade_flyer.jpg",
+          "disc": null,
+          "port": "https://upload.wikimedia.org/wikipedia/en/d/d7/Ghost_Squad_arcade_flyer.jpg"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "ghost-squad-recomp",
+        "name": "ghostsquad-recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/KG2G/ghostsquad-recomp",
+          "owner": "KG2G",
+          "name": "ghostsquad-recomp"
+        },
+        "repository_url": "https://github.com/KG2G/ghostsquad-recomp",
+        "requires_original_assets": true,
+        "author": "KG2G",
+        "author_avatar_url": "https://github.com/KG2G.png",
+        "port_art_url": "https://upload.wikimedia.org/wikipedia/en/d/d7/Ghost_Squad_arcade_flyer.jpg",
+        "features": [
+          "Descargas para Windows y Linux",
+          "Panorámico y más resolución"
+        ],
+        "technical_notes": "Requiere las ROMs o los archivos de tu propia copia. Consulta en el repositorio la versión exacta.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "super-off-road-recomp",
+      "title": "Ironman Ivan Stewart's Super Off-Road",
+      "original_platforms": [
+        "Arcade",
+        "Super Nintendo",
+        "Nintendo Entertainment System"
+      ],
+      "release_year": 1989,
+      "developer": "Leland",
+      "synopsis": "Carreras de camionetas en circuitos de tierra vistos desde arriba.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Ironman%20Ivan%20Stewart%27s%20Super%20Off-Road.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Ironman%20Ivan%20Stewart%27s%20Super%20Off-Road.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Ironman%20Ivan%20Stewart%27s%20Super%20Off-Road.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "super-off-road-recomp",
+        "name": "offroad-recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/deten/offroad-recomp",
+          "owner": "deten",
+          "name": "offroad-recomp"
+        },
+        "repository_url": "https://github.com/deten/offroad-recomp",
+        "requires_original_assets": true,
+        "author": "deten",
+        "author_avatar_url": "https://github.com/deten.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Ironman%20Ivan%20Stewart%27s%20Super%20Off-Road.png",
+        "features": [
+          "Descargas para Windows y Linux",
+          "Admite las versiones arcade, SNES y NES",
+          "Juego en línea y contrarreloj"
+        ],
+        "technical_notes": "Requiere las ROMs o los archivos de tu propia copia. Consulta en el repositorio la versión exacta.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "ghosts-n-goblins-recomp",
+      "title": "Ghosts'n Goblins",
+      "original_platforms": [
+        "Arcade"
+      ],
+      "release_year": 1985,
+      "developer": "Capcom",
+      "synopsis": "Sir Arthur cruza el cementerio para rescatar a la princesa.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Ghosts%27n%20Goblins%20%28World_%20set%201%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Ghosts%27n%20Goblins%20%28World_%20set%201%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Ghosts%27n%20Goblins%20%28World_%20set%201%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "ghosts-n-goblins-recomp",
+        "name": "gng-recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/patxetes/gng-recomp",
+          "owner": "patxetes",
+          "name": "gng-recomp"
+        },
+        "repository_url": "https://github.com/patxetes/gng-recomp",
+        "requires_original_assets": true,
+        "author": "patxetes",
+        "author_avatar_url": "https://github.com/patxetes.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Ghosts%27n%20Goblins%20%28World_%20set%201%29.png",
+        "features": [
+          "Descargas para Windows y Linux"
+        ],
+        "technical_notes": "Requiere las ROMs o los archivos de tu propia copia. Consulta en el repositorio la versión exacta.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "hook-arcade-recomp",
+      "title": "Hook",
+      "original_platforms": [
+        "Arcade"
+      ],
+      "release_year": 1992,
+      "developer": "Irem",
+      "synopsis": "Beat ’em up de Peter Pan y los Niños Perdidos.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Hook%20%28World%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Hook%20%28World%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Hook%20%28World%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "hook-arcade-recomp",
+        "name": "hook-arcade-recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/SageChaozu/hook-arcade-recomp",
+          "owner": "SageChaozu",
+          "name": "hook-arcade-recomp"
+        },
+        "repository_url": "https://github.com/SageChaozu/hook-arcade-recomp",
+        "requires_original_assets": true,
+        "author": "SageChaozu",
+        "author_avatar_url": "https://github.com/SageChaozu.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Hook%20%28World%29.png",
+        "features": [
+          "Descargas para Windows",
+          "Panorámico y paquetes de música"
+        ],
+        "technical_notes": "Requiere las ROMs o los archivos de tu propia copia. Consulta en el repositorio la versión exacta.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "arabian-fight-recomp",
+      "title": "Arabian Fight",
+      "original_platforms": [
+        "Arcade"
+      ],
+      "release_year": 1992,
+      "developer": "Sega",
+      "synopsis": "Beat ’em up de fantasía árabe para la placa System 32.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Arabian%20Fight%20%28World%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Arabian%20Fight%20%28World%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Arabian%20Fight%20%28World%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "arabian-fight-recomp",
+        "name": "Arabian-Fight-Static-Recompilation",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/LUCKYnWILD/Arabian-Fight-Static-Recompilation",
+          "owner": "LUCKYnWILD",
+          "name": "Arabian-Fight-Static-Recompilation"
+        },
+        "repository_url": "https://github.com/LUCKYnWILD/Arabian-Fight-Static-Recompilation",
+        "requires_original_assets": true,
+        "author": "LUCKYnWILD",
+        "author_avatar_url": "https://github.com/LUCKYnWILD.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Arabian%20Fight%20%28World%29.png",
+        "features": [
+          "Descargas para Windows"
+        ],
+        "technical_notes": "Requiere las ROMs o los archivos de tu propia copia. Consulta en el repositorio la versión exacta.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "toki-recomp",
+      "title": "Toki",
+      "original_platforms": [
+        "Arcade"
+      ],
+      "release_year": 1989,
+      "developer": "TAD Corporation",
+      "synopsis": "Un guerrero convertido en simio que escupe bolas de fuego.",
+      "box_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Toki%20%28World%20set%201%29.png",
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Toki%20%28World%20set%201%29.png",
+          "disc": null,
+          "port": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Toki%20%28World%20set%201%29.png"
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "toki-recomp",
+        "name": "toki-recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/adriadam10/toki-recomp",
+          "owner": "adriadam10",
+          "name": "toki-recomp"
+        },
+        "repository_url": "https://github.com/adriadam10/toki-recomp",
+        "requires_original_assets": true,
+        "author": "adriadam10",
+        "author_avatar_url": "https://github.com/adriadam10.png",
+        "port_art_url": "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Toki%20%28World%20set%201%29.png",
+        "features": [
+          "Descargas para Windows y Linux"
+        ],
+        "technical_notes": "Requiere las ROMs o los archivos de tu propia copia. Consulta en el repositorio la versión exacta.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      }
+    },
+    {
+      "id": "thrill-drive-3-recomp",
+      "title": "Thrill Drive 3",
+      "original_platforms": [
+        "Arcade"
+      ],
+      "release_year": 2005,
+      "developer": "Konami",
+      "synopsis": "Carreras a toda velocidad entre el tráfico.",
+      "box_art_url": null,
+      "disc_art_url": null,
+      "artwork": {
+        "local": {
+          "cover": null,
+          "disc": null,
+          "port": null
+        },
+        "preferred_order": [
+          "local"
+        ],
+        "sources": []
+      },
+      "sub_games": null,
+      "project": {
+        "id": "thrill-drive-3-recomp",
+        "name": "thrill-drive-3-recomp",
+        "method": "STATIC_RECOMP",
+        "repository": {
+          "provider": "github",
+          "url": "https://github.com/Endprodukt/thrill-drive-3-recomp",
+          "owner": "Endprodukt",
+          "name": "thrill-drive-3-recomp"
+        },
+        "repository_url": "https://github.com/Endprodukt/thrill-drive-3-recomp",
+        "requires_original_assets": true,
+        "author": "Endprodukt",
+        "author_avatar_url": "https://github.com/Endprodukt.png",
+        "port_art_url": null,
+        "features": [
+          "Descargas para Windows y Linux"
+        ],
+        "technical_notes": "Versión temprana. Requiere los archivos de tu propia copia arcade.",
+        "detection": {
+          "executables": [],
+          "folder_patterns": [],
+          "known_hashes": [],
+          "verified": false
+        },
+        "supported_platforms": [
+          "windows",
+          "linux"
+        ],
+        "supported_platforms_complete": true
+      }
     }
   ],
   "schema_version": 2,
@@ -38395,5 +40402,5 @@
       }
     ]
   },
-  "updated_at": "2026-12-29"
+  "updated_at": "2026-12-31"
 }
